@@ -261,15 +261,16 @@ Object.assign(cases, {
 
   async "an earlier sentence that can't be translated is not lost: a message, and one tap tries it again"({open, allow, shot}) {
     allow(/status of 502/);
-    for (const [name, pair, first, second, line] of [["es-en", pairs["es-en"], said.es.short, said.es.more, "bottom"], ["en-ar", pairs["en-ar"], said.en.answer, said.en.times, "bottom"]]) {
+    for (const [name, first, second, back] of [["es-en", said.es.short, said.es.more, said.en.more],
+      ["ar-en", said.ar.short, said.ar.times, said.en.times], ["en-ar", said.en.answer, said.en.times, said.ar.times]]) {
+      const [pair, line] = [pairs[name], "bottom"];
       const page = await open({...small, pair});
       let works = false;
-      const {asked, spoken} = await serve(page, {seconds: .2, more: ({text}) => (text === said.en.times ? {translation: said.ar.times, pieces: [said.ar.times], missing_times: ["8:45"]} : {missing_times: text === second ? ["8:45"] : []})});
+      const {asked, spoken} = await serve(page, {seconds: .2, more: ({text}) => (text === second ? {translation: back, pieces: [back], missing_times: ["8:45"]} : {})});
       await page.route("**/api/translate", (route) => (!works && route.request().postDataJSON().text === first
         ? route.fulfill({status: 502, json: {error: {code: "wrong_language"}}}) : route.fallback()));
       const problem = (side) => part(page, side, "problem");
       const lines = () => words(page, line).locator(".sentence").allTextContents();
-      const back = second === said.en.times ? said.ar.times : translations.get(second);
       await finish(page, "top", first);
       await stop(page); // they go on
       await finish(page, "top", second);
