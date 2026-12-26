@@ -38,21 +38,24 @@ func missing(text string, keep [][]string) []string {
 	return out
 }
 
+const localServer = "http://127.0.0.1:1234/v1"
+
 func main() {
-	url := flag.String("url", "http://127.0.0.1:1234/v1", "OpenAI-compatible server")
+	url := flag.String("url", localServer, "OpenAI-compatible server")
 	model := flag.String("model", "", "model to measure")
 	extra := flag.String("extra", "", `more request fields as JSON, such as '{"reasoning_effort":"none"}'`)
 	skip := flag.Bool("skip-thinking", false, "send a ChatML prompt with the thinking already closed")
+	claude := flag.Bool("anthropic", false, "use Anthropic's API, with the key in HEARSAY_MODEL_TOKEN")
 	pause := flag.Duration("pause", 0, "wait between requests, as people do between turns")
 	runs := flag.Int("runs", 3, "times to run the whole list")
 	flag.Parse()
-	if err := run(*url, *model, *extra, *skip, *pause, *runs); err != nil {
+	if err := run(*url, *model, *extra, *skip, *claude, *pause, *runs); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(url, model, extra string, skip bool, pause time.Duration, runs int) error {
+func run(url, model, extra string, skip, claude bool, pause time.Duration, runs int) error {
 	if model == "" || runs < 1 {
 		return fmt.Errorf("give a -model, and at least 1 for -runs")
 	}
@@ -64,6 +67,12 @@ func run(url, model, extra string, skip bool, pause time.Duration, runs int) err
 		}
 	}
 	var translator translate.Translator = s
+	if claude {
+		var err error
+		if translator, err = anthropic(s); err != nil {
+			return err
+		}
+	}
 	var list []sentence
 	if err := json.Unmarshal(sentences, &list); err != nil {
 		return err

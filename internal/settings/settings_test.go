@@ -57,7 +57,7 @@ func TestExampleFileLoadsInOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(s.Earshot) != 2 || len(s.Mouthpiece) != 2 || len(s.Translator) != 2 {
+	if len(s.Earshot) != 2 || len(s.Mouthpiece) != 2 || len(s.Translator) != 4 {
 		t.Fatalf("got %+v", s)
 	}
 	if s.Earshot[0].URL != "http://primary.example.ts.net/earshot" || s.Earshot[1].URL != "http://backup.example.ts.net/earshot" {
@@ -66,12 +66,17 @@ func TestExampleFileLoadsInOrder(t *testing.T) {
 	if s.Earshot[1].Token.Reveal() != "listen" || s.Mouthpiece[0].Token.Reveal() != "speak" {
 		t.Error("wrong speech token")
 	}
-	local, hosted := s.Translator[0], s.Translator[1]
-	if local.Token.Reveal() != "" || local.Model != "example-model" || local.Extra["reasoning_effort"] != "none" {
-		t.Errorf("wrong first translator: %+v", local)
+	hosted, local := s.Translator[0], s.Translator[3]
+	if local.Kind != "" || local.Token.Reveal() != "" || local.Model != "example-model" || local.Extra["reasoning_effort"] != "none" {
+		t.Errorf("wrong last translator: %+v", local)
 	}
 	if hosted.Token.Reveal() != "model" {
 		t.Error("the token did not come from the environment")
+	}
+	for i, model := range []string{"claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"} {
+		if c := s.Translator[i]; c.Kind != Anthropic || c.Model != model || c.URL != "https://api.anthropic.com/v1" {
+			t.Errorf("wrong translator %d: %+v", i+1, c)
+		}
 	}
 }
 
@@ -131,6 +136,10 @@ func TestMistakesArePlainAndHideValues(t *testing.T) {
 		"both tokens":      {file(`{"url":"http://localhost","token_file":"good.token","token_env":"X"}`, goodTranslator), "not both"},
 		"no model":         {file(goodSpeech, `{"url":"http://localhost/v1"}`), "translator server 1: add model"},
 		"url is number":    {file(goodSpeech, `{"url":123,"model":"m"}`), "translator server 1: url has the wrong kind"},
+		"unknown kind":     {file(goodSpeech, `{"kind":"`+secret+`","url":"http://localhost/v1","model":"m"}`), "kind can only be anthropic"},
+		"claude, no key":   {file(goodSpeech, `{"kind":"anthropic","url":"http://localhost/v1","model":"m"}`), "needs an API key"},
+		"claude, skip":     {file(goodSpeech, `{"kind":"anthropic","url":"http://localhost/v1","model":"m","token_file":"good.token","skip_thinking":true}`), "skip_thinking"},
+		"claude, MCP":      {file(goodSpeech, `{"kind":"anthropic","url":"http://localhost/v1","model":"m","token_file":"good.token","extra":{"mcp_servers":[]}}`), "extra can't have mcp_servers"},
 		"tools":            {file(goodSpeech, `{"url":"http://localhost/v1","model":"m","extra":{"tools":[]}}`), "extra can't have tools"},
 	} {
 		t.Run(name, func(t *testing.T) {
