@@ -6,8 +6,9 @@ export const otherSide = (side) => (side === "top" ? "bottom" : "top");
 
 /**
  * A turn is one thing that somebody said:
- * {id, side, original, translation, crossedOut}. side is who spoke,
- * and "" is text that is not known yet. A turn never changes: update makes a new one with the
+ * {id, side, original, translation, crossedOut, replaces}. side is who spoke,
+ * and "" is text that is not known yet. replaces is the id of the turn that this
+ * one corrects, or null. A turn never changes: update makes a new one with the
  * same id.
  *
  * @param {{top: string, bottom: string}} pair language codes, or "" for a side
@@ -42,10 +43,10 @@ export function createConversation(pair) {
     get signal() { return ending.signal; },
 
     /** Starts a turn and returns its id. */
-    add(side, original = "") {
+    add(side, original = "", {replaces = null} = {}) {
       if (!sides.includes(side)) throw new Error("a side is top or bottom");
       const id = ++lastId; // never used again, so a late answer finds nothing
-      turns = [...turns, Object.freeze({id, side, original, translation: "", crossedOut: false})];
+      turns = [...turns, Object.freeze({id, side, original, translation: "", crossedOut: false, replaces})];
       changed();
       return id;
     },

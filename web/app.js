@@ -4,6 +4,7 @@
 import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
 import {createConversation, sides} from "./conversation.js";
+import {createCorrecting} from "./correct.js";
 import {createCrossing} from "./crossing.js";
 import {createIdle} from "./idle.js";
 import {createInterpreting} from "./interpreting.js";
@@ -59,6 +60,15 @@ const crossing = createCrossing(document, (turn) => {
   if (turn.crossedOut) voice.unlock(); // its translation may go on, and is then spoken
 });
 
+const correcting = createCorrecting(document, conversation, {
+  onOpen: () => interpreting.stop(), // nobody needs to hear a mistake to its end
+  onDone({id, side}, text) {
+    conversation.crossOut(id);
+    voice.unlock();
+    interpreting.start({id: conversation.add(side, text, {replaces: id}), side, text});
+  },
+});
+
 // Called when a side's talk button is pressed.
 function talk(side) {
   awake.hold(conversation.signal);
@@ -86,7 +96,8 @@ function draw() {
   for (const side of sides) if (conversation.languages[side]) buttons.draw(side, conversation.languages[side], states[side]);
   const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
   const {latest, turns} = conversation;
-  const before = interpreting.unheard;
+  // What the listener has not heard yet, and the mistake that was corrected.
+  const before = [...interpreting.unheard, latest?.replaces];
   view.draw(conversation, prompts, turns.filter(({id}) => before.includes(id)));
   const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
   for (const side of sides) {
@@ -94,7 +105,7 @@ function draw() {
   }
   // Only once all its words are here, or they would come back by themselves.
   const settled = sides.every((side) => ["idle", "failed"].includes(states[side].state));
-  crossing.draw(settled ? latest : undefined);
+  for (const part of [crossing, correcting]) part.draw(settled ? latest : undefined);
 }
 
 conversation.subscribe(draw);
@@ -107,7 +118,7 @@ chooser.start().then(notice.draw);
 notice.draw();
 keepPair(conversation.languages);
 
-for (const use of ["pointerdown", "keydown", "scroll"]) {
+for (const use of ["pointerdown", "keydown", "input", "scroll"]) {
   document.addEventListener(use, idle.used, {capture: true, passive: true});
 }
 // Timers may have stood still in the meantime.
