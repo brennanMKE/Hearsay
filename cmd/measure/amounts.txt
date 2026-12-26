@@ -1,0 +1,278 @@
+# Made-up sentences with and without an amount: from, to, the amounts that must
+# survive, then what was said. "held back" lines were written before the code
+# that keeps amounts, and nothing may be tuned on them.
+
+[amount]
+en ko 15000|It costs fifteen thousand won.
+en ko 40000|The taxi was forty thousand won.
+en ko 350000|The rent is three hundred and fifty thousand won a month.
+en ko 1200000|I paid one million two hundred thousand won for it.
+en ko 25000|Two tickets are twenty-five thousand won.
+en zh 15000|The deposit is fifteen thousand yuan.
+en zh 120000|She earns a hundred and twenty thousand yuan a year.
+en zh 3500|The room is three thousand five hundred yuan.
+en zh 40000|We need forty thousand dollars for the operation.
+en zh 2500000|The house costs two and a half million yuan.
+en hi 150000|The surgery costs one hundred and fifty thousand rupees.
+en hi 12000|The bill is twelve thousand rupees.
+en es 1500|The bike costs fifteen hundred dollars.
+en ar 18000|The car is eighteen thousand dollars.
+en fa 250000|It is two hundred and fifty thousand tomans.
+en ru 75000|He owes me seventy-five thousand rubles.
+en de 1250|You have to pay one thousand two hundred and fifty euros.
+en ko 60000|About sixty thousand people live here.
+es en 15000|El coche cuesta quince mil euros.
+es ko 230000|La habitación cuesta doscientos treinta mil wones.
+es zh 45000|Necesito cuarenta y cinco mil yuanes.
+es en 1500000|La casa vale un millón y medio de pesos.
+fr en 15000|La réparation coûte quinze mille euros.
+fr ko 80000|Ça fait quatre-vingt mille wons.
+fr zh 95000|Le voyage coûte quatre-vingt-quinze mille yuans.
+fr en 275|Je vous dois deux cent soixante-quinze euros.
+de en 15000|Die Reparatur kostet fünfzehntausend Euro.
+de ko 35000|Das macht fünfunddreißigtausend Won.
+de zh 128000|Die Behandlung kostet hundertachtundzwanzigtausend Yuan.
+de en 2500000|Das Haus kostet zweieinhalb Millionen Euro.
+it en 12500|La macchina costa dodicimilacinquecento euro.
+it ko 45000|Costa quarantacinquemila won.
+it zh 230000|L'appartamento costa duecentotrentamila yuan.
+pt en 1250|O aluguel é mil duzentos e cinquenta reais.
+pt ko 70000|Custa setenta mil wons.
+pt zh 16000|Eu paguei dezesseis mil yuans.
+cs en 15000|Oprava stojí patnáct tisíc korun.
+cs ko 32000|Stojí to třicet dva tisíc wonů.
+cs zh 250000|Auto stojí dvě stě padesát tisíc jüanů.
+ru en 15000|Ремонт стоит пятнадцать тысяч рублей.
+ru ko 45000|Это стоит сорок пять тысяч вон.
+ru zh 130000|Лечение стоит сто тридцать тысяч юаней.
+uk en 25000|Оренда коштує двадцять п'ять тисяч гривень.
+uk ko 18000|Це коштує вісімнадцять тисяч вон.
+uk en 1500|Я заплатив півтори тисячі гривень.
+ko en 15000|이거 만 오천 원이에요.
+ko en 150000|수리비는 십오만 원입니다.
+ko es 32000000|차값이 삼천이백만 원이에요.
+ko zh 48000|모두 사만 팔천 원입니다.
+zh en 15000|这个要一万五千块。
+zh en 350000|手术费是三十五万元。
+zh ko 12000|房租一万二千元。
+zh es 25000|学费是两万五。
+ar en 15000|الإصلاح يكلف خمسة عشر ألف جنيه.
+ar en 250|السعر مئتان وخمسون ريال.
+ar ko 35000|السعر خمسة وثلاثون ألف وون.
+fa en 15000|کرایه پانزده هزار تومان است.
+fa ko 45000|قیمتش چهل و پنج هزار وون است.
+hi en 150000|ऑपरेशन में डेढ़ लाख रुपये लगेंगे।
+hi en 15000|किराया पंद्रह हज़ार रुपये है।
+hi ko 350000|इसकी कीमत साढ़े तीन लाख वॉन है।
+
+[amount, held back]
+en ko 18000|The haircut is eighteen thousand won.
+en ko 130000|One night costs a hundred and thirty thousand won.
+en ko 90000|He gave me ninety thousand won.
+en ko 2300000|My salary is two million three hundred thousand won.
+en ko 55000|That will be fifty-five thousand won, please.
+en zh 28000|The flight was twenty-eight thousand yuan.
+en zh 600000|They want six hundred thousand yuan for the flat.
+en zh 14000|I sent her fourteen thousand yuan.
+en zh 1700|The medicine costs seventeen hundred yuan.
+en hi 350000|The wedding cost three hundred and fifty thousand rupees.
+en hi 45000|My rent is forty-five thousand rupees.
+en it 13500|The boat costs thirteen thousand five hundred euros.
+en uk 65000|We collected sixty-five thousand hryvnias.
+en cs 22000|The dentist wants twenty-two thousand crowns.
+en pt 3200|The fridge was three thousand two hundred reais.
+en fr 80000|There were eighty thousand people at the concert.
+es ko 17000|El menú cuesta diecisiete mil wones.
+es zh 150000|El tratamiento cuesta ciento cincuenta mil yuanes.
+es en 2750|Le debo dos mil setecientos cincuenta dólares.
+fr ko 125000|La chambre coûte cent vingt-cinq mille wons.
+fr zh 17000|Il a payé dix-sept mille yuans.
+fr en 1500000|Le terrain vaut un million et demi d'euros.
+de ko 210000|Das Zimmer kostet zweihundertzehntausend Won.
+de zh 47000|Ich habe siebenundvierzigtausend Yuan bezahlt.
+de en 850|Die Miete beträgt achthundertfünfzig Euro.
+it ko 160000|Una notte costa centosessantamila won.
+it zh 38000|Il corso costa trentottomila yuan.
+it en 1900|L'affitto è millenovecento euro.
+pt ko 240000|O quarto custa duzentos e quarenta mil wons.
+pt zh 53000|O curso custa cinquenta e três mil yuans.
+pt en 2500000|A casa vale dois milhões e meio de reais.
+cs ko 110000|Pokoj stojí sto deset tisíc wonů.
+cs zh 14000|Zaplatil jsem čtrnáct tisíc jüanů.
+cs en 750|Dlužím vám sedm set padesát korun.
+ru ko 270000|Билет стоит двести семьдесят тысяч вон.
+ru zh 19000|Я заплатил девятнадцать тысяч юаней.
+ru en 2500|Приём стоит две с половиной тысячи рублей.
+uk ko 340000|Кімната коштує триста сорок тисяч вон.
+uk zh 52000|Курс коштує п'ятдесят дві тисячі юанів.
+uk en 1350|Я винен вам тисячу триста п'ятдесят гривень.
+ko en 23000|택시비가 이만 삼천 원 나왔어요.
+ko en 4500000|월급은 사백오십만 원이에요.
+ko zh 170000|하룻밤에 십칠만 원이에요.
+ko de 6500|커피는 육천오백 원입니다.
+zh en 28000|机票一共两万八千块。
+zh en 1200000|这套房子一百二十万元。
+zh ko 36000|学费三万六千元。
+zh en 3500|这个手机三千五。
+ar en 45000|دفعت خمسة وأربعين ألف جنيه.
+ar zh 12000|الإيجار اثنا عشر ألف يوان.
+ar en 1300|الثمن ألف وثلاثمئة ريال.
+fa en 230000|هزینه‌اش دویست و سی هزار تومان می‌شود.
+fa zh 18000|من هجده هزار یوان پرداخت کردم.
+hi en 250000|गाड़ी ढाई लाख रुपये की है।
+hi en 27000|मेरी तनख्वाह सत्ताईस हज़ार रुपये है।
+hi zh 65000|कोर्स पैंसठ हज़ार युआन का है।
+
+[no amount]
+en es|I've told you a hundred times.
+en ko|Thanks a million!
+en de|One of us should stay.
+en fr|Wait a second, please.
+en zh|She lives on the twenty-first floor.
+en ru|I was born in nineteen eighty-five.
+en ar|There are thousands of people outside.
+en hi|A couple of hundred people came.
+en it|Call me at 020 7946 0958.
+en pt|Two or three thousand people came.
+en uk|My daughter turned fifteen yesterday.
+en cs|The train leaves at eight forty-five.
+en fa|I'm one hundred percent sure.
+en ko|Bus number 143 stops here.
+en zh|My room number is 1204.
+en de|I need 2.5 milligrams, not 25.
+en es|The party is on March 21st, 2026.
+en ko|The population is 1.5 million.
+en fr|He's in his thirties.
+es en|Mil gracias por su ayuda.
+es ko|Vuelvo en quince días.
+es en|Es una mujer muy amable.
+es fr|Te lo he dicho mil veces.
+es de|Nació en los años ochenta.
+fr en|Je reviens dans quinze jours.
+fr en|Il y a mille et une raisons.
+fr ko|Je suis sûr à cent pour cent.
+fr en|Il est neuf heures, un ami arrive.
+de en|Ein Freund und eine Freundin warten.
+de en|Ein paar hundert Leute waren da.
+de fr|Tausend Dank!
+de en|Am 21. März habe ich einen Termin.
+it en|Mille grazie, è stato gentile.
+it de|Un attimo, arrivo subito.
+it en|Il venti per cento dei posti è libero.
+pt en|Já te disse isso mil vezes.
+pt en|Uma amiga minha mora aqui.
+pt es|Cem por cento de certeza.
+cs en|Jedna paní na vás čeká.
+cs en|Je tam pár tisíc lidí.
+cs de|Přijde dvacátého pátého května.
+ru en|Один человек вас ждёт.
+ru en|Я тебе сто раз говорил.
+ru de|Приехали тысячи людей.
+uk en|Одна жінка питала про вас.
+uk en|Щиро дякую, сто років вас не бачив.
+ko en|천만에요, 괜찮아요.
+ko en|천천히 말씀해 주세요.
+ko en|이만 가 볼게요.
+ko en|저만 몰랐어요. 만나서 반가워요.
+ko en|몇만 원쯤 할 거예요.
+zh en|你千万别忘了吃药。
+zh en|万一下雨怎么办？
+zh en|我十分高兴认识你。
+zh en|这个要几千块。
+zh en|他买了两千克苹果。
+ar en|ألف شكر على مساعدتك.
+ar en|يوجد آلاف الناس في الشارع.
+fa en|هزار بار به تو گفتم.
+fa en|یک نفر منتظر شماست.
+hi en|हज़ारों लोग आए थे।
+hi en|एक आदमी आपका इंतज़ार कर रहा है।
+hi en|मुझे साढ़े तीन किलो चावल चाहिए।
+
+[no amount, held back]
+en ko|I have a million things to do today.
+en es|He came second in the race.
+en zh|One more thing before you go.
+en de|There were hundreds of cars.
+en fr|It happened in twenty nineteen.
+en it|Give me five minutes.
+en ru|My phone number is 0171 555 0199.
+en ar|It's the fifty-second street on the left.
+en hi|Half a million people live here.
+en pt|About fifteen to twenty thousand people came.
+en uk|My passport number is 482913.
+en cs|The flight is on December 24th.
+en fa|She is seventeen years old.
+en ko|Add 250 grams of sugar and 1.5 liters of milk.
+en zh|Your blood pressure is 120 over 80.
+en ru|I'll be there in ninety minutes.
+en ko|Page two hundred and twelve, please.
+es en|Hay cientos de personas esperando.
+es en|Un momento, ahora viene una enfermera.
+es zh|Cien por cien natural.
+es en|Vivo en el segundo piso, puerta doce.
+es ko|Tiene treinta y dos años.
+fr de|Un instant, une personne arrive.
+fr en|Il a une chance sur mille.
+fr es|Elle habite au vingt-deuxième étage.
+fr zh|Mon père a soixante-dix-huit ans.
+de en|Ich habe es dir schon hundertmal gesagt.
+de es|Eine Million Mal Entschuldigung!
+de ko|Meine Oma ist dreiundachtzig.
+de en|Zwei- bis dreitausend Leute kamen.
+it en|Te l'ho detto cento volte.
+it fr|Una signora ha chiesto di lei.
+it zh|Ci vediamo tra quindici giorni.
+pt fr|Um dia desses eu volto.
+pt en|Havia milhares de pessoas.
+pt ko|Ela tem quarenta e seis anos.
+cs en|Tisíceré díky!
+cs en|Už jsem ti to říkal stokrát.
+cs ko|Je mu šedesát čtyři let.
+ru en|Тысяча извинений за опоздание.
+ru en|Мне двадцать первого нужно уехать.
+ru zh|Ей тридцать семь лет.
+uk en|Тисяча подяк за допомогу.
+uk de|Прийшло кілька тисяч людей.
+uk ko|Мені сорок один рік.
+ko en|이 사람은 제 동생이에요.
+ko en|수천 명이 모였어요.
+ko en|버스가 만원이라서 못 탔어요.
+ko es|할머니는 일흔여섯 살이에요.
+zh en|一会儿见，我马上到。
+zh en|来了三四百人。
+zh en|他今年五十六岁。
+zh en|百分之八十的人同意。
+ar en|لحظة واحدة من فضلك.
+ar en|عندي مليون سؤال.
+ar fr|عمرها ثلاث وستون سنة.
+fa en|صدها نفر آمدند.
+fa en|پدرم شصت و هشت سال دارد.
+hi en|मैंने तुम्हें सौ बार कहा है।
+hi en|दादाजी सतहत्तर साल के हैं।
+hi en|दो-तीन हज़ार लोग आए।
+
+[amount in digits]
+en ko 2500000|The deposit is 2.5 million won.
+en zh 15000|It costs 15 thousand yuan.
+en es|That will be $89.50, please.
+en de|It costs 89 dollars and 50 cents.
+en hi 450000|The car costs 450,000 rupees.
+es ko 35000|Cuesta 35.000 wones.
+es en|Tome 2,5 miligramos cada 12 horas durante 15 días.
+fr zh 28000|Le billet coûte 28 000 yuans.
+fr en|Ça coûte 12,50 euros, pas 20.
+de ko 1500000|Das kostet 1,5 Millionen Won.
+de en 1500|Die Miete beträgt 1.500 Euro.
+it en 20|Il biglietto costa 20 euro e parte alle 17.30.
+pt en 3500|O conserto custa 3.500 reais.
+cs en 1200|Stojí to 1 200 korun.
+ru en 15000|Это стоит 15 тыс. рублей.
+uk en 75|Візьміть 75 мг двічі на день.
+ko en 25000|전부 2만 5천 원이에요.
+ko en 350000|한 달에 35만 원입니다.
+zh en 15000|押金1.5万元。
+zh en 128|一共128块。
+ar en 350|السعر ٣٥٠ ريال.
+fa en 250000|قیمتش ۲۵۰ هزار تومان است.
+hi en 150000|इसकी कीमत 1.5 लाख रुपये है।
+hi en 125000|कुल 1,25,000 रुपये हुए।

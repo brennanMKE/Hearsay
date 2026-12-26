@@ -47,7 +47,7 @@ func missing(text string, keep [][]string) []string {
 	return out
 }
 
-// contains is strings.Contains, but does not find 2:30 in 12:30.
+// contains is strings.Contains, but does not find 2:30 in 12:30, or 15 in 150.
 func contains(text, s string) bool {
 	for {
 		i := strings.Index(text, s)
@@ -56,7 +56,9 @@ func contains(text, s string) bool {
 		}
 		before, _ := utf8.DecodeLastRuneInString(text[:i])
 		first, _ := utf8.DecodeRuneInString(s)
-		if !unicode.IsDigit(before) || !unicode.IsDigit(first) {
+		last, _ := utf8.DecodeLastRuneInString(s)
+		after, _ := utf8.DecodeRuneInString(text[i+len(s):])
+		if !(unicode.IsDigit(before) && unicode.IsDigit(first)) && !(unicode.IsDigit(last) && unicode.IsDigit(after)) {
 			return true
 		}
 		text = text[i+utf8.RuneLen(first):]
@@ -108,17 +110,18 @@ func main() {
 	extra := flag.String("extra", "", `more request fields as JSON, such as '{"reasoning_effort":"none"}'`)
 	skip := flag.Bool("skip-thinking", false, "send a ChatML prompt with the thinking already closed")
 	claude := flag.Bool("anthropic", false, "use Anthropic's API, with the key in HEARSAY_MODEL_TOKEN")
-	plain := flag.Bool("plain", false, "send clock times as they were said, but still check them")
+	plain := flag.Bool("plain", false, "send clock times and amounts as they were said, but still check them")
 	pause := flag.Duration("pause", 0, "wait between requests, as people do between turns")
 	runs := flag.Int("runs", 3, "times to run the whole list")
+	only := flag.String("only", "", "measure only the sentences with this in their name")
 	flag.Parse()
-	if err := run(*url, *model, *extra, *skip, *claude, *plain, *pause, *runs); err != nil {
+	if err := run(*url, *model, *extra, *only, *skip, *claude, *plain, *pause, *runs); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(url, model, extra string, skip, claude, plain bool, pause time.Duration, runs int) error {
+func run(url, model, extra, only string, skip, claude, plain bool, pause time.Duration, runs int) error {
 	if model == "" || runs < 1 {
 		return fmt.Errorf("give a -model, and at least 1 for -runs")
 	}
@@ -137,11 +140,22 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 		}
 	}
 	if !plain {
-		translator = translate.KeepTimes{Translator: translator}
+		translator = translate.KeepTimes{Translator: translate.KeepAmounts{Translator: translator}}
 	}
 	var list []sentence
 	if err := json.Unmarshal(sentences, &list); err != nil {
 		return err
+	}
+	more, err := readAmounts(amounts)
+	if err != nil {
+		return err
+	}
+	list = append(list, more...)
+	if only != "" {
+		list = slices.DeleteFunc(list, func(c sentence) bool { return !strings.Contains(c.Name, only) })
+	}
+	if len(list) == 0 {
+		return fmt.Errorf("no sentence has %q in its name", only)
 	}
 	ask := func(c sentence) (translate.Result, time.Duration, error) {
 		time.Sleep(pause)
@@ -152,6 +166,7 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 		took := time.Since(start)
 		if plain && err == nil {
 			out.MissingTimes = translate.MissingTimes(c.Text, c.From, out.Text, c.To)
+			out.MissingAmounts = translate.MissingAmounts(translate.WriteTimes(c.Text, c.From), c.From, out.Text, c.To)
 		}
 		return out, took, err
 	}
@@ -186,6 +201,9 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 			}
 			for _, m := range out.MissingTimes {
 				notes = append(notes, "time "+m+" not found")
+			}
+			for _, m := range out.MissingAmounts {
+				notes = append(notes, "amount "+m+" not found")
 			}
 			if !translate.RightScript(out.Text, c.To) {
 				notes = append(notes, "wrong alphabet")

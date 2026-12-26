@@ -413,3 +413,31 @@ func TestTranslatorsComeFromTheSettings(t *testing.T) {
 		t.Errorf("got %+v, %v from %q", out, err, paths)
 	}
 }
+
+func TestMissingAmountIsAskedForOnceMore(t *testing.T) {
+	const right, wrong = "The taxi costs 15,000 won.", "The taxi costs 150,000 won."
+	for _, c := range []struct {
+		name    string
+		answers []http.HandlerFunc
+		want    string
+		missing []string
+	}{
+		{"right the first time", []http.HandlerFunc{chat(right)}, right, nil},
+		{"right the second time", []http.HandlerFunc{chat(wrong), chat(right)}, right, nil},
+		{"wrong twice", []http.HandlerFunc{chat(wrong), chat("It costs 5,000 won.")}, wrong, []string{"15.000"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			w, i := newWorld(t)
+			w.listen = answer(200, `{"text":"El taxi cuesta quince mil wones.","language":"es"}`)
+			w.translate = inTurn(c.answers...)
+			out, err := i.Run(t.Context(), spanish, Progress{})
+			if err != nil || out.Translation != c.want || !slices.Equal(out.MissingAmounts, c.missing) || out.MissingTimes != nil {
+				t.Errorf("got %+v, %v", out, err)
+			}
+			wantCounts(t, w, 1, len(c.answers), 1)
+			if !strings.Contains(w.prompts[0], "15.000") {
+				t.Error("the model did not get the amount in digits")
+			}
+		})
+	}
+}

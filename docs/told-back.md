@@ -57,7 +57,7 @@ A short sentence took 0.41 s more (median), and 90% within 0.51 s. The clock sen
 
 ## What to do instead
 
-**Prices can be wrong by ten times.** "Fifteen thousand won" became 150,000 in Korean, and "forty thousand" became 400,000. Of 20 amounts in words, 4 were wrong by ten times, one was written wrongly and one was in the wrong currency. The same 20 amounts in digits were all right. Nothing in the app notices this today.
+**Prices can be wrong by ten times.** "Fifteen thousand won" became 150,000 in Korean, and "forty thousand" became 400,000. Of 20 amounts in words, 4 were wrong by ten times, one was written wrongly and one was in the wrong currency. The same 20 amounts in digits were all right. Nothing in the app noticed this then; issue 0038 added a check.
 
 Writing large numbers as digits, and checking that they are in the translation, would catch these with no extra request. It may be rare in speech, because Earshot tends to write amounts as digits. But it can mishear them: it wrote "fifteen thousand won" as "15,001" and "forty thousand won" as "400001", in the only three clips with "won" that were tried, all of them wrong. Only the original on the speaker's half shows that, and telling the translation back would not explain it.
 

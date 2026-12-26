@@ -111,6 +111,8 @@ type translated struct {
 	Pieces []string `json:"pieces"`
 	// MissingTimes are clock times that were said and may be wrong or missing.
 	MissingTimes []string `json:"missing_times"`
+	// MissingAmounts are the same for amounts, such as a price.
+	MissingAmounts []string `json:"missing_amounts"`
 	// Reasoned means that the model is set up wrongly and wastes seconds.
 	Reasoned bool `json:"reasoned"`
 }
@@ -147,11 +149,12 @@ func (s *server) translate(r *http.Request, body []byte) reply {
 		return failed(err)
 	}
 	return ok(translated{
-		Outcome:      "translated",
-		Translation:  out.Text,
-		Pieces:       append([]string{}, speech.Sentences(out.Text, in.To)...),
-		MissingTimes: append([]string{}, out.MissingTimes...),
-		Reasoned:     out.Reasoned,
+		Outcome:        "translated",
+		Translation:    out.Text,
+		Pieces:         append([]string{}, speech.Sentences(out.Text, in.To)...),
+		MissingTimes:   append([]string{}, out.MissingTimes...),
+		MissingAmounts: append([]string{}, out.MissingAmounts...),
+		Reasoned:       out.Reasoned,
 	})
 }
 
