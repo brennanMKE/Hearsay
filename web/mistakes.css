@@ -8,7 +8,9 @@
 .sentence[data-crossed] { opacity: .6; text-decoration: line-through; text-decoration-thickness: max(3px, .09em); }
 /* Before the latest one: a mistake that was corrected, or the original of one
    that could not be translated. */
-.sentence:is([data-crossed], [lang]):not(:last-child) { font-size: .6em; }
+.sentence[data-small] { font-size: .6em; }
+.speech:has([data-small])[data-above] { --above: 12px; }
+.sentence[data-failed] { text-decoration: underline wavy 2px; text-underline-offset: .2em; }
 
 /* Below earlier sentences, and not over them. */
 .words:not(:empty, [data-prompt]) ~ .note { position: static; flex: none; padding: 14px 0; }
@@ -28,3 +30,12 @@
 
 /* Only for a screen reader. */
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The smallest phone on its side: the columns are only as wide as they must be. */
+@media (orientation: landscape) and (max-width: 640px) {
+  .half, .half[data-side] { --edge: 8px; }
+  .bar { grid-template-columns: 88px auto minmax(0, 1fr); gap: 4px; }
+  .talk { --size: 64px; }
+  .marks { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .again, .again[data-wanted] { width: 52px; height: 52px; }
+}

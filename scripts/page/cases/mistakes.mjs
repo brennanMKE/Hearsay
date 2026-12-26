@@ -7,7 +7,7 @@ import {silence} from "../standins.mjs";
 import {checkLayout} from "./screen.mjs";
 
 export const small = {width: 320, height: 568};
-const phones = {small, usual: {width: 390, height: 844}, sideways: {width: 844, height: 390}};
+const phones = {small, usual: {width: 390, height: 844}, sideways: {width: 844, height: 390}, "small sideways": {width: 568, height: 320}};
 export const pairs = {"es-en": {top: "es", bottom: "en"}, "ar-en": {top: "ar", bottom: "en"}, "en-ar": {top: "en", bottom: "ar"}};
 
 export const part = (page, side, name) => page.locator(`.half[data-side=${side}] .${name}`);
@@ -276,6 +276,7 @@ Object.assign(cases, {
       await until(() => spoken.length === 1, "the voice of the second");
       await until(async () => (await states(page, line)).voice === "ready" && (await states(page, line)).state === "failed", "the failure");
       assert.deepEqual(await lines(), [first, back], "the original of the first, and the second");
+      assert.deepEqual(await words(page, "top").locator("[data-failed]").allTextContents(), [first], "the speaker can't see which one");
       assert.equal(await problem("bottom").getAttribute("data-message"), "notTranslated");
       assert.equal(await problem("top").getAttribute("data-message"), "sayOtherwise");
       // All that there can be at once: hear the second again, so that the snail comes too.
@@ -295,6 +296,11 @@ Object.assign(cases, {
       await settle(page);
       await shot(page, `crowded-${name}-largest-twice-turned`);
       await checkControls(page);
+      for (const side of ["top", "bottom"]) {
+        const [outer, latest] = [await box(part(page, side, "speech")), await box(words(page, side).locator(".sentence").last())];
+        const inSight = Math.min(outer.bottom, latest.bottom) - Math.max(outer.top, latest.top);
+        assert.ok(inSight >= .8 * (outer.bottom - outer.top) || inSight >= latest.bottom - latest.top - 1, `${side}: the latest sentence gives way to the old one`);
+      }
       works = true;
       await problem("bottom").getByRole("button").click();
       await until(() => spoken.length === 2, "the voice of the first");

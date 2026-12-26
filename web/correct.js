@@ -50,6 +50,7 @@ export function createCorrecting(page, conversation, {onOpen, onDone}) {
     const words = half.querySelector(".words");
     words.addEventListener("click", (event) => {
       if (turn?.side !== side || !page.getSelection().isCollapsed) return; // somebody copies a word
+      if (event.target.closest(".sentence:not(:last-child)")) return; // only the latest can be corrected
       if (event.detail < 2) show(event);
     });
     return [side, {half, pencil, words}];

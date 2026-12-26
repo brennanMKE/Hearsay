@@ -6,6 +6,7 @@ import {crossSentences, drawSentences} from "./sentences.js";
 import {direction, say} from "./strings.js";
 
 const promptSize = 2.25; // rem
+const fading = 12; // px at the top that mistakes.css fades below small sentences
 
 /**
  * @param {Document} page
@@ -43,11 +44,12 @@ export function createView(page, {onTalk, onClear, onName}) {
       const {languages, latest} = conversation;
       const ready = sides.every((side) => languages[side]);
       for (const side of sides) {
-        const turns = !latest ? [] : side === latest.side ? [latest] : [...before, latest];
+        const isFailed = (turn) => Boolean(untranslated) && !turn.translation && !turn.crossedOut;
+        // The speaker sees an earlier one only if it is the one that a message is about.
+        const turns = latest ? [...before.filter((turn) => side !== latest.side || isFailed(turn)), latest] : [];
         const lines = turns.map((turn) => {
-          const text = wordsFor(side, turn);
-          if (text || side !== untranslated || turn.crossedOut) return {turn, text, language: languages[side]};
-          return {turn, text: turn.original, language: languages[otherSide(side)]};
+          const failed = isFailed(turn);
+          return failed ? {turn, failed, text: turn.original, language: languages[turn.side]} : {turn, failed, text: wordsFor(side, turn), language: languages[side]};
         }).filter(({text}) => text);
         halves[side].draw(languages[side], latest, ready ? prompts[side] : "other", ready, lines);
       }
@@ -68,7 +70,19 @@ function createHalf(page, side, onTalk, onName) {
 
   let larger = 1;
 
-  const resize = () => fit(box, words, "prompt" in words.dataset ? promptSize : undefined, larger);
+  let start = 0; // where reading begins, if nobody has scrolled
+
+  function resize() {
+    const untouched = Math.abs(box.scrollTop - start) < 2;
+    fit(box, words, "prompt" in words.dataset ? promptSize : undefined, larger);
+    if (untouched) toStart();
+  }
+  /** What is small above the latest sentence is not what people have to read first. */
+  function toStart() {
+    const first = words.querySelector(".sentence:not([data-small])");
+    box.scrollTop = first ? first.offsetTop - fading : 0;
+    start = box.scrollTop; // no further than it goes
+  }
 
   talk.addEventListener("click", () => onTalk(side));
   name.addEventListener("click", () => onName(side));
@@ -82,12 +96,14 @@ function createHalf(page, side, onTalk, onName) {
       if (by === larger) return;
       larger = by;
       const read = box.scrollTop / box.scrollHeight; // about the same words stay in sight
+      const untouched = Math.abs(box.scrollTop - start) < 2;
       resize();
-      box.scrollTop = read * box.scrollHeight;
+      if (!untouched) box.scrollTop = read * box.scrollHeight;
     },
     /**
      * ready: both sides have a language, so that people can talk. lines: the
-     * sentences to show, {turn, text, language}.
+     * sentences to show, {turn, text, language, failed}. failed: it has no
+     * translation.
      */
     draw(language, latest, prompt = latest ? undefined : "prompt", ready, lines) {
       talk.hidden = !ready;
@@ -99,7 +115,7 @@ function createHalf(page, side, onTalk, onName) {
       if (latest?.crossedOut && !lines.length) prompt ??= "prompt";
       const turn = prompt ? undefined : latest;
       const text = turn ? lines.map(({text}) => text).join("\n") : say(language, prompt);
-      const next = JSON.stringify([language, turn?.id, text, lines.map(({language}) => language)]);
+      const next = JSON.stringify([language, turn?.id, text, lines.map(({language, failed}) => [language, failed])]);
       if (next === shown) {
         if (turn) crossSentences(words, lines, turn);
         return;
@@ -118,8 +134,8 @@ function createHalf(page, side, onTalk, onName) {
       if (turn) drawSentences(words, lines);
       else words.textContent = text;
       if (turn) crossSentences(words, lines, turn);
-      box.scrollTop = 0;
       resize();
+      toStart();
       if (grew) box.scrollTop = box.scrollHeight;
     },
   };

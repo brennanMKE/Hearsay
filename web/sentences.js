@@ -4,12 +4,15 @@
 import {numbersIn} from "./numbers.js";
 import {direction} from "./strings.js";
 
-/** lines are {turn, text, language}. */
+/** lines are {turn, text, language, failed}. */
 export function drawSentences(words, lines) {
   const page = words.ownerDocument;
-  words.replaceChildren(...lines.map(({text, language}) => {
+  words.replaceChildren(...lines.map(({text, language, failed}, at) => {
     const sentence = page.createElement("span");
     sentence.className = "sentence";
+    const last = at === lines.length - 1;
+    sentence.toggleAttribute("data-failed", Boolean(failed) && lines.length > 1); // which one the message is about
+    sentence.toggleAttribute("data-small", !last && Boolean(failed));
     if (language !== words.lang) { // the original of one that could not be translated
       sentence.lang = language;
       sentence.dir = direction(language);
@@ -31,6 +34,9 @@ export function crossSentences(words, lines, latest) {
     sentence.toggleAttribute("data-crossed", crossedOut);
     if (id === latest.id) return;
     // The mistake that the latest one corrects: read aloud, it would only confuse.
-    if (crossedOut) sentence.setAttribute("aria-hidden", "true");
+    if (crossedOut) {
+      sentence.setAttribute("aria-hidden", "true");
+      sentence.setAttribute("data-small", "");
+    }
   });
 }
