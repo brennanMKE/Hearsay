@@ -55,16 +55,13 @@ const cases = {
     await button("bottom", "retry").click();
     await shows(said.ar.short, said.en.short);
 
-    // The voice is stopped by the answer, in English. What it did not say to its
-    // end stays above the answer, and is said before the answer's translation.
+    // The voice is stopped by the answer, in English.
     await voiceIs("on");
     servers.hears = {text: said.en.answer, language: "en"};
     await button("bottom", "speak").click();
     await voiceIs("off");
-    await until(async () => await words("bottom") === said.en.short + said.en.answer, "the answer");
-    assert.equal(await half("bottom").locator(".sentence[data-other]").textContent(), said.en.short);
+    await until(async () => await words("bottom") === said.en.answer, "the answer");
     await button("bottom", "finish").click();
-    await until(() => half("bottom").locator(".sentence[data-speaking]").count(), "the voice to go on with the question");
     await shows(said.ar.answer, said.en.answer);
     await voiceIs("on");
     assert.deepEqual(servers.requests.filter(({name}) => name === "earshot").map(({language, loudest}) => [language, loudest > .1]), [["ar", true], ["en", true]]);

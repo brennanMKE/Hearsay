@@ -200,6 +200,22 @@ const cases = {
     assert.deepEqual([await lines(page, "top"), await lines(page, "bottom")], [[said.es.more], [said.en.more]]);
   },
 
+  async "who cuts the voice off to answer does not hear the rest of it"({open}) {
+    const page = await open();
+    const {spoken, answer} = await serveSlowly(page, {seconds: 2});
+    await finish(page, "top", said.es.short);
+    await answer(said.es.short);
+    await until(() => spoken.length === 1, "the voice");
+    await until(async () => (await states(page, "bottom")).voice === "ready", "the voice to begin");
+    await page.waitForTimeout(200);
+    await stop(page);
+    await finish(page, "bottom", said.en.answer);
+    assert.deepEqual(await lines(page, "bottom"), [said.en.answer]);
+    await answer(said.en.answer);
+    await until(() => spoken.length === 2, "the answer");
+    assert.deepEqual(spoken, [said.en.short, said.es.answer]);
+  },
+
   async "a missed sentence is given up after two turns"({open}) {
     const page = await open();
     const {spoken, answer} = await serveSlowly(page);

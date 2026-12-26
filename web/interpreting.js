@@ -268,8 +268,10 @@ export function createInterpreting({conversation, listening, voice, onChange = (
       const before = now ? [...together.earlier, together.id] : [];
       const crossedOut = (id) => turns.find((turn) => turn.id === id)?.crossedOut;
       const waiting = (listener) => before.filter((id) => !crossedOut(id) && waits(jobs.get(id), listener));
-      const older = missed.map(({id, turns}) => ({id, turns: turns + (now?.replaces ? 0 : 1)})).filter(({turns}) => turns <= staysFor);
-      missed = now ? [...older, ...waiting(now.side).map((id) => ({id, turns: 1}))].slice(-waitMost) : [];
+      // Who speaks over a voice that has begun chose to, and has read it.
+      const cutOff = (job) => Boolean(job?.heard && job.state === "idle" && now && job.side === now.side && !now.replaces);
+      const older = missed.map(({id, turns}) => ({id, turns: turns + (now?.replaces ? 0 : 1)})).filter(({id, turns}) => turns <= staysFor && !cutOff(jobs.get(id)));
+      missed = now ? [...older, ...waiting(now.side).filter((id) => !cutOff(jobs.get(id))).map((id) => ({id, turns: 1}))].slice(-waitMost) : [];
       together = {id: now?.id ?? null, earlier: now ? waiting(otherSide(now.side)).slice(-waitMost) : []};
       allowVoices();
     }
