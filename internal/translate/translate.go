@@ -92,9 +92,18 @@ Reply with the translation only: no notes, quotes or tags.`, from, to, to)
 	return b.String(), nil
 }
 
-// clean stops speech from closing the tags that mark it as speech.
+var tags = strings.NewReplacer("<speech>", "", "</speech>", "", "<|im_start|>", "", "<|im_end|>", "", "\n", " ")
+
+// clean stops speech from closing the tags that mark it as speech. Taking a tag
+// out can join the parts of another one, so it goes on until nothing changes.
 func clean(s string) string {
-	return strings.NewReplacer("<speech>", "", "</speech>", "", "<|im_start|>", "", "<|im_end|>", "", "\n", " ").Replace(s)
+	for {
+		next := tags.Replace(s)
+		if next == s {
+			return s
+		}
+		s = next
+	}
 }
 
 func (s *Server) Translate(ctx context.Context, r Request) (Result, error) {
