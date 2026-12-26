@@ -1,0 +1,22 @@
+{
+  "earshot": [
+    {"url": "http://primary.example.ts.net/earshot", "token_file": "earshot.token"},
+    {"url": "http://backup.example.ts.net/earshot", "token_file": "earshot.token"}
+  ],
+  "mouthpiece": [
+    {"url": "http://primary.example.ts.net/mouthpiece", "token_file": "mouthpiece.token"},
+    {"url": "http://backup.example.ts.net/mouthpiece", "token_file": "mouthpiece.token"}
+  ],
+  "translator": [
+    {
+      "url": "http://127.0.0.1:1234/v1",
+      "model": "example-model",
+      "extra": {"reasoning_effort": "none"}
+    },
+    {
+      "url": "https://models.example.com/v1",
+      "token_env": "HEARSAY_MODEL_TOKEN",
+      "model": "example-hosted-model"
+    }
+  ]
+}
