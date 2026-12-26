@@ -3,6 +3,7 @@ package signin
 import (
 	"net/http"
 
+	"github.com/Kolonnade/Portiko/provider"
 	"github.com/Kolonnade/Portiko/rp/session"
 )
 
@@ -13,3 +14,6 @@ func (g *Guard) Store() session.Store     { return g.store }
 func (g *Guard) SetStore(s session.Store) { g.store = s }
 
 var WordsFor = func(header string) string { return wordsFor(header).language }
+
+// SetMailer replaces the mail server.
+func (c *Config) SetMailer(m provider.Mailer) { c.mailer = m }

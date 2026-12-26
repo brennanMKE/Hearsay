@@ -13,7 +13,8 @@ var german = words{
 
 	setUp:      [3]string{"Hearsay einrichten", "Melden Sie sich an oder erstellen Sie ein Konto. Es wird das Hauptkonto und kann andere Personen einladen.", "Dieses Konto wird das Hauptkonto und kann andere Personen einladen."},
 	recover:    [3]string{"Wieder Zugang zu Hearsay bekommen", "Melden Sie sich an oder erstellen Sie ein Konto. Es wird ein Hauptkonto und kann Personen einladen und entfernen.", "Dieses Konto wird ein Hauptkonto und kann Personen einladen und entfernen."},
-	invited:    [3]string{"Sie sind eingeladen, Hearsay zu benutzen", "Melden Sie sich an oder erstellen Sie ein Konto. Für ein neues Konto brauchen Sie auch einen Code: Fragen Sie die Person, die Sie eingeladen hat.", "Möchten Sie Hearsay mit diesem Konto benutzen?"},
+	invited:    [3]string{"Sie sind eingeladen, Hearsay zu benutzen", "Melden Sie sich an oder erstellen Sie ein Konto.", "Möchten Sie Hearsay mit diesem Konto benutzen?"},
+	needsCode:  "Für ein neues Konto brauchen Sie auch einen Code: Fragen Sie die Person, die Sie eingeladen hat.",
 	create:     "Konto erstellen",
 	another:    "Anderes Konto benutzen",
 	beOwner:    "Zum Hauptkonto machen",

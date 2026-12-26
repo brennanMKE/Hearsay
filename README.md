@@ -25,7 +25,22 @@ The page is written in 14 languages, but nobody who speaks them has read the tex
 
 ### Sign-in
 
-The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portiko), and the other person doesn't need to. Only [invited](#the-first-account-and-invites) accounts can use Hearsay. Set all of these environment variables, or none:
+The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portiko), and the other person doesn't need to. Only [invited](#the-first-account-and-invites) accounts can use Hearsay. Hearsay can keep the accounts itself, or use an accounts server that runs elsewhere. Set all the variables of one of these, or none.
+
+**Accounts in Hearsay itself.** An open invite is then all that a new person needs: they give their email address, get a code by email, and make a passkey or a password. Nobody else can make an account.
+
+| Variable | Value |
+|---|---|
+| `PORTIKO_SMTP_HOST`, `PORTIKO_SMTP_PORT` | The mail server that sends the codes, such as Amazon SES. The port is 587 if you leave it out |
+| `PORTIKO_SMTP_USERNAME`, `PORTIKO_SMTP_PASSWORD` | Its credentials |
+| `PORTIKO_EMAIL_FROM` | Such as `Hearsay <hearsay@example.com>` |
+| `PORTIKO_CRYPTO_KEY` | Exactly 64 digits from `openssl rand -hex 32`. It encrypts the keys that sign people in. Back it up and never change it |
+| `DATABASE_URL`, `SESSION_KEY` | As below, and both are needed. `DATABASE_URL` must start with `postgres://`. Hearsay makes its tables when it starts, the accounts in a schema named `portiko` |
+| `BASE_URL`, `HEARSAY_ACCOUNTS` | As below |
+
+The proxy must pass `/id/` too, and set `X-Forwarded-For` to the visitor's address. It is believed only from this computer. Accounts from another server don't move: a person joins again with a new link.
+
+**An accounts server elsewhere.**
 
 | Variable | Value |
 |---|---|
@@ -72,7 +87,7 @@ Open it within an hour, sign in, and press **Become the owner**. An owner invite
 - With `sudo`, the command continues as the user that owns the folder of the accounts file, so the service can use what it writes. That user must be able to run the program.
 - **Codes and proxy logs:** a code is in the address when its link is opened, so a proxy may log it. The code then moves to a cookie, and signing in doesn't repeat it. Whoever reads that log could use the code only before the invited person does, and before it expires. Don't let others read the log, or leave out `/setup/` and `/join/`. Hearsay itself never logs a code.
 
-**Somebody without an account** presses **Create an account** on the page of the link, makes one at the accounts server, and comes back to agree. Hearsay can't create accounts there, so its `REGISTRATION` setting decides:
+**Somebody without an account** presses **Create an account** on the page of the link, makes one, and comes back to agree. If Hearsay keeps the accounts itself, nothing else is needed. It can't create accounts at another server, so there its `REGISTRATION` setting decides:
 
 | `REGISTRATION` | What a new person needs |
 |---|---|

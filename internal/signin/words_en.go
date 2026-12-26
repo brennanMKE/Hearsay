@@ -13,7 +13,8 @@ var english = words{
 
 	setUp:      [3]string{"Set up Hearsay", "Sign in, or create an account. It becomes the owner, who can invite other people.", "This account becomes the owner, and can invite other people."},
 	recover:    [3]string{"Get back into Hearsay", "Sign in, or create an account. It becomes an owner, who can invite and remove people.", "This account becomes an owner, and can invite and remove people."},
-	invited:    [3]string{"You are invited to use Hearsay", "Sign in, or create an account. A new account also needs a code: ask the person who invited you.", "Do you want to use Hearsay with this account?"},
+	invited:    [3]string{"You are invited to use Hearsay", "Sign in, or create an account.", "Do you want to use Hearsay with this account?"},
+	needsCode:  "A new account also needs a code: ask the person who invited you.",
 	create:     "Create an account",
 	another:    "Use another account",
 	beOwner:    "Become the owner",

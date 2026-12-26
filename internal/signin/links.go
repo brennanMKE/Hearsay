@@ -110,13 +110,20 @@ func (g *Guard) offer(w http.ResponseWriter, r *http.Request) {
 	said := wordsFor(r.Header.Get("Accept-Language"))
 	if state == SignedOut {
 		k := inviting
+		v := view{Other: said.create, OtherTo: signInToLink + "&prompt=create"}
+		switch {
+		case g.config.embedded: // most people are new here
+			v.Label, v.To, v.Other, v.OtherTo = v.Other, v.OtherTo, said.welcome[2], signInToLink
+		case l.Kind == accounts.Invite:
+			v.Note = said.needsCode
+		}
 		switch l.Kind {
 		case accounts.Setup:
 			k = settingUp
 		case accounts.Recover:
 			k = recovering
 		}
-		g.show(w, r, k, view{Other: said.create, OtherTo: signInToLink + "&prompt=create"})
+		g.show(w, r, k, v)
 		return
 	}
 	v := view{Account: p.known(), Other: said.another, OtherTo: signInToLink + "&prompt=select_account"}

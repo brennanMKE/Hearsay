@@ -10,6 +10,9 @@
     {{- else}}<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.3M20 4v5.3h-5.3"/>{{end}}</svg>
   <h1>{{.Title}}</h1>
   <p>{{.Sentence}}</p>
+  {{- with .Note}}
+  <p>{{.}}</p>
+  {{- end}}
   {{- if .Post}}
   {{- with .Account}}
   <p class="account">{{$.AccountLabel}}<br><strong dir="ltr">{{.}}</strong></p>

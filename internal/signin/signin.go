@@ -20,6 +20,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Kolonnade/Portiko/provider"
 	"github.com/Kolonnade/Portiko/rp"
 	"github.com/Kolonnade/Portiko/rp/session"
 
@@ -63,7 +64,7 @@ const (
 )
 
 // Addresses are everything that a Guard answers, as patterns for http.ServeMux.
-var Addresses = []string{Prefix, setupPath, joinPath, AccountsPath, AccountsPath + "/"}
+var Addresses = []string{Prefix, providerPath + "/", setupPath, joinPath, AccountsPath, AccountsPath + "/"}
 
 // Guard knows who is signed in. Until Start reaches the provider, nobody is.
 type Guard struct {
@@ -77,6 +78,7 @@ type Guard struct {
 	store                               session.Store
 	kept                                *kept // the same store, or nil if it is in memory
 	client                              atomic.Pointer[rp.Client]
+	provider                            atomic.Pointer[provider.Provider] // nil if it is elsewhere, or not running yet
 	mux                                 *http.ServeMux
 }
 
@@ -98,6 +100,10 @@ func New(c *Config, log *slog.Logger) (*Guard, error) {
 			return nil, fmt.Errorf("%s: %w", databaseVariable, err)
 		}
 		g.store = g.kept
+	}
+	if c.embedded {
+		g.http.Transport = wordless{inside{c.Issuer, g, http.DefaultTransport}}
+		g.mux.HandleFunc(providerPath+"/", g.provide)
 	}
 	g.mux.HandleFunc("GET "+welcomePath, g.welcome)
 	g.mux.HandleFunc("GET "+notAllowedPath, g.notAllowed)
@@ -129,6 +135,9 @@ func (g *Guard) HasAccounts() bool {
 
 // Close ends the connections to the database.
 func (g *Guard) Close() {
+	if p := g.provider.Load(); p != nil {
+		p.Close()
+	}
 	if g.kept != nil {
 		g.kept.pool.Close()
 	}
@@ -141,6 +150,9 @@ func (g *Guard) Start(ctx context.Context) {
 			err := g.connect(ctx)
 			if err == nil {
 				g.log.Info("sign-in is ready")
+				if p := g.provider.Load(); p != nil {
+					go p.Sweep(ctx)
+				}
 				if g.kept != nil {
 					g.kept.RunPruner(ctx, time.Hour)
 				}
@@ -159,10 +171,17 @@ func (g *Guard) Start(ctx context.Context) {
 
 func (g *Guard) connect(ctx context.Context) error {
 	if g.kept != nil {
-		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		defer cancel()
 		if err := g.kept.Migrate(ctx); err != nil {
 			return fmt.Errorf("the database for sign-ins: %w", err)
+		}
+		if g.config.embedded && g.provider.Load() == nil {
+			p, err := g.startProvider(ctx)
+			if err != nil {
+				return fmt.Errorf("the accounts: %w", err)
+			}
+			g.provider.Store(p)
 		}
 	}
 	// The key may be used for something else too, now or later.

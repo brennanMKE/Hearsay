@@ -23,7 +23,7 @@ func complete() map[string]string {
 // environment sets exactly these variables.
 func environment(t *testing.T, values map[string]string) {
 	t.Helper()
-	for _, name := range append([]string{"HEARSAY_ALLOWED_ACCOUNTS", "DATABASE_URL", "SESSION_KEY"}, names...) {
+	for _, name := range append([]string{"HEARSAY_ALLOWED_ACCOUNTS", "DATABASE_URL", "SESSION_KEY", "PORTIKO_SMTP_HOST", "PORTIKO_SMTP_PORT", "PORTIKO_SMTP_USERNAME", "PORTIKO_SMTP_PASSWORD", "PORTIKO_EMAIL_FROM"}, names...) {
 		t.Setenv(name, "") // so that the old value comes back afterwards
 		if value, ok := values[name]; ok {
 			os.Setenv(name, value)

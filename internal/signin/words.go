@@ -23,6 +23,7 @@ type words struct {
 	// Each of these links has a title, a sentence for somebody who isn't signed
 	// in, and one for somebody who is.
 	setUp, recover, invited        [3]string
+	needsCode                      string // for an invite, if the accounts are elsewhere
 	create, another                string // the other choice on those pages
 	beOwner, beMember              string // the button to agree
 	getsAccess                     string // above the account

@@ -50,6 +50,7 @@ type view struct {
 	Language, Direction    string
 	Title, Sentence, Label string
 	Symbol, To             string
+	Note                   string // a second sentence
 	Post                   bool
 	AccountLabel, Account  string
 	Other, OtherTo         string  // a second choice, as a link
@@ -62,7 +63,10 @@ func (g *Guard) show(w http.ResponseWriter, r *http.Request, k kind, v view) {
 	said := wordsFor(r.Header.Get("Accept-Language"))
 	texts := k.words(said)
 	v.Language, v.Direction = said.language, said.direction
-	v.Title, v.Sentence, v.Label = texts[0], texts[1], texts[2]
+	v.Title, v.Sentence = texts[0], texts[1]
+	if v.Label == "" {
+		v.Label = texts[2]
+	}
 	v.Symbol = k.symbol
 	if v.AccountLabel == "" {
 		v.AccountLabel = said.account
