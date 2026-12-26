@@ -5,12 +5,15 @@ import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
 import {createConversation, sides} from "./conversation.js";
 import {createIdle} from "./idle.js";
+import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
+import {createMarks} from "./marks.js";
 import {createNotice} from "./notice.js";
 import {translatedBy} from "./offers.js";
 import {firstPair, keepPair} from "./pair.js";
 import {createTalkButtons, promptFor} from "./talk.js";
 import {createView} from "./view.js";
+import {createVoice} from "./voice.js";
 
 const idleTime = 10 * 60 * 1000;
 
@@ -40,36 +43,43 @@ export const listening = createListening({
   keepOpen: keepMicrophoneOpen,
   onChange: draw,
   onLevel: buttons.level,
-  onFinished: finished,
+  onFinished: (turn) => interpreting.start(turn),
 });
+export const voice = createVoice();
+export const interpreting = createInterpreting({conversation, listening, voice, onChange: draw});
+const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side), onRetry: (side) => interpreting.retry(side)});
 
 // Called when a side's talk button is pressed.
 function talk(side) {
   awake.hold(conversation.signal);
+  interpreting.stop(); // first, so that the voice is off when a microphone closes
   listening.press(side);
+  voice.unlock(); // an iPhone allows it only in a tap, and a turn can end without one
 }
 
 const notice = createNotice(document, conversation, {
   translatedBy,
-  // Inside the tap that accepts the notice: 0018 can unlock sound here. A phone
-  // that accepted it on an earlier visit does not come by, so talk() has to
-  // unlock it too.
-  onAccept: () => {},
+  // In the tap that accepts the notice. A phone that accepted it on an earlier
+  // visit does not come by, so talk() unlocks sound too.
+  onAccept: () => voice.unlock(),
   // The notice covers the stop buttons, so nothing may go on listening. If it
   // comes by itself, people have to agree again before any words are sent.
   onOpen: ({asked}) => {
     if (!asked) return conversation.empty();
+    interpreting.stop();
     for (const side of sides) if (["starting", "listening"].includes(listening.of(side).state)) listening.press(side);
   },
 });
 
-// A turn is over: {id, side, text, ended}. Translating starts here (0018).
-function finished(turn) {}
-
 function draw() {
   const states = Object.fromEntries(sides.map((side) => [side, listening.of(side)]));
   for (const side of sides) if (conversation.languages[side]) buttons.draw(side, conversation.languages[side], states[side]);
-  view.draw(conversation, Object.fromEntries(sides.map((side) => [side, promptFor(states[side])])));
+  const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
+  view.draw(conversation, prompts);
+  const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
+  for (const side of sides) {
+    if (conversation.languages[side]) marks.draw(side, conversation.languages[side], interpreting.of(side), {busy, covered: Boolean(prompts[side])});
+  }
 }
 
 conversation.subscribe(draw);
@@ -87,7 +97,11 @@ for (const use of ["pointerdown", "keydown", "scroll"]) {
 }
 // Timers may have stood still in the meantime.
 document.addEventListener("visibilitychange", idle.check);
-document.addEventListener("visibilitychange", () => { if (document.hidden) listening.leave(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return;
+  interpreting.stop();
+  listening.leave();
+});
 addEventListener("pageshow", idle.check);
 // A browser can keep a closed page to show it again.
 addEventListener("pagehide", () => conversation.empty());
