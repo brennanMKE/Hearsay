@@ -15,5 +15,5 @@ An agent started here is `Hearsay`.
 - Keep secrets, private hostnames and personal details out of the repo.
 - Never cause a macOS permission prompt that Brennan doesn't know about. Test with recorded clips as the microphone.
 - **Every word on the page comes from `web/strings.js`,** in every language it has. The sign-in pages are the exception: theirs are in `internal/signin/words.go`. The page keeps what was said only in `web/conversation.js`, in memory.
-- **Only `internal/signin` imports Portiko.** The rest needs only Go's standard library. Everything under `/api/` stays behind the gate in `internal/server/gate.go`.
+- **Only `internal/signin` imports Portiko.** The rest needs only Go's standard library. Everything under `/api/` stays behind the gate in `internal/server/gate.go`. `/runner/` is for the runner alone, which has a key instead of an account: `internal/runner/hub.go`.
 - Say what was tested and what was not. A fake microphone or a simulator is not a real phone.

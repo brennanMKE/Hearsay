@@ -7,6 +7,8 @@ package settings
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -27,13 +29,18 @@ type Server struct {
 // Anthropic is the Kind of a translator that uses Anthropic's Messages API.
 const Anthropic = "anthropic"
 
+// Runner is the Kind of a translator on another computer, which calls this
+// server for work. See the runner package.
+const Runner = "runner"
+
 // Translator is a server with a model.
 type Translator struct {
-	Kind         string // Anthropic, or "" for an OpenAI-compatible server
+	Kind         string // Anthropic, Runner, or "" for an OpenAI-compatible server
 	Server              // the URL is up to and including /v1, and there may be no token
 	Model        string
-	Extra        map[string]any // more request fields
-	SkipThinking bool           // see translate.Server
+	Extra        map[string]any    // more request fields
+	SkipThinking bool              // see translate.Server
+	RunnerKey    [sha256.Size]byte // for a Runner, and nothing else is then set: the hash of its key
 }
 
 // Settings has at least one server of each kind. Try them in order.
@@ -71,6 +78,7 @@ type translatorEntry struct {
 	Model        string         `json:"model"`
 	Extra        map[string]any `json:"extra"`
 	SkipThinking bool           `json:"skip_thinking"`
+	KeySHA256    string         `json:"key_sha256"`
 }
 
 // Load reads the settings file at path and every token it names. The error
@@ -137,6 +145,15 @@ func parse(data []byte, dir string) (Settings, error) {
 			}
 		}
 	}
+	runners := 0
+	for _, t := range s.Translator {
+		if t.Kind == Runner {
+			runners++
+		}
+	}
+	if runners > 1 {
+		wrong = append(wrong, errors.New("translator: there can be only one runner"))
+	}
 	if len(wrong) > 0 {
 		return Settings{}, errors.Join(wrong...)
 	}
@@ -157,7 +174,13 @@ func speech(raw json.RawMessage, dir string) (Server, error) {
 func translator(raw json.RawMessage, dir string) (Translator, error) {
 	var e translatorEntry
 	if err := decode(raw, &e); err != nil {
-		return Translator{}, fmt.Errorf("%w; it can have kind, url, token_file or token_env, model, extra and skip_thinking", err)
+		return Translator{}, fmt.Errorf("%w; it can have kind, url, token_file or token_env, model, extra and skip_thinking, or kind and key_sha256 for a runner", err)
+	}
+	if e.Kind == Runner {
+		return e.runner()
+	}
+	if e.KeySHA256 != "" {
+		return Translator{}, errors.New("key_sha256 is only for the kind runner")
 	}
 	if err := e.checkKind(); err != nil {
 		return Translator{}, err
@@ -175,13 +198,26 @@ func translator(raw json.RawMessage, dir string) (Translator, error) {
 	return Translator{Kind: e.Kind, Server: server, Model: e.Model, Extra: e.Extra, SkipThinking: e.SkipThinking}, err
 }
 
+func (e translatorEntry) runner() (Translator, error) {
+	t := Translator{Kind: Runner}
+	if e.URL+e.TokenFile+e.TokenEnv+e.Model != "" || e.Extra != nil || e.SkipThinking {
+		return t, errors.New("a runner has only kind and key_sha256: its models are in the settings of its own computer")
+	}
+	hash, err := hex.DecodeString(e.KeySHA256)
+	if err != nil || len(hash) != sha256.Size {
+		return t, errors.New("key_sha256 must be the 64 digits that hearsay runner key prints on the runner's computer")
+	}
+	copy(t.RunnerKey[:], hash)
+	return t, nil
+}
+
 func (e translatorEntry) checkKind() error {
 	switch e.Kind {
 	case "":
 		return nil
 	case Anthropic:
 	default:
-		return errors.New("kind can only be anthropic; leave it out for an OpenAI-compatible server")
+		return errors.New("kind can only be anthropic or runner; leave it out for an OpenAI-compatible server")
 	}
 	if e.TokenFile == "" && e.TokenEnv == "" {
 		return errors.New("add token_file or token_env: this kind needs an API key")

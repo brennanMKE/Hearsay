@@ -3,7 +3,8 @@
 // It speaks plain HTTP, and only to this computer unless -addr says otherwise.
 // A phone needs HTTPS, which a proxy in front has to provide.
 //
-// "hearsay setup-link" prints a link for the first account instead.
+// "hearsay setup-link" prints a link for the first account instead, and "hearsay
+// runner" translates for a server from another computer.
 package main
 
 import (
@@ -38,8 +39,15 @@ func main() {
 		}
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "runner" {
+		if err := runnerCommand(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	flag.Usage = func() {
-		fmt.Fprint(flag.CommandLine.Output(), "hearsay [flags]            run the server\nhearsay setup-link [flags]  make a link for the first account\n\nFlags of the server:\n")
+		fmt.Fprint(flag.CommandLine.Output(), "hearsay [flags]            run the server\nhearsay setup-link [flags]  make a link for the first account\nhearsay runner -h          translate for a server from this computer\n\nFlags of the server:\n")
 		flag.PrintDefaults()
 	}
 	address := flag.String("addr", "127.0.0.1:8790", "address and port to listen on")
@@ -82,7 +90,7 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 		return err
 	}
 	i := turn.New(s)
-	config := server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log, Hosted: s.Hosted()}
+	config := server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log, Hosted: s.Hosted(), Runner: i.Runner()}
 	var guard *signin.Guard
 	if account != nil {
 		if guard, err = signin.New(account, log); err != nil {
@@ -122,6 +130,9 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 	go func() { _, _ = i.Languages(ctx) }()
 
 	program := server.HTTPServer(address, handler, log)
+	if hub := i.Runner(); hub != nil {
+		program.RegisterOnShutdown(hub.Close)
+	}
 	ended := make(chan error, 1)
 	go func() { ended <- program.Serve(listener) }()
 	select {

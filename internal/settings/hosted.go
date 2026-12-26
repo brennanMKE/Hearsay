@@ -16,11 +16,16 @@ const (
 // Hosted says who may get the words that people say, to translate them. It
 // counts every translator in the settings, because any of them can be next.
 //
+// A runner is not counted: it says itself who gets them. See Together.
+//
 // A name that anyone could own counts as a company, even if it happens to lead
 // to a private network: better to warn once too often.
 func (s Settings) Hosted() string {
 	hosted := HostedNone
 	for _, t := range s.Translator {
+		if t.Kind == Runner {
+			continue
+		}
 		host := ""
 		if u, err := url.Parse(t.URL); err == nil {
 			host = strings.ToLower(u.Hostname())
@@ -36,4 +41,14 @@ func (s Settings) Hosted() string {
 		}
 	}
 	return hosted
+}
+
+// Together joins two answers of Hosted. "" is one that isn't known yet.
+func Together(a, b string) string {
+	for _, most := range []string{HostedCompany, "", HostedAnthropic} {
+		if a == most || b == most {
+			return most
+		}
+	}
+	return HostedNone
 }

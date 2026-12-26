@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/brennanMKE/Hearsay/internal/runner"
 	"github.com/brennanMKE/Hearsay/internal/settings"
 	"github.com/brennanMKE/Hearsay/internal/translate"
 )
@@ -25,28 +26,40 @@ const (
 // newTranslator joins the translators in the settings. KeepTimes and
 // KeepAmounts are outside Fallback, so every model gets times and amounts in
 // digits, and the check compares an answer with what the model really got.
-func newTranslator(list []settings.Translator) translate.Translator {
+func newTranslator(list []settings.Translator) (translate.Translator, *runner.Hub) {
+	models, hub := Models(list, oneTranslator)
+	return translate.KeepTimes{Translator: translate.KeepAmounts{Translator: models}}, hub
+}
+
+// Models tries the translators in order. It is what a runner has of its own:
+// times and amounts are the server's part. each is how long one may take. The
+// hub is nil unless one of them is a runner.
+func Models(list []settings.Translator, each time.Duration) (_ translate.Translator, hub *runner.Hub) {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.DialContext = (&net.Dialer{Timeout: connectTime}).DialContext
 	transport.TLSHandshakeTimeout = connectTime
 	transport.Proxy = nil // speech goes only to the servers in the settings
 	client := &http.Client{
 		Transport: transport,
-		Timeout:   oneTranslator,
+		Timeout:   each,
 		// Following one could take the speech somewhere else.
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	f := &translate.Fallback{Check: translate.CheckLanguage}
 	for _, s := range list {
 		var t translate.Translator
-		if s.Kind == settings.Anthropic {
+		switch s.Kind {
+		case settings.Runner:
+			hub = runner.NewHub(s.RunnerKey)
+			t = hub
+		case settings.Anthropic:
 			t = &translate.Anthropic{URL: s.URL, Model: s.Model, Key: s.Token.Reveal(), Extra: s.Extra, Client: client}
-		} else {
+		default:
 			t = &translate.Server{URL: s.URL, Model: s.Model, Token: s.Token.Reveal(), Extra: s.Extra, SkipThinking: s.SkipThinking, Client: client}
 		}
 		f.Translators = append(f.Translators, t)
 	}
-	return translate.KeepTimes{Translator: translate.KeepAmounts{Translator: f}}
+	return f, hub
 }
 
 // Translate translates a text, such as what Listen heard or what someone

@@ -111,12 +111,23 @@ ExecStart=/path/to/hearsay -require-sign-in
 
 For a Claude model, add `-anthropic`, as in `go run ./cmd/measure -anthropic -model claude-haiku-5-5`, with an API key in `HEARSAY_MODEL_TOKEN`. This costs money, and it stops at the first error.
 
+## Translate on another computer
+
+A server can leave translating to a runner: Hearsay on another computer, such as a Mac at home with a local model. The runner calls the server and waits for work, so its computer needs no open port, and the server needs no API key.
+
+1. On the runner's computer, write its `settings.json` as [below](#settings). It uses the translators there.
+2. Run `hearsay runner key` there. It makes a key in `~/.config/hearsay/runner.key`, and prints a translator to add to the server's settings. That holds only a hash of the key, which is not secret.
+3. Restart the server with it.
+4. On a Mac, run `hearsay runner install -server https://hearsay.example.com`. The runner then works while you are logged in. Run it again after an update. `hearsay runner status` shows whether it runs, and `hearsay runner uninstall` stops it. Elsewhere, keep `hearsay runner run -server …` going.
+
+There is one runner key for each server. To replace it, delete the file and start at step 2. If the runner is away, the server tries its next translator, and without one the page says that translating isn't available. Neither end logs or stores what people say. The page tells people who gets their words, as the runner's own settings have it.
+
 ## Settings
 
 Hearsay reads its servers from `settings.json`, in `~/Library/Application Support/Hearsay` on a Mac, or from the file that `HEARSAY_SETTINGS` names. Start with a copy of [settings.example.json](settings.example.json). Servers of each kind are tried in order.
 
 - The file never holds a token. `token_file` names a file that holds only the token, and `token_env` names an environment variable. A relative path starts at the folder of the settings file.
-- A translator is an OpenAI-compatible server, or Anthropic's API if it has `"kind": "anthropic"`. That kind needs an API key, limited to one workspace.
+- A translator is an OpenAI-compatible server, or Anthropic's API if it has `"kind": "anthropic"`. That kind needs an API key, limited to one workspace. `"kind": "runner"` is [another computer](#translate-on-another-computer).
 - Other users must not be able to read a token file: `chmod 600 earshot.token`.
 - Addresses need `https://`. Plain `http://` is allowed for this computer, private network addresses, and Tailscale, which encrypts the traffic itself.
 

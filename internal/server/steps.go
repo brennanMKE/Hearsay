@@ -11,6 +11,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/brennanMKE/Hearsay/internal/settings"
 	"github.com/brennanMKE/Hearsay/internal/speech"
 	"github.com/brennanMKE/Hearsay/internal/translate"
 )
@@ -55,6 +56,9 @@ type language struct {
 // languages lists what Hearsay translates. That works without a voice, so the
 // list is whole even when the voices can't be known.
 func (s *server) languages(r *http.Request, _ []byte) reply {
+	if s.Runner != nil {
+		s.Runner.Warm() // somebody opened the page
+	}
 	voices, known := s.voices(r.Context())
 	list := []language{}
 	for _, code := range slices.Sorted(maps.Keys(translate.Languages)) {
@@ -71,7 +75,7 @@ func (s *server) languages(r *http.Request, _ []byte) reply {
 		VoicesKnown bool       `json:"voices_known"`
 		Hosted      string     `json:"hosted"`
 		Accounts    string     `json:"accounts,omitempty"` // for the link to it
-	}{list, known, s.Hosted, accountsPage(r)})
+	}{list, known, s.hosted(), accountsPage(r)})
 }
 
 type heard struct {
@@ -216,4 +220,12 @@ func decode(body []byte, to any) bool {
 	}
 	_, err := d.Token()
 	return err == io.EOF
+}
+
+// hosted says who else gets the words, or "" if that isn't known yet.
+func (s *server) hosted() string {
+	if s.Runner == nil {
+		return s.Hosted
+	}
+	return settings.Together(s.Hosted, s.Runner.Hosted())
 }

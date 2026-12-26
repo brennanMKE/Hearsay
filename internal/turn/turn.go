@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/brennanMKE/Hearsay/internal/runner"
 	"github.com/brennanMKE/Hearsay/internal/settings"
 	"github.com/brennanMKE/Hearsay/internal/speech"
 	"github.com/brennanMKE/Hearsay/internal/translate"
@@ -60,6 +61,7 @@ type Interpreter struct {
 	ear        *speech.Earshot
 	mouth      *speech.Mouthpiece
 	translator translate.Translator
+	runner     *runner.Hub
 	limits     limits
 }
 
@@ -67,13 +69,18 @@ type limits struct{ listen, translate, again, speak, busyWait time.Duration }
 
 // New returns an interpreter that tries the servers of each kind in order.
 func New(s settings.Settings) *Interpreter {
+	models, hub := newTranslator(s.Translator)
 	return &Interpreter{
+		runner:     hub,
 		ear:        speech.NewEarshot(s.Earshot),
 		mouth:      speech.NewMouthpiece(s.Mouthpiece),
-		translator: newTranslator(s.Translator),
+		translator: models,
 		limits:     limits{listenTime, translateTime, againTime, speakTime, busyWait},
 	}
 }
+
+// Runner is what a runner calls, or nil if the settings have none.
+func (i *Interpreter) Runner() *runner.Hub { return i.runner }
 
 // Languages returns the voices of each language that can be spoken. Call it
 // before the first turn, which is otherwise slower, because the servers are

@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/brennanMKE/Hearsay/internal/runner"
 	"github.com/brennanMKE/Hearsay/internal/signin"
 	"github.com/brennanMKE/Hearsay/internal/speech"
 	"github.com/brennanMKE/Hearsay/internal/translate"
@@ -45,6 +46,9 @@ type Config struct {
 	// Hosted is who else gets the words, from settings.Settings.Hosted. The
 	// page says that it isn't known if this is empty.
 	Hosted string
+	// Runner is nil unless a runner translates. It says for itself who gets the
+	// words, which is added to Hosted.
+	Runner *runner.Hub
 }
 
 const (
@@ -92,6 +96,9 @@ func New(c Config) (http.Handler, error) {
 	// answers when all slots are taken.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { ok(map[string]bool{"ok": true}).write(w) })
 	mux.Handle("/api/", s.gate(steps))
+	if s.Runner != nil {
+		mux.Handle(runner.Prefix, s.Runner) // it has a key of its own
+	}
 	mux.HandleFunc("/", s.file)
 	if s.SignIn != nil {
 		// The other files hold nothing secret: they are in the public repo.
