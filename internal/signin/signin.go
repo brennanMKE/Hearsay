@@ -1,15 +1,17 @@
-// Package signin lets only listed accounts use Hearsay. People sign in through
+// Package signin lets only people with access use Hearsay. They sign in through
 // Portiko, and no other package imports it.
 //
-// Being signed in is not enough: the account must be on the list, which is
-// checked on every request. Whatever can't be checked is refused. Nothing here
-// logs an account, a name, an address, a token or an answer from the provider.
+// Being signed in is not enough: the account must have been let in, with a
+// setup link or an invite, which is checked on every request. Whatever can't be
+// checked is refused. Nothing here logs an account, a name, a label, a code, an
+// address, a token or an answer from the provider.
 package signin
 
 import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -20,6 +22,8 @@ import (
 
 	"github.com/Kolonnade/Portiko/rp"
 	"github.com/Kolonnade/Portiko/rp/session"
+
+	"github.com/brennanMKE/Hearsay/internal/accounts"
 )
 
 // State is what is known about who sent a request.
@@ -27,10 +31,11 @@ type State int
 
 const (
 	// Unavailable is the zero value, so what was forgotten is refused.
-	Unavailable State = iota // the provider was not reached since the start
+	Unavailable State = iota // the provider was not reached since the start, or the accounts can't be read
 	SignedOut
 	NotAllowed
 	Allowed
+	Owner // allowed, and may invite and remove people
 )
 
 // The addresses. Portiko's package decides loginPath. The provider must know
@@ -46,22 +51,43 @@ const (
 	logoutPath      = "/auth/logout"
 	backchannelPath = "/auth/backchannel"
 	stylePath       = "/auth/style.css"
+	linkPath        = "/auth/link"
+	setupPath       = "/setup/"
+	joinPath        = "/join/"
+
+	// AccountsPath is where an owner invites and removes people.
+	AccountsPath = "/accounts"
+	invitePath   = AccountsPath + "/invite"
+	cancelPath   = AccountsPath + "/cancel"
+	removePath   = AccountsPath + "/remove"
 )
+
+// Addresses are everything that a Guard answers, as patterns for http.ServeMux.
+var Addresses = []string{Prefix, setupPath, joinPath, AccountsPath, AccountsPath + "/"}
 
 // Guard knows who is signed in. Until Start reaches the provider, nobody is.
 type Guard struct {
 	config *Config
-	log    *slog.Logger
-	http   *http.Client
-	store  session.Store
-	client atomic.Pointer[rp.Client]
-	mux    *http.ServeMux
+	people *accounts.File
+	wrong  guesses
+	// When these were last logged.
+	saidUnreadable, saidWrong atomic.Int64
+	log                       *slog.Logger
+	http                      *http.Client
+	store                     session.Store
+	client                    atomic.Pointer[rp.Client]
+	mux                       *http.ServeMux
 }
 
-// New returns a guard that lets nobody in until Start.
-func New(c *Config, log *slog.Logger) *Guard {
+// New returns a guard that lets nobody in until Start. It fails if the accounts
+// can't be read or changed.
+func New(c *Config, log *slog.Logger) (*Guard, error) {
+	people, err := accounts.Open(c.Accounts)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", accountsVariable, err)
+	}
 	g := &Guard{
-		config: c, log: log,
+		config: c, people: people, log: log,
 		http:  &http.Client{Timeout: 10 * time.Second, Transport: wordless{http.DefaultTransport}},
 		store: session.NewMemoryStore(),
 		mux:   http.NewServeMux(),
@@ -77,7 +103,21 @@ func New(c *Config, log *slog.Logger) *Guard {
 	// out by one.
 	g.mux.HandleFunc("POST "+logoutPath, g.with(func(c *rp.Client) http.Handler { return c.EndSessionHandler(welcomePath) }))
 	g.mux.HandleFunc("POST "+backchannelPath, g.backchannel)
-	return g
+	g.mux.HandleFunc("GET "+setupPath+"{code}", g.open)
+	g.mux.HandleFunc("GET "+joinPath+"{code}", g.open)
+	g.mux.HandleFunc("GET "+linkPath, g.offer)
+	g.mux.HandleFunc("POST "+linkPath, g.accept)
+	g.mux.HandleFunc("GET "+AccountsPath, g.forOwner(g.list))
+	g.mux.HandleFunc("POST "+invitePath, g.forOwner(g.invite))
+	g.mux.HandleFunc("POST "+cancelPath, g.forOwner(g.cancel))
+	g.mux.HandleFunc("POST "+removePath, g.forOwner(g.remove))
+	return g, nil
+}
+
+// HasAccounts reports whether anybody may use Hearsay yet.
+func (g *Guard) HasAccounts() bool {
+	l, err := g.people.List()
+	return err != nil || len(l.Accounts) > 0
 }
 
 // Start reaches the provider, and tries again until it can or ctx ends.
@@ -111,6 +151,10 @@ func (g *Guard) connect(ctx context.Context) error {
 		Sessions:     g.store,
 		HTTPClient:   g.http,
 		CookieKey:    key[:],
+		// To show people which account is about to get access. It stays in
+		// memory, with the session. The provider leaves it out if Hearsay is
+		// not registered for it.
+		Scopes: []string{"email"},
 	})
 	if err != nil {
 		return err
@@ -123,22 +167,59 @@ func (g *Guard) connect(ctx context.Context) error {
 // may renew the sign-in and its cookie. The account is empty unless the person
 // is signed in; use it only to tell accounts apart.
 func (g *Guard) Check(w http.ResponseWriter, r *http.Request) (account string, state State) {
+	p, state := g.who(w, r)
+	return p.account, state
+}
+
+// person is who is signed in.
+type person struct{ account, email string }
+
+// known is how to show people their own account.
+func (p person) known() string {
+	if p.email != "" {
+		return p.email
+	}
+	return p.account
+}
+
+func (g *Guard) who(w http.ResponseWriter, r *http.Request) (p person, state State) {
 	client := g.client.Load()
 	if client == nil {
-		return "", Unavailable
+		return p, Unavailable
 	}
-	state = SignedOut
 	client.OptionalUser(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		s, ok := rp.SessionFrom(r.Context())
-		if !ok || s.Subject == "" {
-			return
-		}
-		account, state = s.Subject, NotAllowed
-		if g.config.allowed[account] {
-			state = Allowed
+		if s, ok := rp.SessionFrom(r.Context()); ok {
+			p = person{s.Subject, s.Email}
 		}
 	})).ServeHTTP(w, r)
-	return account, state
+	if p.account == "" {
+		return person{}, SignedOut
+	}
+	role, err := g.people.Role(p.account)
+	switch {
+	case err != nil:
+		g.unreadable()
+		return p, Unavailable
+	case role == accounts.Owner:
+		return p, Owner
+	case role == accounts.Member:
+		return p, Allowed
+	}
+	return p, NotAllowed
+}
+
+// unreadable logs that the accounts can't be read or changed, and not why:
+// starting Hearsay again says more.
+func (g *Guard) unreadable() {
+	if seldom(&g.saidUnreadable) {
+		g.log.Error("the accounts file can't be read or changed: who is on it can't be checked, or was not changed")
+	}
+}
+
+// seldom is true at most every 10 seconds, so that nobody can fill the log.
+func seldom(last *atomic.Int64) bool {
+	now, before := time.Now().Unix(), last.Load()
+	return now-before >= 10 && last.CompareAndSwap(before, now)
 }
 
 // Page runs next for somebody who may use Hearsay. Others get a page that says
@@ -146,7 +227,7 @@ func (g *Guard) Check(w http.ResponseWriter, r *http.Request) (account string, s
 func (g *Guard) Page(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		switch _, state := g.Check(w, r); state {
-		case Allowed:
+		case Allowed, Owner:
 			next(w, r)
 		case NotAllowed:
 			redirect(w, r, notAllowedPath)
@@ -158,14 +239,18 @@ func (g *Guard) Page(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// ServeHTTP answers everything under Prefix.
+// ServeHTTP answers everything in Addresses.
 func (g *Guard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
 	h.Set("Cache-Control", "no-store")
 	h.Set("Content-Security-Policy", policy)
 	// With no-referrer, a browser hides the origin of the sign-out form, and
 	// the server would take it for another website's.
+	// Links with a code have no form, and must not be passed on.
 	h.Set("Referrer-Policy", "same-origin")
+	if strings.HasPrefix(r.URL.Path, setupPath) || strings.HasPrefix(r.URL.Path, joinPath) {
+		h.Set("Referrer-Policy", "no-referrer")
+	}
 	g.mux.ServeHTTP(w, r)
 }
 
@@ -174,11 +259,19 @@ func redirect(w http.ResponseWriter, r *http.Request, to string) {
 	http.Redirect(w, r, to, http.StatusSeeOther)
 }
 
+// elsewhere leads somebody who used another name of this server to the right
+// one, because cookies that are set here must come back to it.
+func (g *Guard) elsewhere(w http.ResponseWriter, r *http.Request) bool {
+	if strings.EqualFold(strings.TrimSuffix(r.Host, ":443"), strings.TrimSuffix(g.config.Host(), ":443")) {
+		return false
+	}
+	redirect(w, r, g.config.BaseURL+r.URL.RequestURI())
+	return true
+}
+
 // login sends the browser to the provider.
 func (g *Guard) login(w http.ResponseWriter, r *http.Request) {
-	// The cookie that login sets must come back to the callback's name.
-	if !strings.EqualFold(strings.TrimSuffix(r.Host, ":443"), strings.TrimSuffix(g.config.Host(), ":443")) {
-		redirect(w, r, g.config.BaseURL+r.URL.RequestURI())
+	if g.elsewhere(w, r) {
 		return
 	}
 	// Only what Hearsay itself uses. Portiko's package checks that return_to is
@@ -187,8 +280,8 @@ func (g *Guard) login(w http.ResponseWriter, r *http.Request) {
 	if to := given.Get("return_to"); len(to) <= 500 {
 		kept.Set("return_to", to)
 	}
-	if given.Get("prompt") == "select_account" {
-		kept.Set("prompt", "select_account")
+	if prompt := given.Get("prompt"); prompt == "select_account" || prompt == "create" {
+		kept.Set("prompt", prompt)
 	}
 	r = r.Clone(r.Context())
 	r.URL.RawQuery = kept.Encode()

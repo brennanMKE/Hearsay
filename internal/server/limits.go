@@ -36,7 +36,7 @@ func (b *bucket) fill(r rate, now time.Time) {
 }
 
 // limits counts in memory, so a restart forgets it. There is one bucket for each
-// account on the list, so the map stays small.
+// account that had access since the start, so the map stays small.
 type limits struct {
 	mu       sync.Mutex
 	overall  bucket

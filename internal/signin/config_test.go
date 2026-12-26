@@ -11,19 +11,19 @@ import (
 
 const cryptoKey = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
 
-var names = []string{"PORTIKO_ISSUER", "PORTIKO_CLIENT_ID", "PORTIKO_CLIENT_SECRET", "PORTIKO_CRYPTO_KEY", "BASE_URL", "HEARSAY_ALLOWED_ACCOUNTS"}
+var names = []string{"PORTIKO_ISSUER", "PORTIKO_CLIENT_ID", "PORTIKO_CLIENT_SECRET", "PORTIKO_CRYPTO_KEY", "BASE_URL", "HEARSAY_ACCOUNTS"}
 
 func complete() map[string]string {
 	return map[string]string{
 		"PORTIKO_ISSUER": "https://accounts.example.com/", "PORTIKO_CLIENT_ID": "hearsay", "PORTIKO_CLIENT_SECRET": "MARKERSECRET",
-		"PORTIKO_CRYPTO_KEY": cryptoKey, "BASE_URL": "https://hearsay.example.com/", "HEARSAY_ALLOWED_ACCOUNTS": "usr_one, usr_two",
+		"PORTIKO_CRYPTO_KEY": cryptoKey, "BASE_URL": "https://hearsay.example.com/", "HEARSAY_ACCOUNTS": "/var/lib/hearsay/accounts.json",
 	}
 }
 
 // environment sets exactly these variables.
 func environment(t *testing.T, values map[string]string) {
 	t.Helper()
-	for _, name := range names {
+	for _, name := range append([]string{"HEARSAY_ALLOWED_ACCOUNTS"}, names...) {
 		t.Setenv(name, "") // so that the old value comes back afterwards
 		if value, ok := values[name]; ok {
 			os.Setenv(name, value)
@@ -50,8 +50,8 @@ func TestConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Accounts() != 2 || c.Host() != "hearsay.example.com" || c.Issuer != "https://accounts.example.com" {
-		t.Errorf("got %d accounts, %s, %s", c.Accounts(), c.Host(), c.Issuer)
+	if c.Accounts != "/var/lib/hearsay/accounts.json" || c.OldList || c.Host() != "hearsay.example.com" || c.Issuer != "https://accounts.example.com" {
+		t.Errorf("got %s, %s, %s", c.Accounts, c.Host(), c.Issuer)
 	}
 	if s := fmt.Sprintf("%v %+v %#v", c, *c, c); strings.Contains(s, "MARKER") {
 		t.Errorf("printing shows the secret: %s", s)
@@ -67,12 +67,6 @@ func TestOneMissingVariable(t *testing.T) {
 			}
 			environment(t, values)
 			c, err := signin.FromEnv(false)
-			if name == "HEARSAY_ALLOWED_ACCOUNTS" && how == "empty" {
-				if err != nil || c.Accounts() != 0 {
-					t.Errorf("an empty list should mean nobody: %v", err)
-				}
-				continue
-			}
 			if err == nil || c != nil || !strings.Contains(err.Error(), name+" is missing") || strings.Count(err.Error(), "\n") != 1 {
 				t.Errorf("%s %s: got %v", name, how, err)
 			}
@@ -83,6 +77,17 @@ func TestOneMissingVariable(t *testing.T) {
 	if _, err := signin.FromEnv(false); err == nil {
 		t.Error("one empty variable turned sign-in off")
 	}
+	// Neither must an old configuration.
+	environment(t, nil)
+	os.Setenv("HEARSAY_ALLOWED_ACCOUNTS", "usr_one")
+	if _, err := signin.FromEnv(false); err == nil || !strings.Contains(err.Error(), "HEARSAY_ACCOUNTS is missing") {
+		t.Errorf("the old list alone: got %v", err)
+	}
+	environment(t, complete())
+	os.Setenv("HEARSAY_ALLOWED_ACCOUNTS", "usr_one")
+	if c, err := signin.FromEnv(false); err != nil || !c.OldList {
+		t.Errorf("the old list too: got %v", err)
+	}
 }
 
 func TestMalformedVariables(t *testing.T) {
@@ -90,8 +95,7 @@ func TestMalformedVariables(t *testing.T) {
 		"PORTIKO_ISSUER":     {"MARKER", "http://MARKER.example.com", "https://MARKER@example.com", "https://example.com?MARKER", "https://"},
 		"BASE_URL":           {"MARKER", "http://MARKER.example.com", "https://example.com/MARKER", "https://*.MARKER.com", "https://example.com#MARKER"},
 		"PORTIKO_CRYPTO_KEY": {"MARKER" + cryptoKey, cryptoKey[2:], "zz" + cryptoKey},
-		"HEARSAY_ALLOWED_ACCOUNTS": {"MARKER", "*", "usr_", "usr_one,MARKER@example.com", "usr_one;usr_MARKER",
-			`"usr_MARKER"`, "usr_*"},
+		"HEARSAY_ACCOUNTS":   {"MARKER", "MARKER/accounts.json", "./MARKER.json", "/MARKER/", "~/MARKER.json"},
 	} {
 		for _, value := range values {
 			set := complete()

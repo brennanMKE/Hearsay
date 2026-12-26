@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"strconv"
@@ -15,8 +16,19 @@ type SignIn interface {
 	Check(w http.ResponseWriter, r *http.Request) (account string, state signin.State)
 	// Page is around the page itself.
 	Page(next http.HandlerFunc) http.HandlerFunc
-	// ServeHTTP answers everything under signin.Prefix.
+	// ServeHTTP answers everything in signin.Addresses.
 	http.Handler
+}
+
+// ownerKey marks the requests of an owner.
+type ownerKey struct{}
+
+// accountsPage is where an owner invites people, and empty for everybody else.
+func accountsPage(r *http.Request) string {
+	if owner, _ := r.Context().Value(ownerKey{}).(bool); owner {
+		return signin.AccountsPath
+	}
+	return ""
 }
 
 // gate is around everything under /api/. It lets a request through only if
@@ -34,6 +46,8 @@ func (s *server) gate(next http.Handler) http.Handler {
 			var state signin.State
 			switch account, state = s.SignIn.Check(w, r); state {
 			case signin.Allowed:
+			case signin.Owner:
+				r = r.WithContext(context.WithValue(r.Context(), ownerKey{}, true))
 			case signin.SignedOut:
 				refuse(w, r, signInFirst)
 				return

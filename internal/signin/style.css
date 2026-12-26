@@ -22,4 +22,28 @@ p { margin: 0; font-size: 1.125rem; }
 }
 .button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 .account { font-size: 1rem; }
-code { font-size: .95rem; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.account strong { overflow-wrap: anywhere; }
+.other { color: inherit; font-size: 1.125rem; padding: 12px; }
+
+/* The page for owners. */
+main.people { align-content: start; justify-items: stretch; gap: 1rem; text-align: start; }
+.people svg { justify-self: center; }
+.people h1 { text-align: center; }
+h2 { margin: 1rem 0 0; font-size: 1.25rem; }
+.people form { display: grid; gap: .5rem; }
+label { font-size: 1.125rem; font-weight: 700; }
+input[type=text] { width: 100%; min-height: 56px; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 1.125rem; }
+input:focus-visible, summary:focus-visible, a:focus-visible, .small:focus-visible { outline: 4px solid var(--button); outline-offset: 3px; }
+.hint { font-size: 1rem; }
+.problem, .new { padding: 16px; border: 2px solid var(--button); border-radius: 14px; }
+.new { display: grid; gap: .75rem; }
+.new a { color: var(--button); font-size: 1.125rem; overflow-wrap: anywhere; }
+ul { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+li { padding: 12px 16px; border: 1px solid; border-radius: 14px; overflow-wrap: anywhere; }
+li strong { font-size: 1.125rem; }
+li p { font-size: 1rem; }
+li form { margin-top: .5rem; }
+summary { min-height: 48px; padding: 12px 0; font-size: 1.125rem; text-decoration: underline; cursor: pointer; }
+.small { min-height: 48px; padding: 10px 20px; border: 2px solid; border-radius: 24px; background: none; color: inherit; font: inherit; font-size: 1.125rem; cursor: pointer; }
+.people .button { text-align: center; }
+.people .other { text-align: center; }

@@ -2,6 +2,8 @@
 //
 // It speaks plain HTTP, and only to this computer unless -addr says otherwise.
 // A phone needs HTTPS, which a proxy in front has to provide.
+//
+// "hearsay setup-link" prints a link for the first account instead.
 package main
 
 import (
@@ -26,6 +28,17 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "setup-link" {
+		if err := setupLink(os.Args[2:], os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	flag.Usage = func() {
+		fmt.Fprint(flag.CommandLine.Output(), "hearsay [flags]            run the server\nhearsay setup-link [flags]  make a link for the first account\n\nFlags of the server:\n")
+		flag.PrintDefaults()
+	}
 	address := flag.String("addr", "127.0.0.1:8790", "address and port to listen on")
 	hosts := flag.String("host", "", "names that people open the page with, such as hearsay.example.com, separated by commas; localhost always works")
 	requireSignIn := flag.Bool("require-sign-in", false, "don't start unless sign-in is configured; use it wherever strangers could reach the address")
@@ -64,7 +77,9 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 	config := server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log}
 	var guard *signin.Guard
 	if account != nil {
-		guard = signin.New(account, log)
+		if guard, err = signin.New(account, log); err != nil {
+			return err
+		}
 		config.SignIn = guard
 		config.Hosts = append(config.Hosts, account.Host())
 	}
@@ -80,10 +95,13 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 	switch {
 	case account == nil:
 		log.Warn("sign-in is off: anyone who can reach this address can use Hearsay")
-	case account.Accounts() == 0:
-		log.Warn("sign-in is on, but the list of allowed accounts is empty: nobody can use Hearsay")
+	case !guard.HasAccounts():
+		log.Warn("sign-in is on, but there is no account yet: run hearsay setup-link")
 	default:
-		log.Info("sign-in is on", "allowed_accounts", account.Accounts())
+		log.Info("sign-in is on")
+	}
+	if account != nil && account.OldList {
+		log.Warn("HEARSAY_ALLOWED_ACCOUNTS no longer lets anybody in: remove it, and use hearsay setup-link and invites")
 	}
 	if guard != nil {
 		guard.Start(ctx)
