@@ -36,7 +36,8 @@ before(async () => {
     translator: [{url: servers.urls.translator, model: "stand-in"}],
   }));
   hearsay = spawn(join(dir, "hearsay"), ["-addr", "127.0.0.1:0"], {
-    env: {HEARSAY_SETTINGS: file, MADE_UP_TOKEN: "made-up"},
+    cwd: dir, // so that a file it writes would be found
+    env: {HEARSAY_SETTINGS: file, MADE_UP_TOKEN: "made-up", HOME: dir, TMPDIR: dir},
     stdio: ["ignore", "pipe", "pipe"],
   });
   process.on("exit", () => hearsay.kill());
@@ -154,6 +155,8 @@ async function runCase(browser, browserName, name, run) {
     const bad = consoles.filter((text) => !allowed.some((pattern) => pattern.test(text)));
     assert.deepEqual(bad, [], "the console is not empty");
     assert.deepEqual(elsewhere, [], "the page asked another website");
+    assert.deepEqual(readdirSync(dir).filter((name) => !["hearsay", "settings.json"].includes(name) && !/^heard-.*\.wav$/.test(name)), [], "the server left a file");
+    assert.ok(!/RIFF|UklGR/.test(log.slice(logged) + consoles.join("\n")), "sound was logged"); // a WAV file, also as base64
     for (const sentence of allSaid) assert.ok(!(log.slice(logged) + consoles.join("\n")).includes(sentence), "something said was logged");
   } finally {
     for (const {page} of pages) await page.context().close();
