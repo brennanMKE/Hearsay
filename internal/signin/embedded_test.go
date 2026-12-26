@@ -95,11 +95,11 @@ func TestEmbeddedConfiguration(t *testing.T) {
 }
 
 // startEmbedded runs Hearsay with accounts of its own.
-func startEmbedded(t *testing.T, address string) (*hearsay, *httptest.Server, *box) {
+func startEmbedded(t *testing.T, address, file string) (*hearsay, *httptest.Server, *box) {
 	t.Helper()
 	s := httptest.NewUnstartedServer(nil)
 	_, port, _ := strings.Cut(s.Listener.Addr().String(), ":")
-	base, file := "https://localhost:"+port, people(t)
+	base := "https://localhost:" + port
 	values := embedded()
 	values["BASE_URL"], values["HEARSAY_ACCOUNTS"], values["DATABASE_URL"] = base, file, address
 	environment(t, values)
@@ -205,7 +205,7 @@ func TestAnInviteIsEnoughForAnAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	catchLogs(t)
-	h, s, mail := startEmbedded(t, address)
+	h, s, mail := startEmbedded(t, address, people(t))
 	newBrowser := func() *browser { return h.browser(&provider{server: s}) }
 	newBrowser().wantAPI(503, "down")
 	h.guard.Start(t.Context())
@@ -264,4 +264,46 @@ func (b *browser) formOf(address string) url.Values {
 		values.Set(m[1], m[2])
 	}
 	return values
+}
+
+// Whoever signed in through another server, before Hearsay kept the accounts,
+// must not be stuck: they stay signed in for a while, or can sign in again.
+func TestMovingTheAccountsHere(t *testing.T) {
+	address := os.Getenv(testDatabase)
+	if address == "" {
+		t.Skipf("%s is not set", testDatabase)
+	}
+	catchLogs(t)
+	p := newProvider(t)
+	file := people(t, owner)
+	before := ready(t, p, file, nil)
+	b := before.browser(p)
+	b.signIn("/auth/login")
+	b.wantAPI(200, "")
+	before.guard.Close()
+
+	h, s, _ := startEmbedded(t, address, file)
+	h.guard.Start(t.Context())
+	moved := h.browser(&provider{server: s})
+	moved.setCookies(b.cookies())
+	for range 300 {
+		if status, _, _ := moved.get("/healthz"); status == 200 {
+			if status, _, _ := moved.get("/api/languages"); status != 503 {
+				break
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	moved.wantAPI(200, "")
+	// The way to a new account that owns Hearsay.
+	fresh := h.browser(&provider{server: s})
+	fresh.open(h.setupLink(true))
+	fresh.wantPage("/auth/link", 200, "Get back into Hearsay", "Create an account")
+
+	// Going back to the server before.
+	h.guard.Close()
+	back := ready(t, p, file, nil)
+	again := back.browser(p)
+	again.setCookies(b.cookies())
+	again.wantAPI(200, "")
 }
