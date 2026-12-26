@@ -110,6 +110,8 @@ async function runCase(browser, browserName, name, run) {
       if (shooting && message.text().startsWith("Refused to apply a stylesheet")) return;
       // WebKit says this when a page is loaded again. It is about a feature that is not used.
       if (message.text().startsWith("This document is not cross-origin isolated")) return;
+      // WebKit says this when a voice is stopped while it is still loading.
+      if (message.text().includes("WebKitBlobResource error 1.")) return;
       consoles.push(message.text());
     });
     page.on("pageerror", (error) => consoles.push(String(error)));
