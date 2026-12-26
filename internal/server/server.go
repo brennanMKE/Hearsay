@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/brennanMKE/Hearsay/internal/signin"
 	"github.com/brennanMKE/Hearsay/internal/speech"
 	"github.com/brennanMKE/Hearsay/internal/translate"
 )
@@ -38,7 +39,9 @@ type Config struct {
 	// Hosts are the names that people open, such as "hearsay.example.com",
 	// with a port unless it is 443. This computer's own names always work.
 	Hosts []string
-	Log   *slog.Logger
+	// SignIn is nil if everybody who can reach the address may use Hearsay.
+	SignIn SignIn
+	Log    *slog.Logger
 }
 
 const (
@@ -55,26 +58,38 @@ const (
 
 type server struct {
 	Config
-	hosts map[string]bool
-	slots chan struct{}
+	hosts  map[string]bool
+	slots  chan struct{}
+	limits limits
 }
 
 // New returns the handler for the page and its endpoints.
 func New(c Config) (http.Handler, error) {
-	s := &server{Config: c, hosts: map[string]bool{}, slots: make(chan struct{}, maxAtOnce)}
+	s := &server{Config: c, hosts: map[string]bool{}, slots: make(chan struct{}, maxAtOnce), limits: limits{accounts: map[string]*bucket{}}}
 	for _, host := range c.Hosts {
 		if !validHost(host) {
 			return nil, errors.New("a host must look like hearsay.example.com or hearsay.example.com:8443")
 		}
 		s.hosts[plainHost(host)] = true
 	}
+	// These are all behind the gate, whatever is added here.
+	steps := http.NewServeMux()
+	steps.HandleFunc("GET /api/languages", s.api("languages", 0, nil, s.languages))
+	steps.HandleFunc("POST /api/listen", s.api("listen", speech.MaxRecording, recordingTypes, s.listen))
+	steps.HandleFunc("POST /api/translate", s.api("translate", maxJSON, jsonType, s.translate))
+	steps.HandleFunc("POST /api/speak", s.api("speak", maxJSON, jsonType, s.speak))
+	steps.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { failure(notFound).write(w) })
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /api/languages", s.api("languages", 0, nil, s.languages))
-	mux.HandleFunc("POST /api/listen", s.api("listen", speech.MaxRecording, recordingTypes, s.listen))
-	mux.HandleFunc("POST /api/translate", s.api("translate", maxJSON, jsonType, s.translate))
-	mux.HandleFunc("POST /api/speak", s.api("speak", maxJSON, jsonType, s.speak))
-	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) { failure(notFound).write(w) })
+	mux.Handle("/api/", s.gate(steps))
 	mux.HandleFunc("/", s.file)
+	if s.SignIn != nil {
+		// The other files hold nothing secret: they are in the public repo.
+		page := s.SignIn.Page(s.file)
+		mux.HandleFunc("/{$}", page)
+		mux.HandleFunc("/index.html", page)
+		mux.Handle(signin.Prefix, s.SignIn)
+	}
 	return s.outside(mux), nil
 }
 
@@ -121,7 +136,9 @@ func (s *server) outside(next http.Handler) http.Handler {
 			failure(wrongHost).write(w)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/api/") && !sameOrigin(r) {
+		// Signing in comes back from the provider's website, with a GET.
+		read := r.Method == http.MethodGet || r.Method == http.MethodHead
+		if (!read || strings.HasPrefix(r.URL.Path, "/api/")) && !sameOrigin(r) {
 			failure(forbidden).write(w)
 			return
 		}

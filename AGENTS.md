@@ -14,5 +14,6 @@ An agent started here is `Hearsay`.
 - **Tokens stay on the server.** The page never gets the Earshot, Mouthpiece or model token.
 - Keep secrets, private hostnames and personal details out of the repo.
 - Never cause a macOS permission prompt that Brennan doesn't know about. Test with recorded clips as the microphone.
-- **Every word on the page comes from `web/strings.js`,** in every language it has. The page keeps what was said only in `web/conversation.js`, in memory.
+- **Every word on the page comes from `web/strings.js`,** in every language it has. The sign-in pages are the exception: theirs are in `internal/signin/words.go`. The page keeps what was said only in `web/conversation.js`, in memory.
+- **Only `internal/signin` imports Portiko.** The rest needs only Go's standard library. Everything under `/api/` stays behind the gate in `internal/server/gate.go`.
 - Say what was tested and what was not. A fake microphone or a simulator is not a real phone.

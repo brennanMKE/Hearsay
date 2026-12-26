@@ -1,0 +1,78 @@
+package server
+
+import (
+	"math"
+	"sync"
+	"time"
+)
+
+// The limits stop a program that runs away, not people. A quick turn is about
+// 8 requests in 10 seconds: some listening, one translation, and one request to
+// speak each sentence. An account can go on at that speed without end, and can
+// save up enough for two very long answers of 60 sentences each. Everybody
+// together can do twice what one account can, so one that runs away leaves half
+// for the others. The speech servers do one request at a time, so more would
+// only wait.
+var (
+	accountRate = rate{burst: 120, perSecond: 1}
+	overallRate = rate{burst: 240, perSecond: 2}
+)
+
+type rate struct{ burst, perSecond float64 }
+
+// bucket holds how many requests can still be sent.
+type bucket struct {
+	left float64
+	at   time.Time // when left was right
+}
+
+func (b *bucket) fill(r rate, now time.Time) {
+	if b.at.IsZero() {
+		b.left = r.burst
+	} else if passed := now.Sub(b.at).Seconds(); passed > 0 {
+		b.left = min(r.burst, b.left+passed*r.perSecond)
+	}
+	b.at = now
+}
+
+// limits counts in memory, so a restart forgets it. There is one bucket for each
+// account on the list, so the map stays small.
+type limits struct {
+	mu       sync.Mutex
+	overall  bucket
+	accounts map[string]*bucket
+	reported time.Time
+}
+
+// take counts one request, for an account or, without sign-in, for nobody in
+// particular. If it is too many, it is not counted, and wait says how many
+// seconds until the next one. report is true at most every 10 seconds, so that
+// a program that runs away doesn't fill the log.
+func (l *limits) take(account string) (wait int, report bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := time.Now()
+	l.overall.fill(overallRate, now)
+	missing := (1 - l.overall.left) / overallRate.perSecond
+	var own *bucket
+	if account != "" {
+		if own = l.accounts[account]; own == nil {
+			own = &bucket{}
+			l.accounts[account] = own
+		}
+		own.fill(accountRate, now)
+		missing = max(missing, (1-own.left)/accountRate.perSecond)
+	}
+	if missing > 0 {
+		report = now.Sub(l.reported) >= 10*time.Second
+		if report {
+			l.reported = now
+		}
+		return int(math.Ceil(missing)), report
+	}
+	l.overall.left--
+	if own != nil {
+		own.left--
+	}
+	return 0, false
+}
