@@ -61,6 +61,7 @@ type server struct {
 	hosts  map[string]bool
 	slots  chan struct{}
 	limits limits
+	spoken voices
 }
 
 // New returns the handler for the page and its endpoints.
@@ -81,6 +82,9 @@ func New(c Config) (http.Handler, error) {
 	steps.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { failure(notFound).write(w) })
 
 	mux := http.NewServeMux()
+	// For whoever runs Hearsay: this program works. It asks no other server, and
+	// answers when all slots are taken.
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { ok(map[string]bool{"ok": true}).write(w) })
 	mux.Handle("/api/", s.gate(steps))
 	mux.HandleFunc("/", s.file)
 	if s.SignIn != nil {

@@ -68,7 +68,7 @@ func TestTheGateIsAroundEveryStep(t *testing.T) {
 				t.Errorf("%s got in", path)
 			}
 		}
-		for path, status := range map[string]int{"/": 418, "/index.html": 418, "/style.css": 200, "/auth/login": 202} {
+		for path, status := range map[string]int{"/": 418, "/index.html": 418, "/style.css": 200, "/healthz": 200, "/auth/login": 202} {
 			if w := do(h, request("GET", path, "", "")); w.Code != status {
 				t.Errorf("%s got %d, want %d", path, w.Code, status)
 			}
