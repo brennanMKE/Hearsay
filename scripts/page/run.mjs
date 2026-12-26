@@ -6,7 +6,8 @@ import {spawn} from "node:child_process";
 import {readdirSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {after, before, describe, it} from "node:test";
-import {launch, names, quiet} from "./browsers.mjs";
+import {hasMicrophone, launch, launchHearing, names, quiet} from "./browsers.mjs";
+import {makeClip} from "./clips.mjs";
 import {allSaid} from "./said.mjs";
 import {stored} from "./stored.mjs";
 import {startStandIns} from "./standins.mjs";
@@ -57,16 +58,20 @@ for (const browserName of names) {
     before(async () => { browser = await launch(browserName); });
     after(() => browser?.close());
     for (const [name, run] of cases) {
-      it(name, {timeout: 60_000}, () => runCase(browser, browserName, name, run));
+      const skip = run.microphone && !hasMicrophone(browserName) && "it has no fake microphone";
+      it(name, {timeout: 60_000, skip}, () => runCase(browser, browserName, name, run));
     }
   });
 }
 
 /**
- * Gives a case what it needs:
+ * A case is a function. With microphone: true on it, it runs only where there is
+ * a fake one. It gets what it needs:
  * - open({width, height, pair, clock, ...}) opens the page in a new profile and
  *   returns Playwright's page. pair is {top, bottom}. clock: true lets the case
- *   move the time with page.clock. Anything else goes to browser.newContext.
+ *   move the time with page.clock. hears is what the microphone hears, as in
+ *   clips.mjs, in a browser of its own. before is a function that runs in the
+ *   page before its own scripts. Anything else goes to browser.newContext.
  * - say(page, side, original, translation) adds a finished turn, without
  *   microphone or servers.
  * - shot(page, name) keeps a screenshot, with -shots.
@@ -77,12 +82,16 @@ for (const browserName of names) {
 async function runCase(browser, browserName, name, run) {
   servers.reset();
   const logged = log.length;
-  const pages = [], consoles = [], elsewhere = [], allowed = [];
+  const pages = [], hearing = [], consoles = [], elsewhere = [], allowed = [];
   let shooting = false;
 
-  async function open({width = phone.width, height = phone.height, pair, clock = false, ...more} = {}) {
-    const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 2, ...more});
-    if (browserName !== "chromium") await context.addInitScript(quiet);
+  async function open({width = phone.width, height = phone.height, pair, clock = false, hears, before, ...more} = {}) {
+    let used = browser;
+    if (hears) hearing.push(used = await launchHearing(makeClip(dir, hears)));
+    const context = await used.newContext({viewport: {width, height}, deviceScaleFactor: 2, ...more});
+    // As one script, because Playwright does not promise an order for several.
+    const first = [browserName !== "chromium" && quiet, before].filter(Boolean);
+    if (first.length) await context.addInitScript(first.map((run) => `(${run})();`).join("\n"));
     const page = await context.newPage();
     page.on("console", (message) => {
       // In WebKit, Playwright adds a style of its own for a screenshot.
@@ -126,5 +135,6 @@ async function runCase(browser, browserName, name, run) {
     for (const sentence of allSaid) assert.ok(!(log.slice(logged) + consoles.join("\n")).includes(sentence), "something said was logged");
   } finally {
     for (const {page} of pages) await page.context().close();
+    for (const one of hearing) await one.close();
   }
 }

@@ -9,7 +9,8 @@ const promptSize = 2.25; // rem
 /**
  * @param {Document} page
  * @param {{onTalk: (side: string) => void, onClear: () => void}} taps
- * @returns {{draw: (conversation: object) => void}}
+ * @returns {{draw: (conversation: object, prompts?: object) => void}} prompts has
+ *   a side's message from strings.js, if it is shown instead of the latest turn
  */
 export function createView(page, {onTalk, onClear}) {
   const halves = Object.fromEntries(sides.map((side) => [side, createHalf(page, side, onTalk)]));
@@ -31,8 +32,8 @@ export function createView(page, {onTalk, onClear}) {
   }
 
   return {
-    draw(conversation) {
-      for (const side of sides) halves[side].draw(conversation.languages[side], conversation.latest);
+    draw(conversation, prompts = {}) {
+      for (const side of sides) halves[side].draw(conversation.languages[side], conversation.latest, prompts[side]);
       drawClear(conversation);
     },
   };
@@ -45,6 +46,7 @@ function createHalf(page, side, onTalk) {
   const box = half.querySelector(".speech");
   const words = half.querySelector(".words");
   let shown; // what is drawn, so that the same words keep their place
+  let last = {}; // {id, text} of the turn that is drawn
 
   const resize = () => fit(box, words, "prompt" in words.dataset ? promptSize : undefined);
 
@@ -54,19 +56,23 @@ function createHalf(page, side, onTalk) {
 
   return {
     talk,
-    draw(language, turn) {
-      const text = turn ? wordsFor(side, turn) : say(language, "prompt");
+    draw(language, latest, prompt = latest ? undefined : "prompt") {
+      const turn = prompt ? undefined : latest;
+      const text = turn ? wordsFor(side, turn) : say(language, prompt);
       const next = JSON.stringify([language, turn?.id, text]);
       if (next === shown) return;
       shown = next;
+      // Someone is still speaking: show their newest words.
+      const grew = turn && last.id === turn.id && last.text && text.startsWith(last.text);
+      last = {id: turn?.id, text};
       half.lang = language;
       half.dir = direction(language);
       name.textContent = say(language, "name");
-      talk.setAttribute("aria-label", say(language, "speak"));
       words.toggleAttribute("data-prompt", !turn);
       words.textContent = text;
       box.scrollTop = 0;
       resize();
+      if (grew) box.scrollTop = box.scrollHeight;
     },
   };
 }

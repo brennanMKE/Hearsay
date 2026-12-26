@@ -19,6 +19,16 @@ function silence() {
   return wav;
 }
 
+function readRecording(body) {
+  const language = body.toString("latin1").match(/name="language"\r\n\r\n([^\r]*)/)?.[1];
+  const at = body.indexOf("RIFF"); // as Earshot's encodeWAV writes it, with 44 bytes before the samples
+  if (at < 0) return {language};
+  const length = body.readUInt32LE(at + 40), rate = body.readUInt32LE(at + 24);
+  let loudest = 0;
+  for (let i = 0; i < length; i += 2) loudest = Math.max(loudest, Math.abs(body.readInt16LE(at + 44 + i)));
+  return {language, seconds: length / 2 / rate, loudest: loudest / 0x8000};
+}
+
 const usual = {
   /** The next recording is this: set hears before a turn. */
   hears: {text: "", language: "es"},
@@ -41,7 +51,8 @@ const usual = {
  * servers.earshot, .translator and .mouthpiece answer a request
  * {path, body, json} with {status, type, body}, or a promise of it. A case can
  * replace them; every case starts with the usual ones. servers.requests lists
- * what arrived, as {name, path, json}.
+ * what arrived, as {name, path, json}, and for Earshot also language and the
+ * recording's seconds and loudest sample, from 0 to 1.
  */
 export async function startStandIns() {
   const servers = {requests: [], urls: {}};
@@ -54,6 +65,7 @@ export async function startStandIns() {
       const body = Buffer.concat(parts);
       const asked = {name, path: request.url, body};
       if (request.headers["content-type"]?.startsWith("application/json")) asked.json = JSON.parse(body);
+      if (name === "earshot") Object.assign(asked, readRecording(body));
       servers.requests.push(asked);
       const answer = await servers[name](asked);
       response.writeHead(answer.status, {"Content-Type": answer.type});

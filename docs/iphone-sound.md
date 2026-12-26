@@ -55,6 +55,8 @@ Steps 6 and 8 are left out, and the rest renumbered, if Safari has no `navigator
 
 These limits are proposals, not measurements.
 
+The page can do both: `keepMicrophoneOpen` in `web/app.js` is the choice. It is `false`, to close it, until this test is done. The page shows the stop square at the first sound that isn't zero, or after 1 second of zeros. It doesn't set the audio session yet.
+
 **If neither works,** or it asks for permission every time, don't choose from this table. Bring the result to Brennan.
 
 Step 9 is a comparison. Without echo cancellation Hearsay hears itself more, so use it only if it is the only one that sounds right.

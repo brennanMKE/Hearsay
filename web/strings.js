@@ -8,15 +8,18 @@
 const written = {
   en: {
     dir: "ltr", checked: false,
-    text: {name: "English", prompt: "Tap and speak", speak: "Speak", clear: "Clear"},
+    text: {name: "English", prompt: "Tap and speak", speak: "Speak", clear: "Clear",
+      wait: "Wait…", speakNow: "Speak now", finish: "Finish"},
   },
   es: {
     dir: "ltr", checked: false,
-    text: {name: "Español", prompt: "Toque y hable", speak: "Hablar", clear: "Borrar"},
+    text: {name: "Español", prompt: "Toque y hable", speak: "Hablar", clear: "Borrar",
+      wait: "Espere…", speakNow: "Hable ahora", finish: "Terminar"},
   },
   ar: {
     dir: "rtl", checked: false,
-    text: {name: "العربية", prompt: "اضغط وتكلّم", speak: "تكلّم", clear: "مسح"},
+    text: {name: "العربية", prompt: "اضغط وتكلّم", speak: "تكلّم", clear: "مسح",
+      wait: "انتظر…", speakNow: "تكلّم الآن", finish: "إنهاء"},
   },
 };
 
