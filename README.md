@@ -39,7 +39,7 @@ The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portik
 - `HEARSAY_ALLOWED_ACCOUNTS`, from earlier versions, no longer lets anybody in.
 - `/auth/sign-out` signs out.
 
-An account can send 120 requests at once and then one a second. Everybody together can send twice that. Without sign-in, only the second limit counts. It limits speed, not what a day costs: set a spending limit with the translation service too.
+An account can send 120 requests at once and then one a second. Everybody together can send twice that. Of the 16 requests that Hearsay works on at once, one account can have 8. Without sign-in, only the second limit counts. It limits speed, not what a day costs: set a spending limit with the translation service too.
 
 ### The first account, and invites
 

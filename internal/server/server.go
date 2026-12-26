@@ -51,6 +51,8 @@ const (
 	// maxAtOnce bounds the memory that recordings take. The speech servers do
 	// one request at a time and queue four, so more would only wait.
 	maxAtOnce = 16
+	// maxForOne leaves half of that for the other accounts.
+	maxForOne = maxAtOnce / 2
 
 	// uploadTime is for a whole request to arrive, on a slow phone.
 	uploadTime = 60 * time.Second
