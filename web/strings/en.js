@@ -9,7 +9,7 @@ export default {
     prompt: "Tap and speak",
     speak: "Speak",
     clear: "Clear",
-    invite: "Invite", // the button for an owner, to let somebody else use Hearsay
+    invite: "Invite", // the button to let somebody else use Hearsay
     choose: "Choose your language",
     main: "Language for buttons and messages",
     other: "The other person chooses their language",
@@ -74,6 +74,5 @@ export default {
     tapToHear: "Tap the speaker to hear it.",
     unknown: "Something went wrong. Please try again.",
     // A link in the notice, for the phone's owner.
-    people: "Who can use Hearsay",
   },
 };

@@ -23,7 +23,6 @@ var korean = words{
 	hasAccess:  [3]string{"이미 Hearsay를 사용할 수 있어요", "이 링크는 쓰이지 않았어요. 다른 사람이 아직 사용할 수 있어요.", "Hearsay 열기"},
 	badLink:    [3]string{"이 링크는 열리지 않아요", "너무 오래되었거나 누가 이미 사용했을 수 있어요. 링크를 다시 열거나 새 링크를 부탁하세요.", "Hearsay 열기"},
 	tooMany:    [3]string{"1분만 기다려 주세요", "잘못된 링크가 너무 많이 열렸어요. 그다음 다시 시도하세요.", "다시 시도"},
-	ownersOnly: [3]string{"소유자만 이 페이지를 열 수 있어요", "Hearsay를 사용할 수는 있지만, 사람을 초대하거나 내보낼 수는 없어요.", "Hearsay 열기"},
 	list: listWords{
 		Title:      "Hearsay를 사용할 수 있는 사람",
 		You:        "나",

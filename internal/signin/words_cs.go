@@ -23,7 +23,6 @@ var czech = words{
 	hasAccess:  [3]string{"Hearsay už můžete používat", "Tento odkaz zůstal nevyužitý. Může ho ještě použít někdo jiný.", "Otevřít Hearsay"},
 	badLink:    [3]string{"Tento odkaz nefunguje", "Možná je příliš starý nebo ho už někdo použil. Otevřete odkaz znovu, nebo požádejte o nový.", "Otevřít Hearsay"},
 	tooMany:    [3]string{"Počkejte prosím minutu", "Bylo otevřeno příliš mnoho špatných odkazů. Potom to zkuste znovu.", "Zkusit znovu"},
-	ownersOnly: [3]string{"Tuto stránku může otevřít jen vlastník", "Hearsay můžete používat, ale nemůžete lidi zvát ani odebírat.", "Otevřít Hearsay"},
 	list: listWords{
 		Title:      "Kdo může používat Hearsay",
 		You:        "Vy",

@@ -20,12 +20,12 @@ type SignIn interface {
 	http.Handler
 }
 
-// ownerKey marks the requests of an owner.
-type ownerKey struct{}
+// personKey marks the requests of somebody who signed in.
+type personKey struct{}
 
-// accountsPage is where an owner invites people, and empty for everybody else.
+// accountsPage is where people invite others. It is empty if sign-in is off.
 func accountsPage(r *http.Request) string {
-	if owner, _ := r.Context().Value(ownerKey{}).(bool); owner {
+	if person, _ := r.Context().Value(personKey{}).(bool); person {
 		return signin.AccountsPath
 	}
 	return ""
@@ -45,9 +45,8 @@ func (s *server) gate(next http.Handler) http.Handler {
 		if s.SignIn != nil {
 			var state signin.State
 			switch account, state = s.SignIn.Check(w, r); state {
-			case signin.Allowed:
-			case signin.Owner:
-				r = r.WithContext(context.WithValue(r.Context(), ownerKey{}, true))
+			case signin.Allowed, signin.Owner:
+				r = r.WithContext(context.WithValue(r.Context(), personKey{}, true))
 			case signin.SignedOut:
 				refuse(w, r, signInFirst)
 				return

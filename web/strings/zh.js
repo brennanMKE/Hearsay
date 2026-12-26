@@ -7,7 +7,7 @@ export default {
     prompt: "点一下再说话",
     speak: "说话",
     clear: "清除",
-    invite: "邀请", // the button for an owner, to invite somebody
+    invite: "邀请", // the button to invite somebody
     choose: "请选择您的语言",
     main: "按钮和提示的语言",
     other: "对方正在选择语言",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "现在无法播放语音。",
     tapToHear: "点一下喇叭就能听。",
     unknown: "出了点问题。请再试一次。",
-    people: "谁可以使用 Hearsay",
   },
 };

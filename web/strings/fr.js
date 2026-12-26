@@ -6,7 +6,7 @@ export default {
     prompt: "Touchez et parlez",
     speak: "Parler",
     clear: "Effacer",
-    invite: "Inviter", // the button for an owner, to invite somebody
+    invite: "Inviter", // the button to invite somebody
     choose: "Choisissez votre langue",
     main: "Langue des boutons et des messages",
     other: "L’autre personne choisit sa langue",
@@ -68,6 +68,5 @@ export default {
     voiceDown: "La voix n’est pas disponible pour le moment.",
     tapToHear: "Touchez le haut-parleur pour écouter.",
     unknown: "Un problème est survenu. Veuillez réessayer.",
-    people: "Qui peut utiliser Hearsay",
   },
 };

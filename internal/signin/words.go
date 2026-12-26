@@ -28,12 +28,11 @@ type words struct {
 	beOwner, beMember              string // the button to agree
 	getsAccess                     string // above the account
 	hasAccess, badLink, tooMany    [3]string
-	ownersOnly                     [3]string
 	list                           listWords
 	badLabel, tooManyOpen, lastOne string
 }
 
-// listWords are for the page where an owner invites and removes people.
+// listWords are for the page where people invite others, and an owner removes them.
 type listWords struct {
 	Title, You, Owner               string
 	Invite, InviteFor, InviteHint   string

@@ -7,7 +7,7 @@ export default {
     prompt: "لمس کنید و صحبت کنید",
     speak: "صحبت کردن",
     clear: "پاک کردن",
-    invite: "دعوت", // the button for an owner, to invite somebody
+    invite: "دعوت", // the button to invite somebody
     choose: "زبان خود را انتخاب کنید",
     main: "زبان دکمه‌ها و پیام‌ها",
     other: "نفر مقابل زبان خود را انتخاب می‌کند",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "صدا الان در دسترس نیست.",
     tapToHear: "برای شنیدن، بلندگو را لمس کنید.",
     unknown: "مشکلی پیش آمد. لطفاً دوباره امتحان کنید.",
-    people: "چه کسانی می‌توانند از Hearsay استفاده کنند",
   },
 };

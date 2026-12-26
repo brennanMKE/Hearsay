@@ -36,7 +36,7 @@ const (
 	SignedOut
 	NotAllowed
 	Allowed
-	Owner // allowed, and may invite and remove people
+	Owner // allowed, and may see and remove people
 )
 
 // The addresses. Portiko's package decides loginPath. The provider must know
@@ -56,7 +56,7 @@ const (
 	setupPath       = "/setup/"
 	joinPath        = "/join/"
 
-	// AccountsPath is where an owner invites and removes people.
+	// AccountsPath is where people invite others, and an owner removes them.
 	AccountsPath = "/accounts"
 	invitePath   = AccountsPath + "/invite"
 	cancelPath   = AccountsPath + "/cancel"
@@ -120,10 +120,10 @@ func New(c *Config, log *slog.Logger) (*Guard, error) {
 	g.mux.HandleFunc("GET "+joinPath+"{code}", g.open)
 	g.mux.HandleFunc("GET "+linkPath, g.offer)
 	g.mux.HandleFunc("POST "+linkPath, g.accept)
-	g.mux.HandleFunc("GET "+AccountsPath, g.forOwner(g.list))
-	g.mux.HandleFunc("POST "+invitePath, g.forOwner(g.invite))
-	g.mux.HandleFunc("POST "+cancelPath, g.forOwner(g.cancel))
-	g.mux.HandleFunc("POST "+removePath, g.forOwner(g.remove))
+	g.mux.HandleFunc("GET "+AccountsPath, g.forPeople(g.list))
+	g.mux.HandleFunc("POST "+invitePath, g.forPeople(g.invite))
+	g.mux.HandleFunc("POST "+cancelPath, g.forPeople(g.cancel))
+	g.mux.HandleFunc("POST "+removePath, g.forPeople(g.remove))
 	return g, nil
 }
 

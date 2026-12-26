@@ -23,7 +23,6 @@ var german = words{
 	hasAccess:  [3]string{"Sie können Hearsay schon benutzen", "Dieser Link wurde nicht verbraucht. Eine andere Person kann ihn noch benutzen.", "Hearsay öffnen"},
 	badLink:    [3]string{"Dieser Link funktioniert nicht", "Vielleicht ist er zu alt, oder jemand hat ihn schon benutzt. Öffnen Sie den Link noch einmal oder bitten Sie um einen neuen.", "Hearsay öffnen"},
 	tooMany:    [3]string{"Bitte warten Sie eine Minute", "Es wurden zu viele falsche Links geöffnet. Versuchen Sie es danach noch einmal.", "Noch einmal versuchen"},
-	ownersOnly: [3]string{"Nur ein Hauptkonto kann diese Seite öffnen", "Sie können Hearsay benutzen, aber keine Personen einladen oder entfernen.", "Hearsay öffnen"},
 	list: listWords{
 		Title:      "Wer Hearsay benutzen kann",
 		You:        "Sie",

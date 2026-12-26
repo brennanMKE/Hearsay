@@ -73,13 +73,13 @@ Nobody has access until somebody uses a setup link. Start the service once, and 
 sudo /path/to/hearsay setup-link -env /etc/hearsay/hearsay.env
 ```
 
-Open it within an hour, sign in, and press **Become the owner**. An owner invites and removes people at `<BASE_URL>/accounts`.
+Open it within an hour, sign in, and press **Become the owner**. Everybody with access invites people at `<BASE_URL>/accounts`, and sees only their own invites there. An owner sees everybody, and removes people.
 
 | Link | Made by | What it does |
 |---|---|---|
 | `<BASE_URL>/setup/<code>` | `hearsay setup-link`, while there is no account | Makes the first account, the owner. Works for an hour |
 | `<BASE_URL>/setup/<code>` | `hearsay setup-link -recover` | Makes another owner, for one who lost access. Works for an hour. Remove the old one at `/accounts` |
-| `<BASE_URL>/join/<code>` | an owner, at `/accounts` | Lets one person use Hearsay. Works for 7 days |
+| `<BASE_URL>/join/<code>` | anybody with access, at `/accounts` | Lets one person use Hearsay. Works for 7 days |
 
 - Each link works once. A new setup link ends the one before. Opening a link changes nothing until the person agrees.
 - Removing somebody counts at once, and ends the open invites that they made. The last owner can't be removed.

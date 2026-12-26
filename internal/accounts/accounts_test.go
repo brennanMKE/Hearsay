@@ -143,17 +143,23 @@ func TestInvites(t *testing.T) {
 	f.want(t, "usr_b", Member)
 	wantErr(t, f.Use(code, "usr_c"), ErrNoLink)
 
-	// Only owners change anything.
-	_, err := f.Invite("usr_b", "x")
-	wantErr(t, err, ErrNotOwner)
+	// Only owners remove people, and strangers can't do anything.
+	_, err := f.Invite("usr_c", "x")
+	wantErr(t, err, ErrNoAccess)
+	wantErr(t, f.Cancel("usr_c", "x"), ErrNoAccess)
 	wantErr(t, f.Remove("usr_b", "usr_a"), ErrNotOwner)
-	wantErr(t, f.Cancel("usr_b", "x"), ErrNotOwner)
 	wantErr(t, f.Remove("", "usr_a"), ErrNotOwner)
 
 	code = must(t)(f.Invite("usr_a", "cancelled"))
 	l, err := f.List()
 	if err != nil || len(l.Invites) != 1 {
 		t.Fatalf("got %+v, %v", l, err)
+	}
+	if err := f.Cancel("usr_b", l.Invites[0].ID); err != nil {
+		t.Error(err)
+	}
+	if _, err := f.Find(code); err != nil {
+		t.Errorf("a member ended an owner's invite: %v", err)
 	}
 	if err := f.Cancel("usr_a", l.Invites[0].ID); err != nil {
 		t.Error(err)
@@ -168,6 +174,26 @@ func TestInvites(t *testing.T) {
 	}
 	_, err = f.Invite("usr_a", "one more")
 	wantErr(t, err, ErrTooMany)
+
+	// A member's invite, although the owner has too many.
+	code = must(t)(f.Invite("usr_b", "theirs"))
+	if err := f.Use(code, "usr_d"); err != nil {
+		t.Error(err)
+	}
+	f.want(t, "usr_d", Member)
+	must(t)(f.Invite("usr_b", "ended by an owner"))
+	l, _ = f.List()
+	if err := f.Cancel("usr_a", l.Invites[len(l.Invites)-1].ID); err != nil {
+		t.Error(err)
+	}
+	if after, _ := f.List(); len(after.Invites) != len(l.Invites)-1 {
+		t.Error("an owner can't end a member's invite")
+	}
+	code = must(t)(f.Invite("usr_b", "ends with them"))
+	if err := f.Remove("usr_a", "usr_b"); err != nil {
+		t.Error(err)
+	}
+	wantErr(t, f.Use(code, "usr_e"), ErrNoLink)
 }
 
 func TestRemoving(t *testing.T) {

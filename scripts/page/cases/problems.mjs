@@ -422,17 +422,18 @@ export default {
     }
   },
 
-  async "problems: only an owner gets the link to who can use Hearsay"({open, say, shot}) {
+  async "problems: the notice has the link to invite somebody, if there is sign-in"({open, say, shot}) {
     for (const accounts of [undefined, "/accounts", "https://example.com/"]) {
       const page = await open({width: 320, height: 568, prepare: (page) => page.route("**/api/languages", (route) => route.fulfill({
         json: {languages: ["ar", "en", "es"].map((code) => ({code, voices: []})), voices_known: true, hosted: "anthropic", accounts},
       }))});
       await page.waitForLoadState("networkidle");
       await page.locator(".about").click();
-      const link = page.getByRole("link", {name: "Who can use Hearsay"});
-      assert.equal(await link.count(), accounts === "/accounts" ? 1 : 0, String(accounts));
+      const link = page.locator(".notice .people");
+      assert.equal(Number(await link.isVisible()), accounts === "/accounts" ? 1 : 0, String(accounts));
       if (accounts !== "/accounts") continue;
       assert.deepEqual([await link.getAttribute("href"), await link.getAttribute("target")], ["/accounts", ""]);
+      assert.equal(await link.innerText(), text("en", "invite"));
       await shot(page, "problem-owner-link");
       await page.waitForTimeout(450);
       await page.locator(".accept").click();
@@ -442,7 +443,7 @@ export default {
     }
   },
 
-  async "problems: an owner has a button to invite, until there is a conversation"({open, say, shot}) {
+  async "problems: people have a button to invite, until there is a conversation"({open, say, shot}) {
     for (const [phone, size] of Object.entries({small: {width: 320, height: 568}, usual: {width: 390, height: 844}, sideways: {width: 568, height: 320}})) {
       for (const accounts of phone === "small" ? [undefined, "/accounts"] : ["/accounts"]) {
         const page = await open({...size, prepare: (page) => page.route("**/api/languages", (route) => route.fulfill({

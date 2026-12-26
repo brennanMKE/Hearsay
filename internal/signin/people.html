@@ -13,6 +13,7 @@
     <p class="hint">{{.Words.HowSend}}</p>
   </div>
   {{- end}}
+  {{- if .Accounts}}
   <ul>
     {{- range .Accounts}}
     <li><strong>{{if .You}}{{$.Words.You}}{{else if .Label}}<bdi>{{.Label}}</bdi>{{else}}{{$.Words.Owner}}{{end}}</strong>
@@ -25,6 +26,7 @@
     </li>
     {{- end}}
   </ul>
+  {{- end}}
   {{- if .Invites}}
   <h2>{{.Words.Open}}</h2>
   <ul>
@@ -36,7 +38,9 @@
     {{- end}}
   </ul>
   {{- end}}
+  {{- if .Accounts}}
   <h2>{{.Words.Invite}}</h2>
+  {{- end}}
   <form method="post" action="/accounts/invite">
     <label for="label">{{.Words.InviteFor}}</label>
     <input type="text" id="label" name="label" maxlength="40" required autocomplete="off" aria-describedby="hint">

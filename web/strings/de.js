@@ -7,7 +7,7 @@ export default {
     prompt: "Tippen und sprechen",
     speak: "Sprechen",
     clear: "Löschen",
-    invite: "Einladen", // the button for an owner, to invite somebody
+    invite: "Einladen", // the button to invite somebody
     choose: "Wählen Sie Ihre Sprache",
     main: "Sprache der Tasten und Hinweise",
     other: "Die andere Person wählt ihre Sprache",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "Die Stimme ist gerade nicht verfügbar.",
     tapToHear: "Tippen Sie auf den Lautsprecher, um es zu hören.",
     unknown: "Etwas ist schiefgegangen. Bitte versuchen Sie es noch einmal.",
-    people: "Wer Hearsay benutzen kann",
   },
 };

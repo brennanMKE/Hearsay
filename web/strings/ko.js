@@ -7,7 +7,7 @@ export default {
     prompt: "누른 다음 말씀하세요",
     speak: "말하기",
     clear: "지우기",
-    invite: "초대", // the button for an owner, to invite somebody
+    invite: "초대", // the button to invite somebody
     choose: "사용하실 언어를 선택하세요",
     main: "버튼과 안내 문구 언어",
     other: "상대방이 언어를 선택하고 있어요",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "지금은 음성을 들을 수 없어요.",
     tapToHear: "스피커를 누르면 들을 수 있어요.",
     unknown: "문제가 생겼어요. 다시 시도해 주세요.",
-    people: "Hearsay를 사용할 수 있는 사람",
   },
 };

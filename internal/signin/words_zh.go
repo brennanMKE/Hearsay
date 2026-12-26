@@ -23,7 +23,6 @@ var chinese = words{
 	hasAccess:  [3]string{"您已经可以使用 Hearsay", "这个链接还没有用掉，其他人仍然可以使用。", "打开 Hearsay"},
 	badLink:    [3]string{"这个链接无法使用", "它可能已经过期，或者有人用过了。请重新打开链接，或者要一个新的。", "打开 Hearsay"},
 	tooMany:    [3]string{"请等一分钟", "打开的错误链接太多了。请稍后再试。", "重试"},
-	ownersOnly: [3]string{"只有所有者可以打开这个页面", "您可以使用 Hearsay，但不能邀请或移除其他人。", "打开 Hearsay"},
 	list: listWords{
 		Title:      "谁可以使用 Hearsay",
 		You:        "您",

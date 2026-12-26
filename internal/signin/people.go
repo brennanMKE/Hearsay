@@ -3,6 +3,7 @@ package signin
 import (
 	"errors"
 	"net/http"
+	"slices"
 
 	"github.com/brennanMKE/Hearsay/internal/accounts"
 )
@@ -10,17 +11,14 @@ import (
 // maxForm is far more than the forms here send.
 const maxForm = 8 << 10
 
-var ownersOnly = kind{http.StatusForbidden, "closed", func(w words) [3]string { return w.ownersOnly }, "/"}
-
-// forOwner is around the pages for owners.
-func (g *Guard) forOwner(next func(http.ResponseWriter, *http.Request, person)) http.HandlerFunc {
+// forPeople is around the pages for everybody with access. What only an owner
+// may do, internal/accounts refuses to others.
+func (g *Guard) forPeople(next func(http.ResponseWriter, *http.Request, person)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxForm)
 		switch p, state := g.who(w, r); state {
-		case Owner:
+		case Owner, Allowed:
 			next(w, r, p)
-		case Allowed:
-			g.show(w, r, ownersOnly, view{})
 		case NotAllowed:
 			redirect(w, r, notAllowedPath)
 		case SignedOut:
@@ -31,7 +29,8 @@ func (g *Guard) forOwner(next func(http.ResponseWriter, *http.Request, person)) 
 	}
 }
 
-// peopleView is what people.html shows.
+// peopleView is what people.html shows. Accounts is empty for a member, who
+// sees only their own invites.
 type peopleView struct {
 	Language, Direction, Title string
 	Words                      listWords
@@ -62,6 +61,10 @@ func (g *Guard) showPeople(w http.ResponseWriter, r *http.Request, p person, sta
 	said := wordsFor(r.Header.Get("Accept-Language"))
 	v.Language, v.Direction, v.Title, v.Words = said.language, said.direction, said.list.Title, said.list
 	const day = "2006-01-02"
+	mayRemove := slices.ContainsFunc(l.Accounts, func(a accounts.Account) bool { return a.ID == p.account && a.Role == accounts.Owner })
+	if !mayRemove {
+		v.Title, l.Accounts = said.list.Invite, nil
+	}
 	for _, a := range l.Accounts {
 		owner := a.Role == accounts.Owner
 		v.Accounts = append(v.Accounts, accountView{
@@ -70,6 +73,9 @@ func (g *Guard) showPeople(w http.ResponseWriter, r *http.Request, p person, sta
 		})
 	}
 	for _, i := range l.Invites {
+		if !mayRemove && i.By != p.account {
+			continue
+		}
 		v.Invites = append(v.Invites, inviteView{i.ID, i.Label, i.Expires.Format(day)})
 	}
 	write(w, status, policyWithForm("'self'"), "people.html", v)
@@ -101,7 +107,7 @@ func (g *Guard) remove(w http.ResponseWriter, r *http.Request, p person) {
 // changed answers after a change, or after a failure to make it.
 func (g *Guard) changed(w http.ResponseWriter, r *http.Request, p person, err error) {
 	switch {
-	case err == nil, errors.Is(err, accounts.ErrNotOwner): // not any more
+	case err == nil, errors.Is(err, accounts.ErrNotOwner), errors.Is(err, accounts.ErrNoAccess): // not any more
 		redirect(w, r, AccountsPath)
 	case errors.Is(err, accounts.ErrLastOwner):
 		g.showPeople(w, r, p, http.StatusConflict, peopleView{Problem: wordsFor(r.Header.Get("Accept-Language")).lastOne})

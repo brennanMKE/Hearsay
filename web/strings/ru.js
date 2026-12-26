@@ -7,7 +7,7 @@ export default {
     prompt: "Нажмите и говорите",
     speak: "Говорить",
     clear: "Стереть",
-    invite: "Позвать", // the button for an owner, to invite somebody
+    invite: "Позвать", // the button to invite somebody
     choose: "Выберите свой язык",
     main: "Язык кнопок и сообщений",
     other: "Другой человек выбирает свой язык",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "Голос сейчас недоступен.",
     tapToHear: "Нажмите на динамик, чтобы прослушать.",
     unknown: "Что-то пошло не так. Попробуйте ещё раз.",
-    people: "Кто может пользоваться Hearsay",
   },
 };

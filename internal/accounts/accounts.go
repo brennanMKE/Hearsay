@@ -5,7 +5,7 @@
 // reads it, changes it and replaces it while holding a lock. What can't be read
 // lets nobody in and is never replaced.
 //
-// The file holds account IDs, roles, labels that an owner typed, dates, and
+// The file holds account IDs, roles, labels that somebody typed, dates, and
 // hashes of codes. It never holds a code, an email address or anything that was
 // said. Errors never repeat what is in the file.
 package accounts
@@ -28,8 +28,8 @@ type Role string
 
 const (
 	None   Role = ""       // it may not use Hearsay
-	Member Role = "member" // it may use Hearsay
-	Owner  Role = "owner"  // it may also invite and remove people
+	Member Role = "member" // it may use Hearsay and invite people
+	Owner  Role = "owner"  // it may also see and remove people
 )
 
 // Kind is what a link does for whoever uses it.
@@ -45,7 +45,7 @@ const (
 type Account struct {
 	ID    string    `json:"id"` // from the accounts server
 	Role  Role      `json:"role"`
-	Label string    `json:"label,omitempty"` // what an owner called the invite
+	Label string    `json:"label,omitempty"` // what the invite was called
 	Added time.Time `json:"added"`
 }
 
@@ -55,7 +55,7 @@ type Link struct {
 	Hash    string    `json:"hash"`
 	Kind    Kind      `json:"kind"`
 	Label   string    `json:"label,omitempty"`
-	By      string    `json:"by,omitempty"` // the owner who made it
+	By      string    `json:"by,omitempty"` // the account that made it
 	Expires time.Time `json:"expires"`
 }
 
@@ -66,12 +66,13 @@ const (
 
 	// MaxLabel is in characters.
 	MaxLabel   = 40
-	maxInvites = 20
+	maxInvites = 20 // open ones, for each account
 )
 
 var (
 	ErrNoLink      = errors.New("this link does not work, or not any more")
 	ErrNotOwner    = errors.New("only an owner can do this")
+	ErrNoAccess    = errors.New("this account has no access")
 	ErrLastOwner   = errors.New("the last owner can't be removed")
 	ErrLabel       = errors.New("a label must have 1 to 40 characters, on one line")
 	ErrTooMany     = errors.New("there are too many open invites")
@@ -229,19 +230,19 @@ func (f *File) SetupLink(again bool) (code string, err error) {
 	return code, err
 }
 
-// Invite returns the code of a new invite, made by an owner.
+// Invite returns the code of a new invite. Everybody with access can make one.
 func (f *File) Invite(by, label string) (code string, err error) {
 	label = strings.TrimSpace(label)
 	if n := utf8.RuneCountInString(label); n < 1 || n > MaxLabel || !utf8.ValidString(label) || strings.ContainsFunc(label, unicode.IsControl) {
 		return "", ErrLabel
 	}
 	err = f.change(func(d *data) error {
-		if d.role(by) != Owner {
-			return ErrNotOwner
+		if d.role(by) == None {
+			return ErrNoAccess
 		}
 		open := 0
 		for _, l := range d.Links {
-			if l.Kind == Invite {
+			if l.Kind == Invite && l.By == by {
 				open++
 			}
 		}
@@ -282,13 +283,15 @@ func (f *File) Use(code, account string) error {
 	})
 }
 
-// Cancel ends an invite. One that is gone already is no error.
+// Cancel ends an invite. A member can end only their own. One that is gone
+// already, or isn't theirs, is no error.
 func (f *File) Cancel(by, invite string) error {
 	return f.change(func(d *data) error {
-		if d.role(by) != Owner {
-			return ErrNotOwner
+		role := d.role(by)
+		if role == None {
+			return ErrNoAccess
 		}
-		d.drop(func(l Link) bool { return l.Kind == Invite && l.ID == invite })
+		d.drop(func(l Link) bool { return l.Kind == Invite && l.ID == invite && (role == Owner || l.By == by) })
 		return nil
 	})
 }

@@ -7,7 +7,7 @@ export default {
     prompt: "اضغط وتكلّم",
     speak: "تكلّم",
     clear: "مسح",
-    invite: "دعوة", // the button for an owner, to invite somebody
+    invite: "دعوة", // the button to invite somebody
     choose: "اختر لغتك",
     main: "لغة الأزرار والرسائل",
     other: "يختار الشخص الآخر لغته",
@@ -68,6 +68,5 @@ export default {
     voiceDown: "الصوت غير متاح الآن.",
     tapToHear: "اضغط على مكبّر الصوت لتستمع.",
     unknown: "حدث خطأ ما. حاول مرة أخرى.",
-    people: "من يمكنه استخدام Hearsay",
   },
 };

@@ -1,4 +1,4 @@
-// The button for an owner to invite somebody. It takes the place of the one that
+// The button to invite somebody. It takes the place of the one that
 // clears, so there is no conversation yet that leaving the page would end.
 
 import {direction, say} from "./strings.js";

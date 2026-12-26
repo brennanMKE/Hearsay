@@ -7,7 +7,7 @@ export default {
     prompt: "Tocchi e parli",
     speak: "Parla",
     clear: "Cancella",
-    invite: "Invita", // the button for an owner, to invite somebody
+    invite: "Invita", // the button to invite somebody
     choose: "Scelga la sua lingua",
     main: "Lingua dei pulsanti e dei messaggi",
     other: "L’altra persona sceglie la propria lingua",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "La voce non è disponibile in questo momento.",
     tapToHear: "Tocchi l’altoparlante per ascoltare.",
     unknown: "Qualcosa è andato storto. Riprovi, per favore.",
-    people: "Chi può usare Hearsay",
   },
 };

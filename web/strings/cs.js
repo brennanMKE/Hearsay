@@ -7,7 +7,7 @@ export default {
     prompt: "Klepněte a mluvte",
     speak: "Mluvit",
     clear: "Smazat",
-    invite: "Pozvat", // the button for an owner, to invite somebody
+    invite: "Pozvat", // the button to invite somebody
     choose: "Vyberte svůj jazyk",
     main: "Jazyk tlačítek a zpráv",
     other: "Druhá osoba si vybírá jazyk",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "Hlas teď není k dispozici.",
     tapToHear: "Klepněte na reproduktor a poslechněte si to.",
     unknown: "Něco se pokazilo. Zkuste to prosím znovu.",
-    people: "Kdo může používat Hearsay",
   },
 };

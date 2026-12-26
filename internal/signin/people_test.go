@@ -190,16 +190,40 @@ func TestFirstAccountAndInvites(t *testing.T) {
 	if status, to := guest.accept(values); status != 303 || to != "/" {
 		t.Errorf("pressing twice got %d %s", status, to)
 	}
-	if _, _, body := guest.get("/api/languages"); strings.Contains(body, "accounts") {
-		t.Errorf("a member is told about the page for owners: %s", body)
+	if _, _, body := guest.get("/api/languages"); !strings.Contains(body, `"accounts":"/accounts"`) {
+		t.Errorf("a member can't find where to invite: %s", body)
 	}
-	guest.wantPage("/accounts", 403, "Only an owner")
-	for _, path := range []string{"/accounts/invite", "/accounts/cancel", "/accounts/remove"} {
-		if status, _, _ := guest.post(path, url.Values{"label": {"x"}, "account": {owner}}); status != 403 {
-			t.Errorf("a member got %d from %s", status, path)
+	guest.post("/accounts/remove", url.Values{"account": {owner}})
+	b.wantAPI(200, "") // a member can't remove anybody
+	h.as(p, stranger).wantDead(join)
+
+	// A member invites somebody, and sees nothing else.
+	mine := b.invite("MARKERLABEL the owner’s")
+	theirs := guest.invite("MARKERLABEL the guest’s")
+	body = guest.wantPage("/accounts", 200, "Invite somebody", "MARKERLABEL the guest’s", "Cancel the invite")
+	for _, secret := range []string{"the owner’s", forMum, html.EscapeString(forMum), "Remove", "Who can use Hearsay", owner, friend} {
+		if strings.Contains(body, secret) {
+			t.Errorf("a member sees %q", secret)
 		}
 	}
-	h.as(p, stranger).wantDead(join)
+	b.wantPage("/accounts", 200, "MARKERLABEL the owner’s", "MARKERLABEL the guest’s")
+	l, err := h.command().List()
+	if err != nil || len(l.Invites) != 2 {
+		t.Fatal(l, err)
+	}
+	for _, i := range l.Invites {
+		if strings.Contains(i.Label, "the owner’s") {
+			guest.post("/accounts/cancel", url.Values{"invite": {i.ID}})
+		}
+	}
+	another := h.as(p, stranger)
+	values = another.open(theirs)
+	if status, to := another.accept(values); status != 303 || to != "/" {
+		t.Fatalf("a member's invite got %d %s", status, to)
+	}
+	another.wantAPI(200, "")
+	b.post("/accounts/remove", url.Values{"account": {stranger}})
+	h.as(p, stranger).open(mine) // a member can't cancel it
 
 	// Removing counts at once, also for somebody who is signed in.
 	b.wantPage("/accounts", 200, forMum, "Yes, remove now")
@@ -223,7 +247,7 @@ func TestFirstAccountAndInvites(t *testing.T) {
 	b.wantAPI(200, "")
 }
 
-func TestWhoMayOpenThePageForOwners(t *testing.T) {
+func TestWhoMayOpenThePageToInvite(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
 	h := ready(t, p, people(t, owner), nil)

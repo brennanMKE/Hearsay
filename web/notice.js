@@ -104,7 +104,7 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
     people.target = conversation.latest ? "_blank" : ""; // leaving would end the conversation
     people.lang = conversation.main;
     people.dir = direction(conversation.main);
-    people.textContent = say(conversation.main, "people");
+    people.textContent = say(conversation.main, "invite");
   }
 
   function write(now) {

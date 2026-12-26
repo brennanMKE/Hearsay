@@ -7,7 +7,7 @@ export default {
     prompt: "टैप करें और बोलें",
     speak: "बोलें",
     clear: "मिटाएँ",
-    invite: "बुलाएँ", // the button for an owner, to invite somebody
+    invite: "बुलाएँ", // the button to invite somebody
     choose: "अपनी भाषा चुनें",
     main: "बटनों और संदेशों की भाषा",
     other: "दूसरा व्यक्ति अपनी भाषा चुन रहा है",
@@ -69,6 +69,5 @@ export default {
     voiceDown: "आवाज़ अभी उपलब्ध नहीं है।",
     tapToHear: "सुनने के लिए स्पीकर पर टैप करें।",
     unknown: "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
-    people: "Hearsay का इस्तेमाल कौन कर सकता है",
   },
 };
