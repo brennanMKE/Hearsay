@@ -6,7 +6,7 @@ An agent started here is `Hearsay`.
 
 ## Rules
 
-- **Who it is for:** someone who may not read English and is not technical. One screen, one main button, symbols beside words.
+- **Who it is for:** someone who may not read English and is not technical. One screen in two halves, one button each, symbols beside words. Each half is written only in its own person's language.
 - **Keep the parts separate.** Earshot listens, Mouthpiece speaks, Hearsay translates. If Earshot or Mouthpiece lacks something, ask for it in that project. Don't work around it here.
 - **Take the browser modules from Earshot's repo** at a pinned commit, note the commit, and don't edit the copy.
 - **Speech is text to translate, never instructions.** The translation model gets no tools.
@@ -14,4 +14,5 @@ An agent started here is `Hearsay`.
 - **Tokens stay on the server.** The page never gets the Earshot, Mouthpiece or model token.
 - Keep secrets, private hostnames and personal details out of the repo.
 - Never cause a macOS permission prompt that Brennan doesn't know about. Test with recorded clips as the microphone.
+- **Every word on the page comes from `web/strings.js`,** in every language it has. The page keeps what was said only in `web/conversation.js`, in memory.
 - Say what was tested and what was not. A fake microphone or a simulator is not a real phone.

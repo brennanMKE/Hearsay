@@ -34,7 +34,7 @@ phone ◀─ text, sound ──┴──────▶ Mouthpiece   speech in t
 1. The page records, and cuts the speech at pauses with Earshot's browser modules.
 2. Hearsay sends each piece to Earshot, with the language if the person chose one.
 3. The translator turns the finished turn into the other language.
-4. The page shows both texts at once: the original, so the speaker can see whether they were heard correctly, and the translation, large enough to hold up to someone.
+4. The page shows both texts at once: the original on the speaker's half, so they can see whether they were heard correctly, and the translation on the other half, large enough to hold up to someone.
 5. Mouthpiece speaks the translation a sentence at a time.
 
 Hearsay calls all three from Go, so no token reaches the page. The microphone needs HTTPS, or localhost.
@@ -116,7 +116,7 @@ Translate whole turns first. Translating at each pause is faster, but word order
 
 Two people share one phone. Neither Shotcaller nor Family Help Desk has solved this, so try it with people early.
 
-- **First version:** two large buttons, one per language, each labeled in its own language. Pressing one says who is speaking, which also settles the language.
+- **First version:** two halves, one button each. Each half is written only in its own person's language and shows the latest sentence in it. Pressing its button says who is speaking, which also settles the language. Both halves are the same way up for now; turning one around is for M3.
 - **Later:** hands-free, with Earshot detecting the language of each turn. Detection was right for 111 of 112 clear clips, but short answers such as "yes" or "네" are untested and likely to be weakest, and Earshot gives no confidence value.
 - With speakers, ignore the microphone while Hearsay talks, or it hears and translates itself.
 
@@ -140,7 +140,7 @@ Good code to learn from in [Shotcaller](https://github.com/brennanMKE/Shotcaller
    *Done when a model is chosen, or it is clear that none is good and fast enough.*
 2. **One direction, from a file.** A Go command: a recording in, the text, translation and speech out.
    *Done when it works for three languages into English, with times for each step.*
-3. **The page.** Two buttons, both texts, spoken translation, "say it again", and plain messages when nothing was heard or a server is down.
+3. **The page.** Two halves, one button each, both texts, spoken translation, "say it again", and plain messages when nothing was heard or a server is down.
    *Done when two people hold a short conversation on a real iPhone.*
 4. **Make it easy.** Page text in each language, larger text, a slower voice if Mouthpiece can, and fixing a misheard sentence by typing.
 5. **Then decide** on hands-free, accounts (Portiko), more languages and where it runs.
