@@ -13,11 +13,16 @@ export const slowRate = 0.8;
 const context = 4; // earlier turns that go along; the server takes 6
 const waitMost = 3; // earlier sentences that still wait to be heard
 const reading = 5; // seconds in which a sentence without a voice is read
+const staysFor = 2; // turns that a missed sentence is there for: the answer, and one more
 
 /**
  * Somebody may speak again before their last sentence was heard. Then the two
  * belong together: the listener sees both, and hears what is missing in order.
  * unheard has the ids of those earlier turns.
+ *
+ * If the listener speaks instead, they missed it. Then it is theirs to see until
+ * it was heard, and it is spoken before the answer: everything in the order of
+ * time. missed(side) has those. All else is about the latest turn.
  *
  * of(side) is what a half shows about the latest turn, with those before it.
  * One that is crossed out counts as nothing:
@@ -46,6 +51,7 @@ const reading = 5; // seconds in which a sentence without a voice is read
 export function createInterpreting({conversation, listening, voice, onChange = () => {}}) {
   const jobs = new Map(); // by the turn's id
   let together = {id: null, earlier: []}; // the latest turn, and those before it that were not heard
+  let missed = []; // {id, turns}: what was not heard before its listener spoke, and the turns since
   let run = null; // {list, ending}: the jobs that are being spoken
   let muted = false;
   let unmuting = 0;
@@ -56,6 +62,12 @@ export function createInterpreting({conversation, listening, voice, onChange = (
   /** The latest turn and those before it that were not heard, without what is crossed out. */
   const current = () => [...together.earlier, together.id].map((id) => jobs.get(id)).filter((job) => job && !job.crossedOut);
   const unsaid = (job) => job.said < job.pieces.length;
+
+  /** Those that were missed, oldest first, until they are heard to the end. */
+  const missing = () => missed.map(({id}) => jobs.get(id)).filter((job) => job && !job.crossedOut && (job.state !== "idle" || unsaid(job) || !job.heard));
+  const isMissed = (job) => missed.some(({id}) => id === job.id);
+  /** The missed one that comes next. One that failed gives way. */
+  const nextMissed = () => missing().find((job) => job.state === "translating" || (job.state === "idle" && unsaid(job) && !job.voiceCode));
 
   function waits(job, listener) {
     if (!job || job.crossedOut || job.side !== listener) return false;
@@ -68,7 +80,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     watch();
     drop(id);
     // Only what is on the screen can be heard again.
-    for (const old of jobs.values()) if (!current().includes(old)) old.sounds = [];
+    for (const old of jobs.values()) if (!current().includes(old) && !isMissed(old)) old.sounds = [];
     const {languages, turns} = conversation;
     const turn = turns.find((turn) => turn.id === id);
     if (!turn) return;
@@ -79,6 +91,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     // Someone corrected it. The old translation is wrong now.
     if (turn.original !== text || turn.translation) conversation.update(id, {original: text, translation: ""});
     if (!job.crossedOut) work(job); // or when that is taken back
+    sayUnheard(); // what was missed need not wait for this translation
   }
 
   async function work(job) {
@@ -103,10 +116,15 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     sayUnheard();
   }
 
-  /** Speaks what the listener has not heard, once all of it is translated. */
+  /** Speaks what was missed, and then what the listener has not heard, once all of it is translated. */
   function sayUnheard() {
-    const list = current();
     if (run || !latest() || latest().silent || talking() || document.hidden) return;
+    const next = nextMissed();
+    if (next) {
+      if (next.state !== "translating") say([next]);
+      return;
+    }
+    const list = current();
     if (list.some(({state}) => state === "translating") || !list.some(unsaid)) return;
     say(list.filter(unsaid));
   }
@@ -125,7 +143,9 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     for (const job of list) job.voiceCode = null;
     if (!mayHaveVoice(list[0].to)) {
       for (const job of list) job.voiceCode = "no_voice";
-      return onChange();
+      onChange();
+      if (isMissed(list[0])) sayUnheard();
+      return;
     }
     const mine = run = {list, ending: new AbortController()};
     const {signal} = mine.ending;
@@ -157,7 +177,8 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     }
     hush();
     onChange();
-    if (at === pieces.length) sayUnheard(); // what arrived meanwhile
+    // What arrived meanwhile. A missed one that has no voice now gives way.
+    if (at === pieces.length || isMissed(list[0])) sayUnheard();
   }
 
   /** Asks for the sounds one after another, ahead of the voice. */
@@ -236,14 +257,23 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     if (job.state === "translating") work(job);
   }
 
+  /** The voice of a missed one may work now. */
+  function allowVoices() {
+    for (const job of missing()) if (job.voiceCode !== "no_voice") job.voiceCode = null;
+  }
+
   conversation.subscribe(() => {
     const {turns, latest: now} = conversation;
     if ((now?.id ?? null) !== together.id) {
       const before = now ? [...together.earlier, together.id] : [];
       const crossedOut = (id) => turns.find((turn) => turn.id === id)?.crossedOut;
-      together = {id: now?.id ?? null,
-        earlier: before.filter((id) => !crossedOut(id) && waits(jobs.get(id), otherSide(now.side))).slice(-waitMost)};
+      const waiting = (listener) => before.filter((id) => !crossedOut(id) && waits(jobs.get(id), listener));
+      const older = missed.map(({id, turns}) => ({id, turns: turns + (now?.replaces ? 0 : 1)})).filter(({turns}) => turns <= staysFor);
+      missed = now ? [...older, ...waiting(now.side).map((id) => ({id, turns: 1}))].slice(-waitMost) : [];
+      together = {id: now?.id ?? null, earlier: now ? waiting(otherSide(now.side)).slice(-waitMost) : []};
+      allowVoices();
     }
+    missed = missed.filter(({id}) => !turns.find((turn) => turn.id === id)?.crossedOut);
     for (const turn of turns) {
       const job = jobs.get(turn.id);
       if (job && job.crossedOut !== turn.crossedOut) (turn.crossedOut ? crossOut : takeBack)(job);
@@ -268,6 +298,19 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     get unheard() { return [...together.earlier]; },
 
     /**
+     * What a side missed, because it spoke before that was heard: list, oldest
+     * first, with {id, failed, speaking}. state is idle, translating or failed,
+     * with code and late as in of().
+     */
+    missed(side) {
+      const list = missing().filter((job) => job.side === side);
+      const failed = list.find(({state}) => state === "failed");
+      return {state: list.some(({state}) => state === "translating") ? "translating" : failed ? "failed" : "idle",
+        code: failed?.code ?? null, late: list.some(({late}) => late),
+        list: list.map((job) => ({id: job.id, failed: job.state === "failed", speaking: Boolean(run?.list.includes(job))}))};
+    },
+
+    /**
      * Says to a side again what it sees. Without a rate, every second time in a
      * row is slower: who asks twice did not follow, and who asks three times may
      * want the usual speed back. Call it directly from a tap.
@@ -278,6 +321,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
       rate ??= list.at(-1).slow ? slowRate : 1;
       const slow = rate === 1 && list.every(({heard}) => heard); // the first time that it is heard is no replay
       for (const job of list) job.slow = slow;
+      allowVoices(); // in this tap
       hush();
       if (!list[0].sounds[0]) voice.unlock(); // the tap would be over before it is here
       say(list, {rate, all: true});
@@ -301,16 +345,16 @@ export function createInterpreting({conversation, listening, voice, onChange = (
 
     /** Tries again what could not be translated. Its tap lets the voice play. */
     retry(side) {
-      const failed = current().filter(({state}) => state === "failed");
-      if (latest()?.side !== side || !failed.length) return;
-      latest().silent = false;
+      const failed = [...missing(), ...current()].filter((job) => job.side === side && job.state === "failed");
+      if (!failed.length) return;
+      if (latest()) latest().silent = false;
       voice.unlock();
       for (const job of failed) work(job);
     },
 
     of(side) {
       const job = latest(), list = current();
-      const warns = list.some(({missingTimes, reasoned}) => missingTimes.length || reasoned);
+      const warns = [...missing().filter((one) => one.side === side), ...list].some(({missingTimes, reasoned}) => missingTimes.length || reasoned);
       if (job?.side !== side) return {id: null, state: "idle", code: null, late: false, voice: null, voiceCode: null, slow: false, missingTimes: [], reasoned: false, warns};
       const spoken = list.filter(({pieces}) => pieces.length);
       const speaking = list.some((one) => run?.list.includes(one));
@@ -319,7 +363,8 @@ export function createInterpreting({conversation, listening, voice, onChange = (
       const voiceCode = spoken.find(({voiceCode}) => voiceCode)?.voiceCode ?? null;
       const silent = state === "translating" || voiceCode === "no_voice"
         || spoken.every(({pieces, sounds}) => pieces.every((_, i) => sounds[i] === null));
-      const heard = speaking || (spoken.every(({heard}) => heard) && !voiceCode);
+      const itsTurnComes = !job.silent && !job.voiceCode && Boolean(nextMissed());
+      const heard = speaking || itsTurnComes || (spoken.every(({heard}) => heard) && !voiceCode);
       return {id: job.id, state, code: failed?.code ?? null, late: list.some(({late}) => late), voiceCode, warns,
         slow: spoken.at(-1)?.slow ?? false,
         missingTimes: list.flatMap(({missingTimes}) => missingTimes), reasoned: list.some(({reasoned}) => reasoned),

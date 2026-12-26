@@ -13,11 +13,13 @@ const fading = 12; // px at the top that mistakes.css fades below small sentence
  * @param {Document} page
  * @param {{onTalk: (side: string) => void, onClear: () => void,
  *   onName: (side: string) => void}} taps
- * @returns {{draw: (conversation: object, prompts?: object, more?: {before?: object[], untranslated?: string}) => void,
+ * @returns {{draw: (conversation: object, prompts?: object, more?: {before?: object[], untranslated?: string, missed?: object}) => void,
  *   enlarge: (side: string, larger: number) => void}} prompts has a side's
  *   message from strings.js, if it is shown instead of the latest turn. before
  *   is a list of earlier turns that the listener still needs to see. untranslated
- *   is a side that gets the original of what has no translation. larger
+ *   is a side that gets the original of what has no translation. missed has for a
+ *   side what the other person said before it spoke itself: a list of {turn,
+ *   failed, speaking}. larger
  *   is how many times larger than usual a side's words are.
  */
 export function createView(page, {onTalk, onClear, onName}) {
@@ -37,16 +39,20 @@ export function createView(page, {onTalk, onClear, onName}) {
   }
 
   return {
-    draw(conversation, prompts = {}, {before = [], untranslated} = {}) {
+    draw(conversation, prompts = {}, {before = [], untranslated, missed = {}} = {}) {
       const {languages, latest, main} = conversation;
       const ready = sides.every((side) => languages[side]);
       for (const side of sides) {
         const isFailed = (turn) => Boolean(untranslated) && !turn.translation && !turn.crossedOut;
         // The speaker sees an earlier one only if it is the one that a message is about.
         const turns = latest ? [...before.filter((turn) => side !== latest.side || isFailed(turn)), latest] : [];
-        const lines = turns.map((turn) => {
-          const failed = isFailed(turn);
-          return failed ? {turn, failed, text: turn.original, language: languages[turn.side]} : {turn, failed, text: wordsFor(side, turn), language: languages[side]};
+        const lines = [
+          // Marked as the other person's, if this person's own words follow.
+          ...(latest && missed[side] || []).map((one) => ({...one, other: side === latest.side})),
+          ...turns.map((turn) => ({turn, failed: isFailed(turn)})),
+        ].map((line) => {
+          const {turn, failed} = line;
+          return failed ? {...line, text: turn.original, language: languages[turn.side]} : {...line, text: wordsFor(side, turn), language: languages[side]};
         }).filter(({text}) => text);
         halves[side].draw(languages[side], latest, ready ? prompts[side] : "other", ready, lines, main);
       }
@@ -76,7 +82,8 @@ function createHalf(page, side, onTalk, onName) {
   }
   /** What is small above the latest sentence is not what people have to read first. */
   function toStart() {
-    const first = words.querySelector(".sentence:not([data-small])");
+    // But they know their own words, so what the other person said comes first.
+    const first = words.querySelector(".sentence[data-other], .sentence:not([data-small])");
     box.scrollTop = first ? first.offsetTop - fading : 0;
     start = box.scrollTop; // no further than it goes
   }
@@ -99,8 +106,9 @@ function createHalf(page, side, onTalk, onName) {
     },
     /**
      * ready: both sides have a language, so that people can talk. lines: the
-     * sentences to show, {turn, text, language, failed}. failed: it has no
-     * translation. main: the main language.
+     * sentences to show, {turn, text, language, failed, other, speaking}. failed:
+     * it has no translation. other: the other person said it, above own words.
+     * speaking: the voice says it now. main: the main language.
      */
     draw(language, latest, prompt = latest ? undefined : "prompt", ready, lines, main) {
       talk.hidden = !ready;
@@ -112,14 +120,14 @@ function createHalf(page, side, onTalk, onName) {
       if (latest?.crossedOut && !lines.length) prompt ??= "prompt";
       const turn = prompt ? undefined : latest;
       const text = turn ? lines.map(({text}) => text).join("\n") : say(language, prompt);
-      const next = JSON.stringify([language, main, turn?.id, text, lines.map(({language, failed}) => [language, failed])]);
+      const next = JSON.stringify([language, main, turn?.id, text, lines.map(({language, failed, other, speaking}) => [language, failed, other, speaking])]);
       if (next === shown) {
         if (turn) crossSentences(words, lines, turn);
         return;
       }
       shown = next;
       // Someone is still speaking: show their newest words.
-      const grew = turn?.side === side && last.id === turn.id && last.text && text.startsWith(last.text);
+      const grew = turn?.side === side && last.id === turn.id && last.text && text !== last.text && text.startsWith(last.text);
       last = {id: turn?.id, text};
       half.lang = main;
       half.dir = direction(main);
