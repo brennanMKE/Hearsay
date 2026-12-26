@@ -21,6 +21,9 @@ const (
 	maxText = 4000
 	// maxEarlier is the most turns of context.
 	maxEarlier = 6
+	// maxContext is the most characters of context that the translator gets,
+	// because a hosted one charges for them. Older turns are left out.
+	maxContext = 4000
 	// maxJSON fits all of those in any alphabet.
 	maxJSON = 256 << 10
 )
@@ -144,6 +147,7 @@ func (s *server) translate(r *http.Request, body []byte) reply {
 		}
 		request.Earlier = append(request.Earlier, translate.Turn{Text: t.Text, Translation: t.Translation})
 	}
+	request.Earlier = newest(request.Earlier, maxContext)
 	out, err := s.Interpreter.Translate(r.Context(), request)
 	if err != nil {
 		return failed(err)
@@ -189,6 +193,19 @@ func (s *server) speak(r *http.Request, body []byte) reply {
 }
 
 func tooLong(text string, limit int) bool { return utf8.RuneCountInString(text) > limit }
+
+// newest returns the last turns that have at most limit characters together.
+func newest(turns []translate.Turn, limit int) []translate.Turn {
+	first := len(turns)
+	for first > 0 {
+		t := turns[first-1]
+		if limit -= utf8.RuneCountInString(t.Text) + utf8.RuneCountInString(t.Translation); limit < 0 {
+			break
+		}
+		first--
+	}
+	return turns[first:]
+}
 
 // decode reads one JSON value, and refuses names it doesn't know.
 func decode(body []byte, to any) bool {

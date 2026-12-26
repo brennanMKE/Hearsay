@@ -18,6 +18,16 @@ var (
 	overallRate = rate{burst: 240, perSecond: 2}
 )
 
+// A translation can cost money, so there is a limit on those for a day too: 25
+// hours of talking without a pause at one a minute, for an account. The burst is
+// a day's worth, and comes back over a day.
+var (
+	accountDay = rate{burst: 1500, perSecond: 1500 / day}
+	overallDay = rate{burst: 3000, perSecond: 3000 / day}
+)
+
+const day = 24 * 60 * 60.0
+
 type rate struct{ burst, perSecond float64 }
 
 // bucket holds how many requests can still be sent.
@@ -39,10 +49,16 @@ func (b *bucket) fill(r rate, now time.Time) {
 // limits counts in memory, so a restart forgets it. There is one bucket for each
 // account that had access since the start, so the map stays small.
 type limits struct {
+	forOne, forAll rate
+
 	mu       sync.Mutex
 	overall  bucket
 	accounts map[string]*bucket
 	reported time.Time
+}
+
+func newLimits(forOne, forAll rate) *limits {
+	return &limits{forOne: forOne, forAll: forAll, accounts: map[string]*bucket{}}
 }
 
 // take counts one request, for an account or, without sign-in, for nobody in
@@ -53,16 +69,16 @@ func (l *limits) take(account string) (wait int, report bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
-	l.overall.fill(overallRate, now)
-	missing := (1 - l.overall.left) / overallRate.perSecond
+	l.overall.fill(l.forAll, now)
+	missing := (1 - l.overall.left) / l.forAll.perSecond
 	var own *bucket
 	if account != "" {
 		if own = l.accounts[account]; own == nil {
 			own = &bucket{}
 			l.accounts[account] = own
 		}
-		own.fill(accountRate, now)
-		missing = max(missing, (1-own.left)/accountRate.perSecond)
+		own.fill(l.forOne, now)
+		missing = max(missing, (1-own.left)/l.forOne.perSecond)
 	}
 	if missing > 0 {
 		report = now.Sub(l.reported) >= 10*time.Second

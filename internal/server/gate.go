@@ -59,7 +59,11 @@ func (s *server) gate(next http.Handler) http.Handler {
 				return
 			}
 		}
-		if wait, report := s.limits.take(account); wait > 0 {
+		wait, report := s.limits.take(account)
+		if wait == 0 && r.URL.Path == "/api/translate" {
+			wait, report = s.daily.take(account)
+		}
+		if wait > 0 {
 			if report {
 				s.Log.Warn("a request failed", "code", string(limited), "reason", "too many requests", "wait_s", wait)
 			}

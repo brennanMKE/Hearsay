@@ -65,13 +65,14 @@ type server struct {
 	Config
 	hosts  map[string]bool
 	slots  chan struct{}
-	limits limits
+	limits *limits // on all requests
+	daily  *limits // on translations
 	spoken voices
 }
 
 // New returns the handler for the page and its endpoints.
 func New(c Config) (http.Handler, error) {
-	s := &server{Config: c, hosts: map[string]bool{}, slots: make(chan struct{}, maxAtOnce), limits: limits{accounts: map[string]*bucket{}}}
+	s := &server{Config: c, hosts: map[string]bool{}, slots: make(chan struct{}, maxAtOnce), limits: newLimits(accountRate, overallRate), daily: newLimits(accountDay, overallDay)}
 	for _, host := range c.Hosts {
 		if !validHost(host) {
 			return nil, errors.New("a host must look like hearsay.example.com or hearsay.example.com:8443")
