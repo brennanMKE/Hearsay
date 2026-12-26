@@ -3,6 +3,7 @@
 // what went wrong.
 
 import {sides} from "./conversation.js";
+import {label} from "./names.js";
 import {say} from "./strings.js";
 
 /**
@@ -54,7 +55,7 @@ export function createMarks(page, {onReplay}) {
       const half = halves[side];
       drawNote(half, language, covered ? {} : state);
       half.sign.hidden = !state.warns || covered;
-      half.sign.setAttribute("aria-label", say(language, "mayBeWrong"));
+      label(half.sign, say(language, "mayBeWrong"));
 
       const {again} = half;
       const hidden = !state.voice || state.state === "translating" || busy;
@@ -67,7 +68,7 @@ export function createMarks(page, {onReplay}) {
       again.toggleAttribute("data-speaking", state.state === "speaking");
       if (state.voiceCode) again.dataset.code = state.voiceCode;
       else delete again.dataset.code;
-      again.setAttribute("aria-label", say(language, state.slow ? "hearSlower" : "hearAgain"));
+      label(again, say(language, state.slow ? "hearSlower" : "hearAgain"));
     },
   };
 

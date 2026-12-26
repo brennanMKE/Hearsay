@@ -140,7 +140,7 @@ export default {
       for (const [i, side] of ["top", "bottom"].entries()) {
         if (!wanted[i]) continue;
         const box = problem(page, side);
-        const line = text(i ? "en" : "ar", wanted[i]);
+        const line = text("en", wanted[i]);
         assert.ok((await box.locator("p").first().textContent()) === line, name);
         assert.ok((await half(page, side).getByRole("status").textContent()).startsWith(line), `${name}: not announced`);
         assert.equal(await box.locator(".problem-text use").evaluate((e) => Boolean(document.querySelector(e.getAttribute("href")))), true, `${name}: no symbol`);
@@ -271,7 +271,7 @@ export default {
     await pass(page, 20);
     assert.equal(asked.length, before, "it goes on by itself");
     await shot(page, "problem-flow-busy");
-    assert.deepEqual(await page.evaluate(() => told), [text("en", "waiting"), text("ar", "notYet"), text("en", "busy")]);
+    assert.deepEqual(await page.evaluate(() => told), [text("en", "waiting"), text("en", "notYet"), text("en", "busy")]);
     works = true;
     await retry(page, "bottom").click();
     await until(async () => await words(page, "bottom").textContent() === said.en.short, "the translation");

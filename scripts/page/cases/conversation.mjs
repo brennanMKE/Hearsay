@@ -5,6 +5,7 @@
 
 import assert from "node:assert/strict";
 import {direction, say as text} from "../../../web/strings.js";
+import {prompt} from "../prompt.mjs";
 import {said} from "../said.mjs";
 import {silence} from "../standins.mjs";
 
@@ -21,7 +22,7 @@ const cases = {
     allow(/status of 502/);
     const page = await open({width: 320, height: 568, pair: {top: "ar", bottom: "en"}, hears: [.5, "speech", 20], notice: true});
     const half = (side) => page.locator(`.half[data-side=${side}]`);
-    const button = (side, message) => half(side).getByRole("button", {name: text(side === "top" ? "ar" : "en", message), exact: true});
+    const button = (side, message) => half(side).getByRole("button", {name: text("en", message), exact: true});
     const words = (side) => half(side).locator(".words").textContent();
     const shows = (top, bottom) => until(async () => await words("top") === top && await words("bottom") === bottom, `${top} and ${bottom}`);
     const voiceIs = (state) => until(() => page.evaluate(async (state) => {
@@ -36,7 +37,7 @@ const cases = {
     await page.waitForTimeout(450); // longer than a second tap by accident
     await page.locator(".accept").click();
     for (const [side, language] of [["top", "ar"], ["bottom", "en"]]) {
-      assert.deepEqual([await half(side).getAttribute("lang"), await half(side).getAttribute("dir")], [language, direction(language)]);
+      assert.deepEqual([await half(side).locator(".words").getAttribute("lang"), await half(side).locator(".words").getAttribute("dir")], [language, direction(language)]);
     }
 
     // Arabic asks, and the model first answers in the wrong language.
@@ -78,7 +79,7 @@ const cases = {
     await shot(page, "conversation-crossed-out");
 
     await page.locator(".clear").click();
-    await shows(text("ar", "prompt"), text("en", "prompt"));
+    await shows(prompt("ar"), prompt("en"));
     assert.equal(await page.evaluate(async () => (await import("/app.js")).conversation.turns.length), 0);
   },
 };

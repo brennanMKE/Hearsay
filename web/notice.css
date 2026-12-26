@@ -9,7 +9,7 @@
 .about:focus-visible svg { outline: 3px solid var(--on-pill); outline-offset: -5px; }
 
 /* Only for a screen reader. */
-.about span, .notice h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notice h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .notice {
   inset: 0;

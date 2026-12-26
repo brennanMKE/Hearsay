@@ -2,6 +2,7 @@
 // turns with it, by data-turned on <main>, which style.css reads. The phone
 // remembers it as one fixed word, or nothing.
 
+import {label} from "./names.js";
 import {say} from "./strings.js";
 
 const key = "hearsay.turned";
@@ -18,11 +19,7 @@ export function createTurning(page, conversation) {
   function draw() {
     main.toggleAttribute("data-turned", turned);
     button.setAttribute("aria-pressed", String(turned));
-    const {top, bottom} = conversation.languages;
-    const language = bottom || top; // the bottom half is the phone's owner's
-    if (!language) return;
-    button.lang = language;
-    button.setAttribute("aria-label", say(language, "turn"));
+    label(button, say(conversation.main, "turn"));
   }
 
   button.addEventListener("click", () => {

@@ -10,6 +10,7 @@ export default {
     speak: "Speak",
     clear: "Clear",
     choose: "Choose your language",
+    main: "Language for buttons and messages",
     other: "The other person chooses their language",
     loses: "This clears the conversation",
     back: "Back",

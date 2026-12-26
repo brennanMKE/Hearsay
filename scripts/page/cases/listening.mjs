@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import {speechSeconds} from "../clips.mjs";
+import {prompt} from "../prompt.mjs";
 import {said} from "../said.mjs";
 import {failure} from "../standins.mjs";
 
@@ -56,8 +57,8 @@ const withClip = {
     await shot(page, "before");
     await talk(page, "top").click();
     await state(page, "top", "listening");
-    assert.equal(await words(page, "top").textContent(), "Hable ahora");
-    assert.equal(await talk(page, "top").getAttribute("aria-label"), "Terminar");
+    assert.equal(await words(page, "top").textContent(), prompt("es", "speakNow"));
+    assert.equal(await talk(page, "top").getAttribute("aria-label"), "Finish");
     assert.equal(await talk(page, "bottom").getAttribute("aria-label"), "Speak");
     // The ring follows the voice: small in the quiet, and larger with speech.
     const level = () => talk(page, "top").evaluate((e) => Number(e.style.getPropertyValue("--level")));
@@ -177,7 +178,7 @@ const withClip = {
         await state(page, "top", "idle");
         // What was said before the phone was put away is kept. The rest is gone.
         if (way === "hidden") assert.ok((await words(page, "top").textContent()).startsWith(said.es.short));
-        else assert.equal(await words(page, "top").textContent(), "Toque y hable");
+        else assert.equal(await words(page, "top").textContent(), prompt("es"));
         await page.context().close();
       }
     }

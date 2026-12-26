@@ -8,6 +8,8 @@
 
 import {sides} from "./conversation.js";
 import {showEnds} from "./fit.js";
+import {readerOf} from "./main.js";
+import {label} from "./names.js";
 import {direction, say} from "./strings.js";
 
 const key = "hearsay.notice";
@@ -67,7 +69,7 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
     const ready = sides.every((side) => languages[side]);
     about.hidden = !ready;
     if (!ready) return;
-    label(about, "about");
+    label(about, say(conversation.main, "about"));
     if (dialog.open) {
       // Once it has said something, it does not change while people read.
       if (by === undefined && translatedBy()) write(translatedBy());
@@ -76,7 +78,9 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
 
   function open(byHand) {
     asked = byHand;
-    label(accept, "understood");
+    accept.lang = conversation.main;
+    accept.dir = direction(conversation.main);
+    accept.querySelector("span").textContent = say(conversation.main, "understood");
     write(translatedBy());
     linkToPeople();
     dialog.showModal();
@@ -98,20 +102,22 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
     if (people.hidden) return;
     people.href = address;
     people.target = conversation.latest ? "_blank" : ""; // leaving would end the conversation
-    people.textContent = say(conversation.languages.bottom, "people");
+    people.lang = conversation.main;
+    people.dir = direction(conversation.main);
+    people.textContent = say(conversation.main, "people");
   }
 
   function write(now) {
     by = now;
-    const {languages} = conversation;
     // Without an answer it says only what is true in any case, and can't be accepted.
     const messages = noticeMessages(by ?? "none");
     for (const side of sides) {
       const half = lists[side].parentElement;
-      half.lang = languages[side];
-      half.dir = direction(languages[side]);
-      half.querySelector("h2").textContent = say(languages[side], "about");
-      lists[side].replaceChildren(...messages.map((message) => sentence(languages[side], message)));
+      const language = readerOf(side, conversation);
+      half.lang = language;
+      half.dir = direction(language);
+      half.querySelector("h2").textContent = say(language, "about");
+      lists[side].replaceChildren(...messages.map((message) => sentence(language, message)));
       for (const item of lists[side].children) sizes.observe(item);
       fit(lists[side]);
     }
@@ -131,17 +137,6 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
     words.textContent = say(language, message);
     item.append(svg, words);
     return item;
-  }
-
-  /** Writes a message into a button, for both people. */
-  function label(button, message) {
-    for (const side of sides) {
-      const language = conversation.languages[side];
-      const word = button.querySelector(`[data-side=${side}]`);
-      word.lang = language;
-      word.dir = direction(language);
-      word.textContent = say(language, message);
-    }
   }
 
   /** All in sight if possible. If not, as for very large text, they scroll at the usual size. */

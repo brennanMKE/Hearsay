@@ -13,9 +13,11 @@ export const otherSide = (side) => (side === "top" ? "bottom" : "top");
  *
  * @param {{top: string, bottom: string}} pair language codes, or "" for a side
  *   that has not chosen yet
+ * @param {string} first the main language, which all buttons and messages are in
  */
-export function createConversation(pair) {
+export function createConversation(pair, first = "en") {
   let languages = {...pair};
+  let main = first;
   let turns = [];
   let lastId = 0;
   let ending = new AbortController();
@@ -33,6 +35,7 @@ export function createConversation(pair) {
 
   const conversation = {
     get languages() { return {...languages}; },
+    get main() { return main; },
     /** Oldest first. */
     get turns() { return [...turns]; },
     get latest() { return turns.at(-1); },
@@ -73,6 +76,12 @@ export function createConversation(pair) {
       if (sides.every((side) => next[side] === languages[side])) return;
       languages = {top: next.top, bottom: next.bottom};
       conversation.empty();
+    },
+    /** Keeps everything that was said. */
+    setMain(code) {
+      if (code === main) return;
+      main = code;
+      changed();
     },
     /** Calls listener after every change. Returns a function that stops it. */
     subscribe(listener) {

@@ -7,6 +7,7 @@ export default {
     speak: "Hablar",
     clear: "Borrar",
     choose: "Elija su idioma",
+    main: "Idioma de los botones y mensajes",
     other: "La otra persona elige su idioma",
     loses: "Se borrará la conversación",
     back: "Volver",

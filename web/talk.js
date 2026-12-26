@@ -2,6 +2,7 @@
 // with the voice, or a sign that something is on its way.
 
 import {sides} from "./conversation.js";
+import {label as write} from "./names.js";
 import {say} from "./strings.js";
 
 const looks = { // symbol, and label for a screen reader
@@ -29,7 +30,7 @@ export function createTalkButtons(page) {
       button.dataset.state = state;
       if (code) button.dataset.code = code; // problems.js has the words for it
       else delete button.dataset.code;
-      button.setAttribute("aria-label", say(language, label));
+      write(button, say(language, label));
       button.querySelector("use").setAttribute("href", `#${symbol}`);
       if (state !== "listening") {
         levels[side] = 0;

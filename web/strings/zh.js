@@ -8,6 +8,7 @@ export default {
     speak: "说话",
     clear: "清除",
     choose: "请选择您的语言",
+    main: "按钮和提示的语言",
     other: "对方正在选择语言",
     loses: "对话内容将被清除",
     back: "返回",

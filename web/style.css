@@ -69,9 +69,11 @@ main {
   text-align: start;
   overflow-wrap: break-word;
 }
+.name .own { display: block; width: fit-content; } /* at the start of the main language */
+/* Beside the name for the reader of the buttons, so that it takes no height. */
 .name button::after {
   content: "";
-  display: block;
+  display: inline-block;
   width: 9px;
   height: 9px;
   margin: 1px 4px 5px;
@@ -125,6 +127,7 @@ main {
    first line when there are too many. */
 .words { width: 100%; margin: auto 0; font-weight: 600; line-height: 1.18; white-space: pre-line; overflow-wrap: break-word; }
 .words[data-prompt] { font-weight: 400; }
+.words small { display: block; margin-top: .3em; font-size: max(.5em, 15px); line-height: 1.3; }
 .words:lang(ar), .words:lang(fa) { line-height: 1.5; }
 .words:lang(hi) { line-height: 1.4; }
 .words:lang(zh), .words:lang(ko) { line-height: 1.3; }
@@ -164,7 +167,7 @@ main {
 .again[data-wanted] { width: 60px; height: 60px; border-color: var(--ink); background: var(--ink); color: var(--back); }
 .again[data-wanted] svg { width: 34px; height: 34px; }
 
-.seam { display: grid; grid-template-columns: minmax(56px, 1fr) auto minmax(56px, 1fr); align-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
+.seam { display: grid; grid-template-columns: minmax(98px, 1fr) auto minmax(56px, 1fr); align-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
 .clear {
   display: flex;
   align-items: center;
@@ -220,7 +223,7 @@ main {
   color: var(--on-pill);
 }
 .turn svg { width: 30px; height: 30px; }
-[data-turned] :is(.half, .choice, .clear span)[data-side=top] { transform: rotate(180deg); }
+[data-turned] :is(.half, .choice)[data-side=top] { transform: rotate(180deg); }
 [data-turned] .half[data-side=top] {
   flex-direction: column-reverse;
   padding: 0 max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right));
@@ -336,7 +339,7 @@ button:active { transform: scale(.95); }
   [data-two-lists] .choice[data-side=bottom] { grid-area: 1 / 3 / 2 / 4; }
   .seam { background: linear-gradient(90deg, var(--top) 50%, var(--bottom) 50%); }
   .name { font-size: min(1.25rem, 3vw); }
-  .seam { grid-template: minmax(56px, 1fr) auto minmax(56px, 1fr) / auto; justify-items: center; }
+  .seam { grid-template: minmax(100px, 1fr) auto minmax(56px, 1fr) / auto; justify-items: center; }
   .clear { grid-area: 2 / 1; flex-direction: column; padding: 12px; }
   .turn { grid-area: 3 / 1; place-self: end center; margin: 0 8px max(8px, env(safe-area-inset-bottom)); }
   [data-turned] .half[data-side=top] { padding: max(12px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) var(--edge); }

@@ -12,8 +12,10 @@ const panel = (page, side) => page.locator(`.choice[data-side=${side}]`);
 const name = (page, side) => half(page, side).locator(".name button");
 const words = (page, side) => half(page, side).locator(".words").textContent();
 const listed = (page, side) => panel(page, side).locator(".choices button");
-const option = (page, side, text) => panel(page, side).getByRole("button", {name: text, exact: true});
+const option = (page, side, text) => panel(page, side).getByRole("button", {name: new RegExp(`^${text}( |$)`)});
 const pair = (page) => page.evaluate(async () => (await import("/app.js")).conversation.languages);
+/** The names in a list, as their speakers write them. */
+const names = (page, side) => listed(page, side).locator(".own").allTextContents();
 /** Without the notice, which the runner accepts. */
 const remembered = async (page) => {
   const {"hearsay.notice": _, ...local} = (await stored(page)).local;
@@ -46,7 +48,10 @@ async function checkList(page, side) {
         const range = document.createRange();
         range.selectNodeContents(button);
         const text = range.getBoundingClientRect();
-        return {name: button.textContent, width, height, left, right, lines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size, inside: text.left >= left && text.right <= right};
+        return {name: button.textContent, width, height, left, right, lines: Math.max(...[...button.children].map((e) => {
+          range.selectNodeContents(e);
+          return range.getClientRects().length;
+        })), inside: text.left >= left && text.right <= right};
       }),
     };
   });
@@ -68,7 +73,7 @@ export default {
     assert.deepEqual(await pair(page), {top: "", bottom: "es"});
     assert.equal(await panel(page, "bottom").isVisible(), false);
     assert.equal(await words(page, "bottom"), "La otra persona elige su idioma");
-    assert.deepEqual(await listed(page, "top").allTextContents(), all);
+    assert.deepEqual(await names(page, "top"), all);
     assert.equal(await page.locator(".talk:visible").count(), 0, "nobody can talk yet");
     assert.deepEqual(await remembered(page), {}, "half a pair was stored");
     await checkList(page, "top");
@@ -187,7 +192,7 @@ export default {
     await calmly(page);
     await option(page, "bottom", "العربية").click();
     assert.deepEqual(await pair(page), {top: "es", bottom: "ar"});
-    assert.equal(await half(page, "bottom").getAttribute("dir"), "rtl");
+    assert.equal(await half(page, "bottom").locator(".words").getAttribute("dir"), "rtl");
     assert.deepEqual(await remembered(page), {"hearsay.languages": "es-ar"});
     // The other side's language swaps the two.
     await calmly(page);
@@ -215,13 +220,13 @@ export default {
     await calmly(page);
     await option(page, "top", "العربية").click();
     assert.deepEqual([await turns(), await pair(page)], [1, {top: "es", bottom: "en"}]);
-    // It asks in the language that was just chosen.
-    assert.ok((await panel(page, "top").textContent()).includes("سيتم مسح المحادثة"));
-    assert.equal(await panel(page, "top").getAttribute("dir"), "rtl");
-    assert.equal(await focused(page), "رجوع");
+    // It asks in the main language.
+    assert.ok((await panel(page, "top").textContent()).includes("This clears the conversation"));
+    assert.equal(await panel(page, "top").getAttribute("dir"), "ltr");
+    assert.equal(await focused(page), "Back");
     await shot(page, "choose-question");
     await calmly(page);
-    await option(page, "top", "رجوع").click();
+    await option(page, "top", "Back").click();
     await calmly(page);
     await page.locator(".talk").last().click({force: true}); // beside the list
     assert.equal(await page.locator(".choice:visible").count(), 0);
@@ -233,7 +238,7 @@ export default {
     await calmly(page);
     await option(page, "top", "العربية").click();
     await calmly(page);
-    await option(page, "top", "مسح").click();
+    await option(page, "top", "Clear").click();
     assert.deepEqual([await turns(), await pair(page)], [0, {top: "ar", bottom: "en"}]);
   },
 
@@ -246,7 +251,7 @@ export default {
     // On the place where the answers appear, and on every other.
     const {x, y} = await option(page, "top", "العربية").boundingBox();
     await page.mouse.click(x + 5, y + 5);
-    const yes = await option(page, "top", "مسح").boundingBox();
+    const yes = await option(page, "top", "Clear").boundingBox();
     await page.mouse.click(yes.x + 10, yes.y + 10);
     assert.deepEqual(await pair(page), {top: "es", bottom: "en"});
     assert.equal(await panel(page, "top").isVisible(), true);
@@ -257,7 +262,7 @@ export default {
     await page.waitForLoadState("networkidle");
     await name(page, "top").focus();
     await page.keyboard.press("Enter");
-    assert.equal(await focused(page), "Español");
+    assert.equal(await focused(page), "Español Spanish");
     assert.ok(await page.evaluate(() => document.activeElement.matches(":focus-visible")));
     await page.keyboard.press("Escape");
     assert.equal(await panel(page, "top").isVisible(), false);
@@ -274,16 +279,16 @@ export default {
     await page.waitForLoadState("networkidle");
     assert.equal(await name(page, "top").getAttribute("aria-haspopup"), "dialog");
     await name(page, "top").click();
-    const dialog = page.getByRole("dialog", {name: "Elija su idioma"});
-    assert.equal(await dialog.getAttribute("lang"), "es");
+    const dialog = page.getByRole("dialog", {name: "Choose your language"});
+    assert.equal(await dialog.getAttribute("lang"), "en");
     assert.equal(await dialog.getByRole("listitem").count(), all.length);
-    assert.equal(await dialog.getByRole("button", {name: "Volver"}).count(), 1);
+    assert.equal(await dialog.getByRole("button", {name: "Back"}).count(), 1);
     const arabic = option(page, "top", "العربية");
-    assert.deepEqual([await arabic.getAttribute("lang"), await arabic.getAttribute("dir")], ["ar", "rtl"]);
+    assert.deepEqual([await arabic.locator(".own").getAttribute("lang"), await arabic.locator(".own").getAttribute("dir")], ["ar", "rtl"]);
     // Nothing else can be reached while it is open.
     assert.equal(await page.getByRole("button", {name: "Speak", exact: true}).evaluateAll((all) => all.filter((e) => !e.closest("[inert]")).length), 0);
     await calmly(page);
-    await dialog.getByRole("button", {name: "Volver"}).click();
+    await dialog.getByRole("button", {name: "Back"}).click();
     assert.equal(await page.locator("[inert]:visible").count(), 0);
   },
 
@@ -334,8 +339,8 @@ export default {
       for (const side of ["top", "bottom"]) {
         const lines = await name(page, side).evaluate((e) => {
           const range = document.createRange();
-          range.selectNodeContents(e);
-          return {rows: range.getClientRects().length, over: e.scrollWidth - e.clientWidth, height: e.offsetHeight};
+          const rows = [...e.children].map((part) => { range.selectNodeContents(part); return range.getClientRects().length; });
+          return {rows: Math.max(...rows), over: e.scrollWidth - e.clientWidth, height: e.offsetHeight};
         });
         assert.ok(lines.rows === 1 && lines.over <= 0 && lines.height >= 44, JSON.stringify({top, bottom, side, lines}));
       }
@@ -346,7 +351,7 @@ export default {
   async "only what the server offers and the page is written in"({open}) {
     const page = await open({pair: null, locale: "en-US", prepare: offering("ar", "en", "sv")});
     await listed(page, "top").first().waitFor();
-    assert.deepEqual(await listed(page, "top").allTextContents(), ["English", "العربية"]);
+    assert.deepEqual(await names(page, "top"), ["English", "العربية"]);
     // One that was remembered or linked, but is no longer on offer.
     const other = await open({pair: {top: "es", bottom: "en"}, prepare: offering("ar", "en")});
     await listed(other, "top").first().waitFor();
@@ -368,7 +373,7 @@ export default {
     await calmly(page);
     await again.click();
     await option(page, "top", "English").waitFor();
-    assert.equal(await focused(page), all[0]);
+    assert.match(await focused(page), /^Čeština checo$/i); // browsers write it differently
 
     // A known pair needs no list, and can talk.
     const known = await open({...small, prepare: (page) => page.route("**/api/languages", (route) => route.abort())});
@@ -376,9 +381,9 @@ export default {
     assert.equal(await known.locator(".choice:visible").count(), 0);
     assert.equal(await known.locator(".talk:visible").count(), 2);
     await name(known, "top").click();
-    await option(known, "top", "Intentar de nuevo").waitFor();
+    await option(known, "top", "Try again").waitFor();
     await calmly(known);
-    await option(known, "top", "Volver").click();
+    await option(known, "top", "Back").click();
     assert.equal(await known.locator(".talk:visible").count(), 2);
   },
 

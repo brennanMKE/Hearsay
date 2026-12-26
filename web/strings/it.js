@@ -8,6 +8,7 @@ export default {
     speak: "Parla",
     clear: "Cancella",
     choose: "Scelga la sua lingua",
+    main: "Lingua dei pulsanti e dei messaggi",
     other: "L’altra persona sceglie la propria lingua",
     loses: "La conversazione verrà cancellata",
     back: "Indietro",

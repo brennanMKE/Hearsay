@@ -178,7 +178,7 @@ Object.assign(cases, {
       if (side === "bottom") await again(page, "bottom").click();
       await until(async () => (await states(page, "bottom")).state === "speaking", "the voice");
       await until(() => spoken.length > 0, "the sound");
-      assert.equal(await cross(page, side).getAttribute("aria-label"), {top: "Tachar", bottom: "Cross it out"}[side]);
+      assert.equal(await cross(page, side).getAttribute("aria-label"), "Cross it out");
       await cross(page, side).click();
       assert.deepEqual([await crossed(page, "top"), await crossed(page, "bottom")], [[said.es.short], [said.en.short]]);
       const {line, dim} = await words(page, "bottom").locator(".sentence").evaluate((e) => ({line: getComputedStyle(e).textDecorationLine, dim: Number(getComputedStyle(e).opacity)}));
@@ -186,7 +186,7 @@ Object.assign(cases, {
       assert.deepEqual([(await states(page, "bottom")).state, (await states(page, "bottom")).voice], ["idle", null]);
       assert.equal(await again(page, "bottom").isVisible(), false);
       assert.deepEqual(await part(page, "bottom", "unseen").allTextContents(), ["Crossed out"]);
-      assert.deepEqual([await cross(page, "top").getAttribute("aria-label"), await cross(page, "bottom").getAttribute("aria-label")], ["Deshacer", "Undo"]);
+      assert.deepEqual([await cross(page, "top").getAttribute("aria-label"), await cross(page, "bottom").getAttribute("aria-label")], ["Undo", "Undo"]);
       await cross(page, side).click();
       assert.deepEqual([await crossed(page, "top"), await crossed(page, "bottom")], [[], []]);
       assert.deepEqual(await part(page, "bottom", "unseen").allTextContents(), [""]);

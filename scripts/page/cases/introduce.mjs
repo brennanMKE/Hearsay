@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import {languages as written, say as text} from "../../../web/strings.js";
+import {prompt} from "../prompt.mjs";
 import {said} from "../said.mjs";
 import {silence} from "../standins.mjs";
 import {checkLayout} from "./screen.mjs";
@@ -57,16 +58,16 @@ const cases = {
     assert.equal(await list(page).isVisible(), false);
     assert.equal(await wave(page).count(), 1);
     await shot(page, "introduction-before");
-    await page.getByRole("button", {name: text("ar", "introduce")}).click();
+    await page.getByRole("button", {name: text("en", "introduce")}).click();
     await starts(page);
     assert.deepEqual(await list(page).locator("li").allTextContents(), local("ar"));
     assert.equal(await words(page).isVisible(), false);
-    assert.equal(await wave(page).getAttribute("aria-label"), text("ar", "finish"));
+    assert.equal(await wave(page).getAttribute("aria-label"), text("en", "finish"));
     await shot(page, "introduction-speaking");
     await until(async () => await heard(page) === 4, "the last sentence");
     await until(async () => !await list(page).isVisible(), "the end");
     assert.deepEqual(asked(servers).map(({text, language}) => [text, language]), local("ar").map((text) => [text, "ar"]));
-    assert.equal(await words(page).textContent(), text("ar", "prompt"));
+    assert.equal(await words(page).textContent(), prompt("ar"));
 
     // Again, from memory, also after a conversation.
     await page.evaluate(async () => (await import("/app.js")).conversation.empty());

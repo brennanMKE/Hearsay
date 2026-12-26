@@ -41,7 +41,8 @@ export function keepPair({top, bottom}) {
   if (address.href !== location.href) history.replaceState(history.state, "", address);
 }
 
-function phoneLanguage() {
+/** The phone's own language, or "" if the page is not written in it. */
+export function phoneLanguage() {
   const codes = navigator.languages.map((tag) => tag.toLowerCase().split("-")[0]);
   return codes.find((code) => languages.includes(code)) ?? "";
 }

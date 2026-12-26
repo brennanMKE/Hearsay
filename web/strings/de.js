@@ -8,6 +8,7 @@ export default {
     speak: "Sprechen",
     clear: "Löschen",
     choose: "Wählen Sie Ihre Sprache",
+    main: "Sprache der Tasten und Hinweise",
     other: "Die andere Person wählt ihre Sprache",
     loses: "Das Gespräch wird gelöscht",
     back: "Zurück",
