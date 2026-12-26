@@ -2,8 +2,18 @@
 
 const patience = 90; // seconds for the upload and the answer
 
-/** An error with a code for the page to act on. */
-export const failure = (code) => Object.assign(new Error(code), {code});
+/** An error with a code for the page to act on, and more about it. */
+export const failure = (code, more) => Object.assign(new Error(code), {code, ...more});
+
+/**
+ * The error for an answer of the server. A proxy's has no code. For "limit",
+ * retryAfter has the seconds to wait.
+ */
+export function refusal(response, answer) {
+  const code = answer?.error?.code;
+  const seconds = Number.parseInt(response.headers.get("Retry-After"), 10);
+  return failure(typeof code === "string" ? code : "down", seconds > 0 ? {retryAfter: seconds} : {});
+}
 
 /**
  * Resolves to the JSON of the answer, or to a Blob if it is a sound. An error
@@ -34,7 +44,7 @@ export async function ask(path, {type, body, signal}) {
     signal.removeEventListener("abort", end);
   }
   if (response.ok && answer?.outcome) return answer;
-  throw failure(answer?.error?.code ?? "down"); // a proxy has no code
+  throw refusal(response, answer);
 }
 
 const askJSON = (path, values, signal) => ask(path, {type: "application/json", body: JSON.stringify(values), signal});

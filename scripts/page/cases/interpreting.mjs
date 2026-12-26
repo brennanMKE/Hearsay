@@ -353,7 +353,7 @@ const withoutClip = {
   },
 
   async "a failed translation is a code, is not spoken, and can be tried again"({open, servers, allow, shot}) {
-    allow(/status of (401|403|429|502|503)/);
+    allow(/status of (401|403|418|429|502|503)/);
     const page = await open({before: watchVoice});
     // The real server says this one: the model answers in Arabic, twice.
     servers.translator = () => ({status: 200, type: "application/json",
@@ -362,10 +362,11 @@ const withoutClip = {
     await reaches(page, "bottom", "failed");
     assert.equal((await states(page, "bottom")).code, "wrong_language");
     assert.equal(await words(page, "top").textContent(), said.es.short);
-    assert.equal(await note(page, "bottom").getAttribute("aria-label"), "Not translated");
-    assert.equal(await note(page, "bottom").getAttribute("data-code"), "wrong_language");
+    assert.equal(await words(page, "bottom").textContent(), said.es.short, "the original is not shown");
+    assert.equal(await words(page, "bottom").getAttribute("lang"), "es");
+    assert.equal(await note(page, "bottom").isVisible(), false);
     await shot(page, "not-translated");
-    for (const [status, code] of [[401, "sign_in"], [403, "not_allowed"], [429, "limit"]]) {
+    for (const [status, code] of [[401, "sign_in"], [403, "not_allowed"], [429, "limit"], [418, "new_code"]]) {
       await page.route("**/api/translate", (route) => route.fulfill({status, json: {error: {code}}}));
       await call(page, "retry", "bottom");
       await until(async () => (await states(page, "bottom")).code === code, code);
@@ -374,8 +375,9 @@ const withoutClip = {
     assert.deepEqual(spoken(servers), []);
     servers.translator = () => ({status: 200, type: "application/json",
       body: JSON.stringify({choices: [{message: {content: translations.get(said.es.short)}, finish_reason: "stop"}]})});
-    await again(page, "bottom").click();
+    await page.locator(".half[data-side=bottom]").getByRole("button", {name: "Try again"}).click();
     await until(async () => await words(page, "bottom").textContent() === said.en.short, "the translation");
+    assert.equal(await words(page, "bottom").getAttribute("lang"), "en");
     await until(() => spoken(servers).length === 1, "the voice");
   },
 

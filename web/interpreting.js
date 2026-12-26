@@ -4,9 +4,12 @@
 import {speak, translate} from "./ask.js";
 import {otherSide, sides} from "./conversation.js";
 import {mayHaveVoice} from "./offers.js";
+import {patience, patiently} from "./patience.js";
 
 /** Seconds after the voice in which the microphone is still ignored. */
 export const afterVoice = 0.4;
+/** How fast the slower replay is. Nobody has listened to it yet (0027). */
+export const slowRate = 0.8;
 const context = 4; // earlier turns that go along; the server takes 6
 const waitMost = 3; // earlier sentences that still wait to be heard
 const reading = 5; // seconds in which a sentence without a voice is read
@@ -20,16 +23,18 @@ const reading = 5; // seconds in which a sentence without a voice is read
  * One that is crossed out counts as nothing:
  *   id       of the turn, or null
  *   state    idle, translating, speaking (from asking for the voice until it is
- *            over), or failed: there is no translation
+ *            over), or failed: at least one of them has no translation, and
+ *            others may still be heard
  *   code     why it failed: the server's code, or network
+ *   late     the translation takes longer than usual
  *   voice    null if there is nothing to hear again, ready, or wanted: it should
  *            have been heard, but was not, or not to its end
  *   voiceCode  why it was not heard: no_voice, refused (the browser wants a tap),
  *            interrupted, unplayable, network, or one from the server. null if
  *            somebody tapped or hid the page
+ *   slow     whether the next replay is the slower one
  *   missingTimes, reasoned  the server's warnings
- *   warns    whether to show a warning, also if there is no translation of an
- *            earlier turn that was not heard. Also true on the half of the speaker,
+ *   warns    whether to show a warning. Also true on the half of the speaker,
  *            who gets nothing else of all this
  *
  * @param {object} options
@@ -55,6 +60,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
   function waits(job, listener) {
     if (!job || job.crossedOut || job.side !== listener) return false;
     if (job.voiceCode === "no_voice") return performance.now() - job.shownAt < reading * 1000;
+    if (job.state === "failed") return job.code !== "too_large"; // can be tried again
     return job.state === "translating" || unsaid(job);
   }
 
@@ -67,8 +73,8 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     const turn = turns.find((turn) => turn.id === id);
     if (!turn) return;
     const job = {id, side: otherSide(side), text, from: languages[side], to: languages[otherSide(side)], ending: new AbortController(),
-      state: "translating", code: null, missingTimes: [], reasoned: false, pieces: [], sounds: [], said: 0, shownAt: 0,
-      heard: false, voiceCode: null, crossedOut: turn.crossedOut};
+      state: "translating", code: null, late: false, missingTimes: [], reasoned: false, pieces: [], sounds: [], said: 0, shownAt: 0,
+      heard: false, voiceCode: null, slow: false, crossedOut: turn.crossedOut};
     jobs.set(id, job);
     // Someone corrected it. The old translation is wrong now.
     if (turn.original !== text || turn.translation) conversation.update(id, {original: text, translation: ""});
@@ -78,20 +84,21 @@ export function createInterpreting({conversation, listening, voice, onChange = (
   async function work(job) {
     const {signal} = job.ending;
     const {id, text, from, to} = job;
-    Object.assign(job, {state: "translating", code: null});
+    Object.assign(job, {state: "translating", code: null, late: false});
     onChange();
     let answer;
     try {
-      answer = await translate({text, from, to, earlier: before(id), signal});
+      answer = await patiently(() => translate({text, from, to, earlier: before(id), signal}),
+        {signal, lasts: patience.translate, onLate: () => { job.late = true; onChange(); }});
     } catch (error) {
       if (signal.aborted) return;
-      Object.assign(job, {state: "failed", code: error.code ?? "internal"});
+      Object.assign(job, {state: "failed", code: error.code ?? "internal", late: false});
       onChange();
       return sayUnheard(); // an earlier one may have waited for this
     }
     if (signal.aborted) return;
     const {translation, pieces, missing_times: missingTimes, reasoned} = answer;
-    Object.assign(job, {state: "idle", pieces, missingTimes: missingTimes ?? [], reasoned: Boolean(reasoned), shownAt: performance.now()});
+    Object.assign(job, {state: "idle", late: false, pieces, missingTimes: missingTimes ?? [], reasoned: Boolean(reasoned), shownAt: performance.now()});
     conversation.update(id, {translation});
     sayUnheard();
   }
@@ -135,14 +142,18 @@ export function createInterpreting({conversation, listening, voice, onChange = (
         if (sound) {
           mute();
           job.heard = true;
+          job.at = i;
+          onChange();
+          if (signal.aborted) return;
           await voice.play(sound, rate);
           if (signal.aborted) return;
         }
-        job.said = Math.max(job.said, i + 1);
+        job.said = Math.max(job.said ?? 0, i + 1);
       }
     } catch (error) {
       if (signal.aborted) return;
       for (const {job} of pieces.slice(at)) job.voiceCode = error.code ?? "internal";
+      for (const job of list) job.slow = rate < 1; // the same again
     }
     hush();
     onChange();
@@ -156,7 +167,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
       last = last.then(async () => {
         const {sounds} = job;
         if (sounds[i] !== undefined) return sounds[i];
-        const sound = await speak({text: job.pieces[i], language: job.to, signal});
+        const sound = await patiently(() => speak({text: job.pieces[i], language: job.to, signal}), {signal, lasts: patience.speak});
         signal.throwIfAborted();
         return sounds[i] = sound;
       });
@@ -194,7 +205,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     watch();
     hush();
     voice.stop(); // the silence too
-    for (const job of jobs.values()) job.silent = true;
+    for (const job of jobs.values()) Object.assign(job, {silent: true, slow: false});
     onChange();
   }
 
@@ -204,6 +215,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     watched = signal;
     signal.addEventListener("abort", () => {
       for (const id of [...jobs.keys()]) drop(id);
+      hush(); // what tell() says
       voice.clear();
       onChange();
     }, {once: true});
@@ -255,35 +267,61 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     /** The ids of earlier turns that the listener has not heard, oldest first. */
     get unheard() { return [...together.earlier]; },
 
-    /** Says the latest turn again to a side. rate below 1 is slower. Call it directly from a tap. */
-    replay(side, {rate = 1} = {}) {
+    /**
+     * Says to a side again what it sees. Without a rate, every second time in a
+     * row is slower: who asks twice did not follow, and who asks three times may
+     * want the usual speed back. Call it directly from a tap.
+     */
+    replay(side, {rate} = {}) {
       if (this.of(side).voice === null || talking()) return;
       const list = current().filter(({pieces}) => pieces.length);
+      rate ??= list.at(-1).slow ? slowRate : 1;
+      const slow = rate === 1 && list.every(({heard}) => heard); // the first time that it is heard is no replay
+      for (const job of list) job.slow = slow;
       hush();
       if (!list[0].sounds[0]) voice.unlock(); // the tap would be over before it is here
       say(list, {rate, all: true});
     },
 
-    /** Tries a failed translation again. */
+    /**
+     * Says a text that is no turn, such as the introduction: {to, pieces, sounds},
+     * with sounds [] at first. Give the same object again to use its sounds
+     * again. It gets voiceCode, as in of(), and at, the piece that is spoken.
+     * Whatever ends a translation's voice ends this. Call it directly from a tap.
+     */
+    tell(job) {
+      watch();
+      if (talking()) return;
+      hush();
+      if (!job.sounds[0]) voice.unlock();
+      say([job], {all: true});
+    },
+    /** Whether it is saying that now, or fetching the voice for it. */
+    tells: (job) => Boolean(run?.list.includes(job)),
+
+    /** Tries again what could not be translated. Its tap lets the voice play. */
     retry(side) {
-      const job = latest();
-      if (job?.side !== side || job.crossedOut || job.state !== "failed") return;
-      job.silent = false;
+      const failed = current().filter(({state}) => state === "failed");
+      if (latest()?.side !== side || !failed.length) return;
+      latest().silent = false;
       voice.unlock();
-      work(job);
+      for (const job of failed) work(job);
     },
 
     of(side) {
       const job = latest(), list = current();
-      const warns = list.some((one) => one.missingTimes.length || one.reasoned || (one !== job && one.state === "failed"));
-      if (job?.side !== side) return {id: null, state: "idle", code: null, voice: null, voiceCode: null, missingTimes: [], reasoned: false, warns};
+      const warns = list.some(({missingTimes, reasoned}) => missingTimes.length || reasoned);
+      if (job?.side !== side) return {id: null, state: "idle", code: null, late: false, voice: null, voiceCode: null, slow: false, missingTimes: [], reasoned: false, warns};
       const spoken = list.filter(({pieces}) => pieces.length);
-      const state = run ? "speaking" : list.some(({state}) => state === "translating") ? "translating" : job.crossedOut ? "idle" : job.state;
+      const speaking = list.some((one) => run?.list.includes(one));
+      const failed = list.find(({state}) => state === "failed");
+      const state = list.some(({state}) => state === "translating") ? "translating" : failed ? "failed" : speaking ? "speaking" : "idle";
       const voiceCode = spoken.find(({voiceCode}) => voiceCode)?.voiceCode ?? null;
-      const silent = state === "translating" || state === "failed" || voiceCode === "no_voice"
+      const silent = state === "translating" || voiceCode === "no_voice"
         || spoken.every(({pieces, sounds}) => pieces.every((_, i) => sounds[i] === null));
-      const heard = run || (spoken.every(({heard}) => heard) && !voiceCode);
-      return {id: job.id, state, code: job.crossedOut ? null : job.code, voiceCode, warns,
+      const heard = speaking || (spoken.every(({heard}) => heard) && !voiceCode);
+      return {id: job.id, state, code: failed?.code ?? null, late: list.some(({late}) => late), voiceCode, warns,
+        slow: spoken.at(-1)?.slow ?? false,
         missingTimes: list.flatMap(({missingTimes}) => missingTimes), reasoned: list.some(({reasoned}) => reasoned),
         voice: silent ? null : heard ? "ready" : "wanted"};
     },

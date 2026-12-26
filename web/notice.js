@@ -19,7 +19,8 @@ const patience = 4000; // ms until it says "may be sent" instead of waiting
 const doubleTap = 400;
 
 const sent = {none: [], anthropic: ["sentToAnthropic"], company: ["sentToCompany"], unknown: ["maybeSent"]};
-const symbols = {
+/** The symbol of index.html beside each sentence. */
+export const symbols = {
   notSaved: "not-saved", sentToAnthropic: "company", sentToCompany: "company", maybeSent: "company",
   mistakes: "mistakes", computerVoice: "computer-voice",
 };
@@ -35,15 +36,17 @@ export const noticeMessages = (by = "unknown") => ["notSaved", ...sent[by], "mis
  * @param {object} conversation from createConversation
  * @param {object} options
  * @param {() => string | undefined} options.translatedBy see offers.js
+ * @param {() => string | undefined} options.accountsPage see offers.js
  * @param {() => void} options.onAccept runs directly inside the tap or key press
  *   on the button, every time, so it may start sound on an iPhone
  * @param {(why: {asked: boolean}) => void} options.onOpen the notice now covers
  *   the page. asked: somebody opened it, and it did not come by itself
  */
-export function createNotice(page, conversation, {translatedBy, onAccept = () => {}, onOpen = () => {}}) {
+export function createNotice(page, conversation, {translatedBy, accountsPage = () => undefined, onAccept = () => {}, onOpen = () => {}}) {
   const dialog = page.querySelector(".notice");
   const accept = dialog.querySelector(".accept");
   const about = page.querySelector(".about");
+  const people = dialog.querySelector(".people");
   const lists = Object.fromEntries(sides.map((side) => [side, dialog.querySelector(`section[data-side=${side}] ul`)]));
   let accepted = remembered();
   let by; // what the open notice says; undefined while it waits for the server
@@ -70,6 +73,7 @@ export function createNotice(page, conversation, {translatedBy, onAccept = () =>
     asked = byHand;
     label(accept, "understood");
     write(translatedBy());
+    linkToPeople();
     dialog.showModal();
     dialog.focus({preventScroll: true}); // so that a screen reader starts at the top
     openedAt = performance.now();
@@ -80,6 +84,16 @@ export function createNotice(page, conversation, {translatedBy, onAccept = () =>
       showEnds(list);
     }
     onOpen({asked});
+  }
+
+  /** Not when it comes by itself: people first have to accept it. */
+  function linkToPeople() {
+    const address = accountsPage();
+    people.hidden = !asked || !address;
+    if (people.hidden) return;
+    people.href = address;
+    people.target = conversation.latest ? "_blank" : ""; // leaving would end the conversation
+    people.textContent = say(conversation.languages.bottom, "people");
   }
 
   function write(now) {

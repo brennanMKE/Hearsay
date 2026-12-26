@@ -1,6 +1,6 @@
 // Draws the conversation and reports taps. It changes nothing by itself.
 
-import {sides, wordsFor} from "./conversation.js";
+import {otherSide, sides, wordsFor} from "./conversation.js";
 import {fit, showEnds} from "./fit.js";
 import {crossSentences, drawSentences} from "./sentences.js";
 import {direction, say} from "./strings.js";
@@ -11,10 +11,11 @@ const promptSize = 2.25; // rem
  * @param {Document} page
  * @param {{onTalk: (side: string) => void, onClear: () => void,
  *   onName: (side: string) => void}} taps
- * @returns {{draw: (conversation: object, prompts?: object, before?: object[]) => void,
+ * @returns {{draw: (conversation: object, prompts?: object, more?: {before?: object[], untranslated?: string}) => void,
  *   enlarge: (side: string, larger: number) => void}} prompts has a side's
  *   message from strings.js, if it is shown instead of the latest turn. before
- *   is a list of earlier turns that the listener still needs to see. larger
+ *   is a list of earlier turns that the listener still needs to see. untranslated
+ *   is a side that gets the original of what has no translation. larger
  *   is how many times larger than usual a side's words are.
  */
 export function createView(page, {onTalk, onClear, onName}) {
@@ -38,10 +39,18 @@ export function createView(page, {onTalk, onClear, onName}) {
   }
 
   return {
-    draw(conversation, prompts = {}, before = []) {
-      const {languages} = conversation;
+    draw(conversation, prompts = {}, {before = [], untranslated} = {}) {
+      const {languages, latest} = conversation;
       const ready = sides.every((side) => languages[side]);
-      for (const side of sides) halves[side].draw(languages[side], conversation.latest, ready ? prompts[side] : "other", ready, before);
+      for (const side of sides) {
+        const turns = !latest ? [] : side === latest.side ? [latest] : [...before, latest];
+        const lines = turns.map((turn) => {
+          const text = wordsFor(side, turn);
+          if (text || side !== untranslated || turn.crossedOut) return {turn, text, language: languages[side]};
+          return {turn, text: turn.original, language: languages[otherSide(side)]};
+        }).filter(({text}) => text);
+        halves[side].draw(languages[side], latest, ready ? prompts[side] : "other", ready, lines);
+      }
       drawClear(conversation);
     },
     enlarge: (side, larger) => halves[side].enlarge(larger),
@@ -76,21 +85,23 @@ function createHalf(page, side, onTalk, onName) {
       resize();
       box.scrollTop = read * box.scrollHeight;
     },
-    /** ready: both sides have a language, so that people can talk. */
-    draw(language, latest, prompt = latest ? undefined : "prompt", ready, before) {
+    /**
+     * ready: both sides have a language, so that people can talk. lines: the
+     * sentences to show, {turn, text, language}.
+     */
+    draw(language, latest, prompt = latest ? undefined : "prompt", ready, lines) {
       talk.hidden = !ready;
       // Dots or a sign below earlier sentences take room from them.
       const note = box.querySelector(".note");
       if (note) sizes.observe(note);
       if (!language) return; // choose.js covers this half
       // Crossed out before there was a translation: nothing is left to show.
-      if (latest?.crossedOut && !wordsFor(side, latest)) prompt ??= "prompt";
+      if (latest?.crossedOut && !lines.length) prompt ??= "prompt";
       const turn = prompt ? undefined : latest;
-      const turns = turn ? [...(side === turn.side ? [] : before), turn].filter((turn) => wordsFor(side, turn)) : [];
-      const text = turn ? turns.map((turn) => wordsFor(side, turn)).join("\n") : say(language, prompt);
-      const next = JSON.stringify([language, turn?.id, text]);
+      const text = turn ? lines.map(({text}) => text).join("\n") : say(language, prompt);
+      const next = JSON.stringify([language, turn?.id, text, lines.map(({language}) => language)]);
       if (next === shown) {
-        if (turn) crossSentences(words, turns, turn);
+        if (turn) crossSentences(words, lines, turn);
         return;
       }
       shown = next;
@@ -102,9 +113,11 @@ function createHalf(page, side, onTalk, onName) {
       name.textContent = say(language, "name");
       name.setAttribute("aria-description", say(language, "choose"));
       words.toggleAttribute("data-prompt", !turn);
-      if (turn) drawSentences(words, turns.map((turn) => wordsFor(side, turn)), language);
+      words.lang = turn && lines.at(-1)?.language || language;
+      words.dir = direction(words.lang);
+      if (turn) drawSentences(words, lines);
       else words.textContent = text;
-      if (turn) crossSentences(words, turns, turn);
+      if (turn) crossSentences(words, lines, turn);
       box.scrollTop = 0;
       resize();
       if (grew) box.scrollTop = box.scrollHeight;

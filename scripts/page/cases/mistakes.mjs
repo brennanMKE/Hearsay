@@ -56,10 +56,12 @@ export async function serve(page, {seconds = .3, more = () => ({}), hold = () =>
   return {asked, spoken};
 }
 
+const settle = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 /** What both halves show for the latest sentence must have its own place. */
 async function checkControls(page) {
   // The words get their size again only after the next frame.
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await settle(page);
   await checkLayout(page);
   const broken = await page.evaluate(() => [...document.querySelectorAll(".words")].flatMap((words) => {
     const all = document.createTreeWalker(words, NodeFilter.SHOW_TEXT), broken = [];
@@ -76,7 +78,7 @@ async function checkControls(page) {
   const {width, height} = page.viewportSize();
   for (const side of ["top", "bottom"]) {
     const all = {};
-    for (const name of ["name", "size", "cross", "talk", "sign", "again", "pencil", "speech"]) {
+    for (const name of ["name", "size", "cross", "talk", "sign", "again", "pencil", "speech", "problem"]) {
       const one = part(page, side, name);
       if (await one.isVisible()) all[name] = await box(one);
     }
@@ -255,6 +257,51 @@ Object.assign(cases, {
     await third;
     await until(() => spoken.length === 3, "the third sound");
     assert.deepEqual(await lines(), [said.en.long]);
+  },
+
+  async "an earlier sentence that can't be translated is not lost: a message, and one tap tries it again"({open, allow, shot}) {
+    allow(/status of 502/);
+    for (const [name, pair, first, second, line] of [["es-en", pairs["es-en"], said.es.short, said.es.more, "bottom"], ["en-ar", pairs["en-ar"], said.en.answer, said.en.times, "bottom"]]) {
+      const page = await open({...small, pair});
+      let works = false;
+      const {asked, spoken} = await serve(page, {seconds: .2, more: ({text}) => (text === said.en.times ? {translation: said.ar.times, pieces: [said.ar.times], missing_times: ["8:45"]} : {missing_times: text === second ? ["8:45"] : []})});
+      await page.route("**/api/translate", (route) => (!works && route.request().postDataJSON().text === first
+        ? route.fulfill({status: 502, json: {error: {code: "wrong_language"}}}) : route.fallback()));
+      const problem = (side) => part(page, side, "problem");
+      const lines = () => words(page, line).locator(".sentence").allTextContents();
+      const back = second === said.en.times ? said.ar.times : translations.get(second);
+      await finish(page, "top", first);
+      await stop(page); // they go on
+      await finish(page, "top", second);
+      await until(() => spoken.length === 1, "the voice of the second");
+      await until(async () => (await states(page, line)).voice === "ready" && (await states(page, line)).state === "failed", "the failure");
+      assert.deepEqual(await lines(), [first, back], "the original of the first, and the second");
+      assert.equal(await problem("bottom").getAttribute("data-message"), "notTranslated");
+      assert.equal(await problem("top").getAttribute("data-message"), "sayOtherwise");
+      // All that there can be at once: hear the second again, so that the snail comes too.
+      await until(async () => !(await again(page, "bottom").getAttribute("data-speaking") === ""), "the end");
+      await page.waitForTimeout(500);
+      await again(page, "bottom").click();
+      await until(async () => await again(page, "bottom").getAttribute("data-slow") === "", "the snail");
+      await page.waitForTimeout(500);
+      await settle(page);
+      await shot(page, `crowded-${name}`);
+      await page.locator(".turn").click();
+      for (const side of ["top", "bottom"]) for (let i = 0; i < 2; i++) await part(page, side, "size").click();
+      await settle(page);
+      await shot(page, `crowded-${name}-largest-turned`);
+      await checkControls(page);
+      await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+      await settle(page);
+      await shot(page, `crowded-${name}-largest-twice-turned`);
+      await checkControls(page);
+      works = true;
+      await problem("bottom").getByRole("button").click();
+      await until(() => spoken.length === 2, "the voice of the first");
+      assert.deepEqual(await lines(), [translations.get(first), back]);
+      assert.equal(await problem("bottom").isVisible(), false);
+      assert.equal(asked.filter(({text}) => text === second).length, 1, "the second was asked for again");
+    }
   },
 
   async "without a voice, two quick sentences are both shown, but not one that had time to be read"({open}) {

@@ -6,7 +6,9 @@
 .sentence + .sentence { margin-top: .4em; }
 .sentence b { font-weight: 900; }
 .sentence[data-crossed] { opacity: .6; text-decoration: line-through; text-decoration-thickness: max(3px, .09em); }
-.sentence[data-crossed]:not(:last-child) { font-size: .6em; }
+/* Before the latest one: a mistake that was corrected, or the original of one
+   that could not be translated. */
+.sentence:is([data-crossed], [lang]):not(:last-child) { font-size: .6em; }
 
 /* Below earlier sentences, and not over them. */
 .words:not(:empty, [data-prompt]) ~ .note { position: static; flex: none; padding: 14px 0; }

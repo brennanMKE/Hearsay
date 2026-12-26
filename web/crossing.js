@@ -23,7 +23,7 @@ export function createCrossing(page, onCross) {
     half.querySelector(".reader").append(button);
     const status = page.createElement("p"); // a screen reader does not say that a line goes through
     status.className = "unseen";
-    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
     half.append(status);
     return {half, button, use, status};
   });

@@ -107,20 +107,6 @@ main {
   border-color: currentColor currentColor transparent transparent;
   border-radius: 50%;
 }
-/* Something went wrong. 0020 will say what. */
-.talk[data-code] { position: relative; }
-.talk[data-code]::after {
-  content: "!";
-  position: absolute;
-  top: 0;
-  inset-inline-end: 0;
-  width: 30px;
-  border-radius: 50%;
-  background: #b3261e;
-  color: #fff;
-  font: 800 22px/30px system-ui, sans-serif;
-}
-
 .speech { display: flex; flex-direction: column; margin: 8px 0; }
 .speech, .choices {
   flex: 1;
@@ -145,11 +131,10 @@ main {
 /* The pixel is for widths that a browser rounds down, or a last letter could break off. */
 .measuring .words { width: auto; margin-inline-start: 1px; overflow-wrap: normal; }
 
-/* Over the place of the translation: dots while it is on its way, or a sign. */
+/* Over the place of the translation: dots while it is on its way. */
 .speech { position: relative; }
 .note { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; }
 .note i { width: 20px; height: 20px; border-radius: 50%; background: currentColor; }
-.note svg { width: 72px; height: 72px; }
 
 /* The third column of the bar: a warning, and the voice again. */
 .marks { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
@@ -168,6 +153,10 @@ main {
   color: inherit;
 }
 .again svg { width: 28px; height: 28px; }
+/* The next time is slower: a snail at the corner. */
+.again { position: relative; }
+.again .slow, .again[data-wanted] .slow { position: absolute; right: -7px; bottom: -7px; width: 28px; height: 28px; padding: 3px; border-radius: 50%; background: var(--ink); color: var(--back); box-shadow: 0 0 0 2px var(--back); }
+.again:not([data-slow]) .slow { display: none; }
 .again[data-speaking] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 35%, transparent); }
 /* Nobody has heard it yet. */
 .again[data-wanted] { width: 60px; height: 60px; border-color: var(--ink); background: var(--ink); color: var(--back); }

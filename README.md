@@ -4,7 +4,7 @@ Speak your language, and the other person reads and hears it in theirs.
 
 Hearsay is a voice interpreter for people who don't share a language. [Earshot](https://github.com/brennanMKE/Earshot) writes down what someone says, a language model translates it, and [Mouthpiece](https://github.com/brennanMKE/Mouthpiece) says it aloud. The voice is computer-generated.
 
-**Status:** early. It can take a recording to a spoken translation on the command line. There is a server and a page in two halves with one button each. The page writes down what each person says, translates it and speaks it. People can cross out a sentence or correct it by typing. But nobody has tried it on a real phone yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
+**Status:** early. It can take a recording to a spoken translation on the command line. There is a server and a page in two halves with one button each. The page writes down what each person says, translates it, speaks it, and says what went wrong. People can cross out a sentence or correct it by typing. But nobody has tried it on a real phone yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
 
 ## Run the server
 
@@ -12,13 +12,14 @@ Hearsay is a voice interpreter for people who don't share a language. [Earshot](
 
 The first time, each person taps their language. A link can choose both, the top half first: `http://127.0.0.1:8790/?languages=es-en`. The phone remembers the two languages, that the notice was accepted and whether the top half is turned around, and nothing else.
 
-Before the first conversation, a notice says in both languages that Hearsay saves nothing, that it makes mistakes, and that the voice is a computer. If a translator in the settings is not on this computer or a private network, the notice also says that the words are sent to a company. The information symbol opens it again.
+Before the first conversation, a notice says in both languages that Hearsay saves nothing, that it makes mistakes, and that the voice is a computer. If a translator in the settings is not on this computer or a private network, the notice also says that the words are sent to a company. The information symbol opens it again. For somebody who is handed the phone, a wave button on the top half says the same sentences aloud in their language, until the conversation starts.
 
 - `-addr` changes the address. Keep it on this computer, with an HTTPS proxy in front for phones.
 - `-host hearsay.example.com` is the name that people open. Other names are refused. The proxy must pass on the `Host` header unchanged.
 - **Sign-in is off unless you [configure it](#sign-in).** Without it, whoever can reach the address can use Hearsay, so keep it on a private network.
 - `-require-sign-in` stops it from starting without sign-in. Use it wherever strangers could reach the address.
 - It never logs or stores what people say, the translations or the sound.
+- [Put Hearsay on a server](docs/deploy.md) has the files, the service and the proxy.
 
 ### Sign-in
 
