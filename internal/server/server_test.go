@@ -382,6 +382,7 @@ func TestTooManyAtOnceIsBusy(t *testing.T) {
 		<-started
 	}
 	wantCode(t, listen(), 503, busy)
+	want(t, do(h, request("GET", "/healthz", "", "")), 200, `{"ok":true}`)
 	close(finish)
 	for range maxAtOnce {
 		if status := <-answers; status != 200 {
