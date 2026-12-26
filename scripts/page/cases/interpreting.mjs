@@ -316,7 +316,8 @@ const withoutClip = {
     });
     await until(async () => (await played(page))[0].over === "stopped", "the voice to stop");
     await finish(page, "top", said.es.short);
-    await until(async () => await words(page, "bottom").textContent() === said.en.short, "the translation");
+    // Below the first one, which was not heard to its end.
+    await until(async () => await words(page, "bottom").textContent() === said.en.short + said.en.short, "the translation");
     await page.waitForTimeout(200);
     assert.equal((await played(page)).length, 1);
     assert.equal((await states(page, "bottom")).voice, "wanted");

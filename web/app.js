@@ -4,6 +4,8 @@
 import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
 import {createConversation, sides, wordsFor} from "./conversation.js";
+import {createCorrecting} from "./correct.js";
+import {createCrossing} from "./crossing.js";
 import {createIdle} from "./idle.js";
 import {createIntroduction} from "./introduce.js";
 import {createInterpreting} from "./interpreting.js";
@@ -62,6 +64,20 @@ const trouble = createTrouble(document, {onRetry({what, side}) {
   listening.retry(side);
 }});
 
+const crossing = createCrossing(document, (turn) => {
+  conversation.crossOut(turn.id, !turn.crossedOut);
+  if (turn.crossedOut) voice.unlock(); // its translation may go on, and is then spoken
+});
+
+const correcting = createCorrecting(document, conversation, {
+  onOpen: () => interpreting.stop(), // nobody needs to hear a mistake to its end
+  onDone({id, side}, text) {
+    conversation.crossOut(id);
+    voice.unlock();
+    interpreting.start({id: conversation.add(side, text, {replaces: id}), side, text});
+  },
+});
+
 // Called when a side's talk button is pressed.
 function talk(side) {
   awake.hold(conversation.signal);
@@ -93,18 +109,24 @@ function draw() {
   introduction.draw(!busy && sides.every((side) => states[side].state !== "finishing"));
   const translations = Object.fromEntries(sides.map((side) => [side, interpreting.of(side)]));
   const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
-  const {latest} = conversation;
-  view.draw(conversation, prompts, sides.find((side) => translations[side].state === "failed"));
+  const {latest, turns} = conversation;
+  // What the listener has not heard yet, and the mistake that was corrected.
+  const ids = [...interpreting.unheard, latest?.replaces];
+  const before = turns.filter(({id}) => ids.includes(id));
+  view.draw(conversation, prompts, {before, untranslated: sides.find((side) => translations[side].state === "failed")});
   const problems = problemsFor(states, translations);
   const going = sides.some((side) => states[side].state === "finishing" || translations[side].state === "translating");
   for (const side of sides) {
     const language = conversation.languages[side];
     if (!language) continue;
-    const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle");
+    const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle" || (side !== latest.side && before.some(({translation}) => translation)));
     const introducing = side === "top" && introduction.isOpen;
     trouble.draw(side, language, introducing ? null : problems[side], {alone: !hasWords, going: going || introducing, hasConversation: Boolean(latest) || states[side].canRetry});
     marks.draw(side, language, translations[side], {busy, covered: Boolean(prompts[side])});
   }
+  // Only once all its words are here, or they would come back by themselves.
+  const settled = sides.every((side) => ["idle", "failed"].includes(states[side].state));
+  for (const part of [crossing, correcting]) part.draw(settled ? latest : undefined);
 }
 
 conversation.subscribe(draw);
@@ -117,7 +139,7 @@ chooser.start().then(notice.draw);
 notice.draw();
 keepPair(conversation.languages);
 
-for (const use of ["pointerdown", "keydown", "scroll"]) {
+for (const use of ["pointerdown", "keydown", "input", "scroll"]) {
   document.addEventListener(use, idle.used, {capture: true, passive: true});
 }
 // Timers may have stood still in the meantime.

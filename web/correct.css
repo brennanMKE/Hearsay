@@ -1,0 +1,70 @@
+/* Correcting by typing: the pencil beside the heard words, and the sheet. The
+   colors are in style.css. */
+
+.pencil { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+.pencil svg { width: 28px; height: 28px; }
+.pencil span { display: none; }
+.pencil:focus-visible { outline-width: 3px; outline-offset: -2px; }
+.words[data-correct] { cursor: pointer; }
+
+.correct {
+  inset: var(--sheet-top, 0) 0 auto;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: var(--sheet-height, 100dvh);
+  max-height: none;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  border: 0;
+  overflow: hidden;
+  background: var(--back);
+  color: var(--ink);
+}
+.correct[open] { display: flex; }
+.correct[data-side=top] { --back: var(--top); --ink: var(--on-top); }
+.correct[data-side=bottom] { --back: var(--bottom); --ink: var(--on-bottom); }
+.correct::backdrop { background: var(--top); }
+.correct-words {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 12px;
+  border: 2px solid;
+  border-radius: 14px;
+  background: var(--pill);
+  color: var(--on-pill);
+  font: inherit;
+  font-size: max(16px, min(calc(1.5rem * var(--larger, 1)), 12vw)); /* below 16 px an iPhone zooms in */
+  line-height: 1.35;
+  resize: none;
+  overscroll-behavior: contain;
+}
+.correct-words:focus-visible { outline: none; border-width: 4px; padding: 6px 10px; }
+.correct-bar { display: flex; flex: none; gap: 10px; }
+.correct-bar button {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 26px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: min(1.1875rem, 6vw);
+  font-weight: 700;
+}
+.correct-bar .correct-done { flex-grow: 2; background: var(--ink); color: var(--back); }
+.correct-bar svg { flex: none; width: 1.4em; height: 1.4em; }
+.correct-bar button:focus-visible { outline-width: 3px; outline-offset: 2px; }
+
+/* Little is left above the keyboard: the buttons go beside the words. */
+.correct[data-low] { flex-direction: row; }
+.correct[data-low] .correct-words { min-width: 0; font-size: max(16px, min(1.5rem, 28px)); }
+.correct[data-low] .correct-bar { flex-direction: column-reverse; justify-content: center; }
+.correct[data-low] .correct-bar button { flex: none; font-size: min(1.1875rem, 24px); }

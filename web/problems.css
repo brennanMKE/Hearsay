@@ -47,3 +47,12 @@
   .problem { font-size: min(calc(1.0625rem * var(--larger, 1)), 9vw); }
   .half[data-problem=alone] .problem { font-size: min(calc(1.5rem * var(--larger, 1)), 7.5vw); }
 }
+/* Little room, and there are words: they and the talk button come first. The
+   button to try again is only its symbol, and its word is for a screen reader. */
+@media (max-width: 359px), (max-height: 639px) {
+  .half[data-problem=beside] .problem { flex-wrap: nowrap; gap: 6px; max-height: 33%; font-size: min(calc(.94rem * var(--larger, 1)), 5.6vw, 19px); }
+  .half[data-problem=beside] .problem-text { flex: 1 1 0; align-self: stretch; align-content: safe center; }
+  .half[data-problem=beside] .problem .pill { flex: none; }
+  .half[data-problem=beside] .problem button.pill { justify-content: center; gap: 0; width: 44px; padding: 0; font-size: 0; }
+  .half[data-problem=beside] .problem button.pill svg { width: 24px; height: 24px; }
+}

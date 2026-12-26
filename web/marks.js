@@ -57,7 +57,7 @@ export function createMarks(page, {onReplay}) {
       half.sign.setAttribute("aria-label", say(language, "mayBeWrong"));
 
       const {again} = half;
-      const hidden = !state.voice || state.state === "failed" || state.state === "translating" || busy;
+      const hidden = !state.voice || state.state === "translating" || busy;
       // Otherwise a keyboard would lose its place when the button goes.
       if (hidden && page.activeElement === again) half.talk.focus();
       again.hidden = hidden;

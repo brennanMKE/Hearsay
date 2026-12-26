@@ -1,0 +1,41 @@
+/* Seeing and fixing a mistake: bold numbers, and crossing out. The colors
+   are in style.css. */
+
+.words:not([data-prompt]) { font-weight: 500; }
+.sentence { display: block; }
+.sentence + .sentence { margin-top: .4em; }
+.sentence b { font-weight: 900; }
+.sentence[data-crossed] { opacity: .6; text-decoration: line-through; text-decoration-thickness: max(3px, .09em); }
+/* Before the latest one: a mistake that was corrected, or the original of one
+   that could not be translated. */
+.sentence[data-small] { font-size: .6em; }
+.speech:has([data-small])[data-above] { --above: 12px; }
+.sentence[data-failed] { text-decoration: underline wavy 2px; text-underline-offset: .2em; }
+
+/* Below earlier sentences, and not over them. */
+.words:not(:empty, [data-prompt]) ~ .note { position: static; flex: none; padding: 14px 0; }
+.words:not(:empty, [data-prompt]) ~ .note[hidden] { display: none; }
+
+/* Beside the size of the text, always at the same place on both halves. The
+   column is 91 px wide on the smallest phones, so there is no gap. */
+.reader { grid-template-columns: 44px minmax(44px, 1fr); }
+.reader .name { grid-column: 1 / -1; }
+.cross { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; }
+.cross svg { width: 28px; height: 28px; }
+.cross[data-crossed] { background: var(--ink); color: var(--back); }
+
+/* What is not there leaves its room to the others. */
+.marks > [hidden] { display: none; }
+.cross:focus-visible { outline-width: 3px; outline-offset: -2px; }
+
+/* Only for a screen reader. */
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The smallest phone on its side: the columns are only as wide as they must be. */
+@media (orientation: landscape) and (max-width: 640px) {
+  .half, .half[data-side] { --edge: 8px; }
+  .bar { grid-template-columns: 88px auto minmax(0, 1fr); gap: 4px; }
+  .talk { --size: 64px; }
+  .marks { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .again, .again[data-wanted] { width: 52px; height: 52px; }
+}
