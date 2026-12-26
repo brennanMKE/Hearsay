@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --back: #fff; --text: #1c1c1e; --soft: #5b5b62; --line: #c9c9cf; --main: #0a5bd3; --warn: #a3180f; --pick: #e4eefd;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --back: #111113; --text: #f2f2f5; --soft: #a9a9b2; --line: #48484f; --main: #2f74e0; --warn: #ff8a80; --pick: #1b3155; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--back); color: var(--text); font: 1.0625rem/1.45 -apple-system, system-ui, sans-serif; }
+main { max-width: 32rem; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
+h1 { margin: 0 0 .5rem; font-size: 1.6rem; line-height: 1.2; outline: none; }
+ul { padding-left: 1.2rem; }
+li { margin: .4rem 0; }
+#progress, #mic, fieldset p { color: var(--soft); font-size: .9375rem; }
+#progress { margin: 0 0 .25rem; }
+#mic { text-align: center; }
+#status { min-height: 1.5rem; margin: .5rem 0; text-align: center; }
+#problem { color: var(--warn); font-weight: 600; }
+.private { padding: .75rem; border: 1px solid var(--line); border-radius: .75rem; }
+button { display: block; width: 100%; min-height: 3.25rem; margin: .75rem 0; border: 1px solid var(--main); border-radius: .9rem;
+  background: var(--main); color: #fff; font: inherit; font-weight: 600; }
+button:disabled { opacity: .5; }
+#main { min-height: 4.25rem; font-size: 1.25rem; }
+#skip { min-height: 2.75rem; border: 0; background: none; color: var(--soft); font-weight: 400; text-decoration: underline; }
+fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 600; }
+fieldset p { margin: .1rem 0 .4rem; }
+fieldset label { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; margin: .3rem .3rem 0 0; padding: 0 .8rem;
+  border: 1px solid var(--line); border-radius: .75rem; }
+fieldset label:has(:checked) { border-color: var(--main); background: var(--pick); }
+input[type=radio] { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--main); }
+#result label { display: block; margin-top: .75rem; font-weight: 600; }
+#phone, #text { width: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--back); color: var(--text); font: inherit; }
+#text { font: .875rem/1.4 ui-monospace, monospace; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hearsay sound test</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <p id="progress">Hearsay sound test</p>
+  <h1 id="title" tabindex="-1">Does sound work while the microphone is open?</h1>
+
+  <section id="intro">
+    <p>This takes about 3 minutes. You play one short sentence several times and say how it sounded.</p>
+    <ul>
+      <li>Use a <strong>new tab</strong>. Close other tabs that used sound or the microphone.</li>
+      <li>Unplug headphones and turn off Bluetooth ones.</li>
+      <li>Turn silent mode <strong>off</strong> and set the volume to about half. Then don’t change the volume.</li>
+      <li>Hold the phone the same way each time, not at your ear.</li>
+    </ul>
+    <p class="private">🔒 Nothing is recorded, stored or sent. The page only measures when the microphone starts. Your answers stay on this page until you copy them.</p>
+  </section>
+
+  <section id="step" hidden>
+    <p id="todo"></p>
+  </section>
+
+  <p id="problem" role="alert" hidden></p>
+  <button id="main" type="button">Start</button>
+  <p id="status" role="status"></p>
+
+  <form id="questions" hidden></form>
+
+  <section id="result" hidden>
+    <p>The microphone is closed. Add the phone, then copy the result.</p>
+    <label for="phone">iPhone model and iOS version, from Settings › General › About</label>
+    <input id="phone" autocomplete="off" placeholder="iPhone 16, iOS 27.2">
+    <label for="text">Result</label>
+    <textarea id="text" readonly rows="10"></textarea>
+    <p>If silent mode is still on, you can turn it off now.</p>
+  </section>
+
+  <button id="next" type="button" hidden>Next</button>
+  <button id="skip" type="button" hidden>Skip this step</button>
+  <p id="mic" hidden></p>
+  <noscript>This test needs JavaScript.</noscript>
+</main>
+<audio id="voice" src="clip.wav" preload="auto"></audio>
+</body>
+</html>
