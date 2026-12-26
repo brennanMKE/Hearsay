@@ -28,6 +28,9 @@ func TestMissing(t *testing.T) {
 	if len(got) != 1 || got[0] != "500" {
 		t.Errorf("got %v", got)
 	}
+	if got := missing("At 12:30", [][]string{{"2:30"}, {"12:30"}}); len(got) != 1 || got[0] != "2:30" {
+		t.Errorf("got %v", got)
+	}
 }
 
 func TestAt(t *testing.T) {

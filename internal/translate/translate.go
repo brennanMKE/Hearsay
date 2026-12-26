@@ -37,6 +37,9 @@ type Result struct {
 	Text string
 	// Reasoned is true when the model thought first, which wastes seconds.
 	Reasoned bool
+	// MissingTimes lists clock times that were said but are not in Text, such
+	// as "8:45". Try once more, then warn the people talking. KeepTimes sets it.
+	MissingTimes []string
 }
 
 type Translator interface {
