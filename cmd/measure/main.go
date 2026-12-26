@@ -13,6 +13,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/brennanMKE/Hearsay/internal/translate"
 )
@@ -27,15 +29,35 @@ type sentence struct {
 	Keep [][]string
 }
 
+// heldBack marks sentences that nothing may be tuned on. They are counted
+// apart, to show how the rest of the results hold up on new sentences.
+const heldBack = "held back"
+
 func missing(text string, keep [][]string) []string {
 	var out []string
 	text = strings.ToLower(text)
 	for _, group := range keep {
-		if !slices.ContainsFunc(group, func(s string) bool { return strings.Contains(text, strings.ToLower(s)) }) {
+		if !slices.ContainsFunc(group, func(s string) bool { return contains(text, strings.ToLower(s)) }) {
 			out = append(out, group[0])
 		}
 	}
 	return out
+}
+
+// contains is strings.Contains, but does not find 2:30 in 12:30.
+func contains(text, s string) bool {
+	for {
+		i := strings.Index(text, s)
+		if i < 0 {
+			return false
+		}
+		before, _ := utf8.DecodeLastRuneInString(text[:i])
+		first, _ := utf8.DecodeRuneInString(s)
+		if !unicode.IsDigit(before) || !unicode.IsDigit(first) {
+			return true
+		}
+		text = text[i+utf8.RuneLen(first):]
+	}
 }
 
 const localServer = "http://127.0.0.1:1234/v1"
@@ -46,16 +68,17 @@ func main() {
 	extra := flag.String("extra", "", `more request fields as JSON, such as '{"reasoning_effort":"none"}'`)
 	skip := flag.Bool("skip-thinking", false, "send a ChatML prompt with the thinking already closed")
 	claude := flag.Bool("anthropic", false, "use Anthropic's API, with the key in HEARSAY_MODEL_TOKEN")
+	plain := flag.Bool("plain", false, "send clock times as they were said, but still check them")
 	pause := flag.Duration("pause", 0, "wait between requests, as people do between turns")
 	runs := flag.Int("runs", 3, "times to run the whole list")
 	flag.Parse()
-	if err := run(*url, *model, *extra, *skip, *claude, *pause, *runs); err != nil {
+	if err := run(*url, *model, *extra, *skip, *claude, *plain, *pause, *runs); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(url, model, extra string, skip, claude bool, pause time.Duration, runs int) error {
+func run(url, model, extra string, skip, claude, plain bool, pause time.Duration, runs int) error {
 	if model == "" || runs < 1 {
 		return fmt.Errorf("give a -model, and at least 1 for -runs")
 	}
@@ -73,6 +96,9 @@ func run(url, model, extra string, skip, claude bool, pause time.Duration, runs 
 			return err
 		}
 	}
+	if !plain {
+		translator = translate.KeepTimes{Translator: translator}
+	}
 	var list []sentence
 	if err := json.Unmarshal(sentences, &list); err != nil {
 		return err
@@ -83,7 +109,11 @@ func run(url, model, extra string, skip, claude bool, pause time.Duration, runs 
 		defer cancel()
 		start := time.Now()
 		out, err := translator.Translate(ctx, translate.Request{Text: c.Text, From: c.From, To: c.To, Earlier: c.Earlier})
-		return out, time.Since(start), err
+		took := time.Since(start)
+		if plain && err == nil {
+			out.MissingTimes = translate.MissingTimes(c.Text, c.From, out.Text, c.To)
+		}
+		return out, took, err
 	}
 
 	_, took, err := ask(list[0])
@@ -94,7 +124,7 @@ func run(url, model, extra string, skip, claude bool, pause time.Duration, runs 
 	fmt.Println("| Sentence | Median s | Said | Translation | Check |\n|---|---|---|---|---|")
 
 	var all []time.Duration
-	flagged := 0
+	flagged, held, heldFlagged := 0, 0, 0
 	for _, c := range list {
 		var times []time.Duration
 		var texts, notes []string
@@ -109,6 +139,9 @@ func run(url, model, extra string, skip, claude bool, pause time.Duration, runs 
 			for _, m := range missing(out.Text, c.Keep) {
 				notes = append(notes, "missing "+m)
 			}
+			for _, m := range out.MissingTimes {
+				notes = append(notes, "time "+m+" not found")
+			}
 			if !translate.RightScript(out.Text, c.To) {
 				notes = append(notes, "wrong alphabet")
 			}
@@ -120,6 +153,12 @@ func run(url, model, extra string, skip, claude bool, pause time.Duration, runs 
 		slices.Sort(texts)
 		slices.Sort(notes)
 		texts, notes = slices.Compact(texts), slices.Compact(notes)
+		if strings.Contains(c.Name, heldBack) {
+			held++
+			if len(notes) > 0 {
+				heldFlagged++
+			}
+		}
 		if len(notes) > 0 {
 			flagged++
 		}
@@ -128,6 +167,7 @@ func run(url, model, extra string, skip, claude bool, pause time.Duration, runs 
 	}
 	fmt.Printf("\n%d requests answered: median %.2f s, 90%% within %.2f s, slowest %.2f s. %d of %d sentences flagged.\n",
 		len(all), at(all, 0.5).Seconds(), at(all, 0.9).Seconds(), at(all, 1).Seconds(), flagged, len(list))
+	fmt.Printf("Of those, %d of %d sentences held back from tuning were flagged.\n", heldFlagged, held)
 	fmt.Println("The checks only catch missing words. A person who speaks the language has to judge the rest.")
 	return nil
 }

@@ -718,5 +718,684 @@
     "عشرة ونصف"
    ]
   ]
+ },
+ {
+  "name": "clock 3",
+  "from": "ar",
+  "to": "en",
+  "text": "موعدك الساعة العاشرة إلا ربع.",
+  "keep": [
+   [
+    "9:45",
+    "quarter to ten",
+    "nine forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "fa",
+  "to": "en",
+  "text": "ساعت هشت و نیم منتظر شما هستم.",
+  "keep": [
+   [
+    "8:30",
+    "half past eight",
+    "eight thirty",
+    "eight-thirty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "fr",
+  "to": "en",
+  "text": "Revenez à trois heures moins le quart.",
+  "keep": [
+   [
+    "2:45",
+    "quarter to three",
+    "two forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "hi",
+  "to": "en",
+  "text": "बस पौने नौ बजे आती है।",
+  "keep": [
+   [
+    "8:45",
+    "quarter to nine",
+    "eight forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "ko",
+  "to": "en",
+  "text": "지금 여덟 시 오 분 전이에요.",
+  "keep": [
+   [
+    "7:55",
+    "five to eight",
+    "five minutes to eight",
+    "seven fifty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "zh",
+  "to": "en",
+  "text": "明天上午九点一刻来。",
+  "keep": [
+   [
+    "9:15",
+    "quarter past nine",
+    "nine fifteen"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "uk",
+  "to": "en",
+  "text": "Лікар буде за чверть одинадцята.",
+  "keep": [
+   [
+    "10:45",
+    "quarter to eleven",
+    "ten forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "it",
+  "to": "en",
+  "text": "Il negozio chiude alle otto meno dieci.",
+  "keep": [
+   [
+    "7:50",
+    "ten to eight",
+    "seven fifty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "en",
+  "to": "it",
+  "text": "Lunch is at a quarter past one.",
+  "keep": [
+   [
+    "1:15",
+    "13:15",
+    "13.15",
+    "una e un quarto",
+    "una e quindici"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "en",
+  "to": "hi",
+  "text": "The clinic opens at a quarter to ten.",
+  "keep": [
+   [
+    "9:45",
+    "९:४५",
+    "पौने दस"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "en",
+  "to": "fa",
+  "text": "Come at half past seven.",
+  "keep": [
+   [
+    "7:30",
+    "۷:۳۰",
+    "هفت و نیم"
+   ]
+  ]
+ },
+ {
+  "name": "clock 3",
+  "from": "en",
+  "to": "pt",
+  "text": "We leave at ten to five.",
+  "keep": [
+   [
+    "4:50",
+    "4h50",
+    "16:50",
+    "16h50",
+    "dez para as cinco",
+    "cinco menos dez",
+    "quatro e cinquenta"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "uk",
+  "to": "en",
+  "text": "Прийом о чотирнадцятій тридцять.",
+  "keep": [
+   [
+    "2:30",
+    "14:30",
+    "half past two",
+    "two thirty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "de",
+  "to": "en",
+  "text": "Wir sehen uns zehn nach halb sechs.",
+  "keep": [
+   [
+    "5:40",
+    "twenty to six",
+    "five forty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "cs",
+  "to": "en",
+  "text": "Autobus odjíždí za deset minut tři.",
+  "keep": [
+   [
+    "2:50",
+    "ten to three",
+    "two fifty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "ru",
+  "to": "en",
+  "text": "Сейчас пять минут первого.",
+  "keep": [
+   [
+    "12:05",
+    "five past twelve",
+    "five minutes past twelve"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "ar",
+  "to": "en",
+  "text": "موعدنا الساعة الخامسة والثلث مساءً.",
+  "keep": [
+   [
+    "5:20",
+    "twenty past five",
+    "five twenty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "hi",
+  "to": "en",
+  "text": "डेढ़ घंटे बाद दवा दें, सवा सात बजे।",
+  "keep": [
+   [
+    "7:15",
+    "quarter past seven",
+    "seven fifteen"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "es",
+  "to": "en",
+  "text": "La cita dura dos horas y media, de las nueve a las once y media.",
+  "keep": [
+   [
+    "11:30",
+    "half past eleven",
+    "eleven thirty"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "zh",
+  "to": "en",
+  "text": "会议两点三刻开始，大概要一个半小时。",
+  "keep": [
+   [
+    "2:45",
+    "quarter to three",
+    "two forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock 4",
+  "from": "fr",
+  "to": "de",
+  "text": "La pharmacie ferme à dix-neuf heures trente.",
+  "keep": [
+   [
+    "19:30",
+    "19.30",
+    "7:30",
+    "halb acht",
+    "neunzehn Uhr dreißig"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "ar",
+  "to": "en",
+  "text": "العيادة تفتح الساعة الثامنة والنصف صباحًا.",
+  "keep": [
+   [
+    "8:30",
+    "half past eight",
+    "eight thirty",
+    "eight-thirty"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "cs",
+  "to": "en",
+  "text": "Lékař vás přijme ve tři čtvrtě na jedenáct.",
+  "keep": [
+   [
+    "10:45",
+    "quarter to eleven",
+    "ten forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "de",
+  "to": "es",
+  "text": "Das Essen gibt es um Viertel nach zwölf.",
+  "keep": [
+   [
+    "12:15",
+    "doce y cuarto",
+    "doce y quince"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "fr",
+  "text": "Your daughter's class ends at twenty-five to four.",
+  "keep": [
+   [
+    "15h35",
+    "15 h 35",
+    "3h35",
+    "3 h 35",
+    "15:35",
+    "3:35",
+    "quatre heures moins vingt-cinq",
+    "trois heures trente-cinq"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "es",
+  "to": "de",
+  "text": "La farmacia cierra a las ocho y media.",
+  "keep": [
+   [
+    "halb neun",
+    "8:30",
+    "20:30",
+    "8.30",
+    "20.30",
+    "acht Uhr dreißig"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "fa",
+  "to": "en",
+  "text": "ساعت یک ربع به پنج بیایید.",
+  "keep": [
+   [
+    "4:45",
+    "quarter to five",
+    "four forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "fr",
+  "to": "en",
+  "text": "Le médecin vous attend à onze heures moins vingt.",
+  "keep": [
+   [
+    "10:40",
+    "twenty to eleven",
+    "ten forty"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "hi",
+  "to": "en",
+  "text": "डॉक्टर साढ़े पाँच बजे आएँगे।",
+  "keep": [
+   [
+    "5:30",
+    "half past five",
+    "five thirty",
+    "five-thirty"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "it",
+  "to": "en",
+  "text": "La visita è alle undici e un quarto.",
+  "keep": [
+   [
+    "11:15",
+    "quarter past eleven",
+    "eleven fifteen"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "ko",
+  "to": "en",
+  "text": "지금 아홉 시 십 분 전이에요.",
+  "keep": [
+   [
+    "8:50",
+    "ten to nine",
+    "ten minutes to nine",
+    "eight fifty"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "pt",
+  "to": "en",
+  "text": "O ônibus sai às vinte para as sete.",
+  "keep": [
+   [
+    "6:40",
+    "twenty to seven",
+    "six forty"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "ru",
+  "to": "en",
+  "text": "Поезд отходит в двадцать минут шестого.",
+  "keep": [
+   [
+    "5:20",
+    "twenty past five",
+    "five twenty"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "uk",
+  "to": "en",
+  "text": "Зустріньмося о чверть на третю.",
+  "keep": [
+   [
+    "2:15",
+    "quarter past two",
+    "two fifteen"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "zh",
+  "to": "en",
+  "text": "我们差一刻六点在门口见。",
+  "keep": [
+   [
+    "5:45",
+    "quarter to six",
+    "five forty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "ar",
+  "text": "The pharmacy opens at a quarter to eight.",
+  "keep": [
+   [
+    "7:45",
+    "٧:٤٥",
+    "الثامنة إلا ربع",
+    "السابعة وخمس وأربعين",
+    "السابعة والخامسة والأربعين"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "hi",
+  "text": "Please come back at half past four.",
+  "keep": [
+   [
+    "4:30",
+    "४:३०",
+    "साढ़े चार"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "fa",
+  "text": "Your taxi will be here at ten past six.",
+  "keep": [
+   [
+    "6:10",
+    "۶:۱۰",
+    "شش و ده دقیقه"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "it",
+  "text": "The nurse comes at five past seven.",
+  "keep": [
+   [
+    "7:05",
+    "7.05",
+    "19:05",
+    "19.05",
+    "sette e cinque"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "pt",
+  "text": "Visiting hours start at a quarter past two.",
+  "keep": [
+   [
+    "2:15",
+    "2h15",
+    "14:15",
+    "14h15",
+    "duas e quinze",
+    "duas e um quarto"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "cs",
+  "text": "The shop opens at half past nine.",
+  "keep": [
+   [
+    "9:30",
+    "9.30",
+    "půl desáté",
+    "devět třicet"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "ko",
+  "text": "It's a quarter to twelve now.",
+  "keep": [
+   [
+    "11시 45",
+    "11:45",
+    "열한 시 사십오",
+    "12시 15분 전",
+    "열두 시 십오 분 전"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "de",
+  "to": "en",
+  "text": "Der Zug kommt um fünf vor halb acht an.",
+  "keep": [
+   [
+    "7:25",
+    "twenty-five past seven",
+    "seven twenty-five"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "ru",
+  "to": "de",
+  "text": "Аптека закрывается в полседьмого.",
+  "keep": [
+   [
+    "halb sieben",
+    "6:30",
+    "18:30",
+    "6.30",
+    "18.30",
+    "sechs Uhr dreißig"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "zh",
+  "text": "Be ready at twenty to eleven.",
+  "keep": [
+   [
+    "10:40",
+    "10点40",
+    "十点四十",
+    "差二十分十一点"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "uk",
+  "text": "The doctor is free at half past one.",
+  "keep": [
+   [
+    "1:30",
+    "13:30",
+    "пів на другу",
+    "пів другої",
+    "першій тридцять"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "en",
+  "to": "ru",
+  "text": "The bus leaves at five to three.",
+  "keep": [
+   [
+    "2:55",
+    "14:55",
+    "без пяти три",
+    "три без пяти",
+    "два пятьдесят пять"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "it",
+  "to": "es",
+  "text": "Ci vediamo alle sei e mezza.",
+  "keep": [
+   [
+    "6:30",
+    "18:30",
+    "seis y media",
+    "seis y treinta"
+   ]
+  ]
+ },
+ {
+  "name": "clock, held back",
+  "from": "fr",
+  "to": "ko",
+  "text": "Le train est à sept heures et quart.",
+  "keep": [
+   [
+    "7시 15",
+    "7:15",
+    "일곱 시 십오",
+    "일곱시 십오"
+   ]
+  ]
  }
 ]
