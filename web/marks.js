@@ -1,14 +1,15 @@
 // Draws what belongs to the latest translation: dots while it is on its way, a
-// sign if it failed or may be wrong, and the button that says it again.
+// sign if it may be wrong, and the button that says it again. trouble.js says
+// what went wrong.
 
 import {sides} from "./conversation.js";
 import {say} from "./strings.js";
 
 /**
  * @param {Document} page
- * @param {{onReplay: (side: string) => void, onRetry: (side: string) => void}} taps
+ * @param {{onReplay: (side: string) => void}} taps
  */
-export function createMarks(page, {onReplay, onRetry}) {
+export function createMarks(page, {onReplay}) {
   const halves = Object.fromEntries(sides.map((side) => [side, createHalf(side)]));
 
   function createHalf(side) {
@@ -24,7 +25,7 @@ export function createMarks(page, {onReplay, onRetry}) {
     const slow = symbol("snail"); // the next time is slower
     slow.classList.add("slow");
     again.append(symbol("voice"), slow);
-    again.addEventListener("click", () => (again.dataset.does === "retry" ? onRetry : onReplay)(side));
+    again.addEventListener("click", () => onReplay(side));
     marks.append(sign, again);
     note.hidden = sign.hidden = again.hidden = true;
     half.querySelector(".speech").append(note);
@@ -32,17 +33,15 @@ export function createMarks(page, {onReplay, onRetry}) {
     return {note, sign, again, talk: half.querySelector(".talk"), kind: ""};
   }
 
-  function drawNote(half, language, {state, code}) {
-    const kind = state === "translating" || state === "failed" ? state : "";
+  function drawNote(half, language, {state}) {
+    const kind = state === "translating" ? state : "";
     if (kind !== half.kind) { // the dots would start again
       half.kind = kind;
       half.note.hidden = !kind;
       half.note.dataset.state = kind;
-      half.note.replaceChildren(...(kind === "failed" ? [symbol("warning")] : kind ? [make("i"), make("i"), make("i")] : []));
+      half.note.replaceChildren(...(kind ? [make("i"), make("i"), make("i")] : []));
     }
-    if (code) half.note.dataset.code = code; // 0020 has the words for it
-    else delete half.note.dataset.code;
-    if (kind) half.note.setAttribute("aria-label", say(language, kind === "failed" ? "notTranslated" : "translating"));
+    if (kind) half.note.setAttribute("aria-label", say(language, "translating"));
   }
 
   return {
@@ -58,20 +57,17 @@ export function createMarks(page, {onReplay, onRetry}) {
       half.sign.setAttribute("aria-label", say(language, "mayBeWrong"));
 
       const {again} = half;
-      const does = state.state === "failed" ? "retry" : state.voice ? "replay" : "";
-      const hidden = !does || busy;
+      const hidden = !state.voice || state.state === "failed" || state.state === "translating" || busy;
       // Otherwise a keyboard would lose its place when the button goes.
       if (hidden && page.activeElement === again) half.talk.focus();
       again.hidden = hidden;
       if (hidden) return;
-      again.dataset.does = does;
       again.toggleAttribute("data-wanted", state.voice === "wanted");
-      again.toggleAttribute("data-slow", does === "replay" && state.slow);
+      again.toggleAttribute("data-slow", Boolean(state.slow));
       again.toggleAttribute("data-speaking", state.state === "speaking");
       if (state.voiceCode) again.dataset.code = state.voiceCode;
       else delete again.dataset.code;
-      again.setAttribute("aria-label", say(language, does === "retry" ? "retry" : state.slow ? "hearSlower" : "hearAgain"));
-      again.querySelector("use").setAttribute("href", does === "retry" ? "#again" : "#voice");
+      again.setAttribute("aria-label", say(language, state.slow ? "hearSlower" : "hearAgain"));
     },
   };
 

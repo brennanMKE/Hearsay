@@ -20,8 +20,9 @@ const doubleTap = 400;
  * @param {object} conversation from createConversation
  * @param {object} interpreting from createInterpreting. It has the voice, so
  *   whatever stops a translation stops this too.
- * @returns {{draw: (free: boolean) => void}} free: nobody is talking, and no
- *   words are on the way. Call it after every change of anything.
+ * @returns {{draw: (free: boolean) => void, isOpen: boolean}} free: nobody is
+ *   talking, and no words are on the way. Call it after every change of anything.
+ *   isOpen: the sentences are in sight, after draw.
  */
 export function createIntroduction(page, conversation, interpreting) {
   const half = page.querySelector(`.half[data-side=${side}]`);
@@ -96,7 +97,7 @@ export function createIntroduction(page, conversation, interpreting) {
   list.addEventListener("scroll", () => showEnds(list), {passive: true});
   new ResizeObserver(() => showEnds(list)).observe(list);
 
-  return {draw};
+  return {draw, get isOpen() { return Boolean(open); }};
 
   function make(kind, className = "") {
     return Object.assign(page.createElement(kind), {className});

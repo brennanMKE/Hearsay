@@ -5,6 +5,7 @@
 import {startCapture} from "./earshot/capture.mjs";
 import {TurnController} from "./earshot/controller.mjs";
 import {hear, longestPiece} from "./hear.js";
+import {patience, patiently} from "./patience.js";
 
 // All in seconds.
 export const quietEnds = 3; // quiet that ends a turn, to be tried with people
@@ -71,7 +72,7 @@ export function createListening({conversation, keepOpen = false, onChange = () =
     let settle;
     lastSettled = new Promise((resolve) => { settle = resolve; });
     turns.push({side, language: conversation.languages[side], state: "starting", code: null, id: null, ended: null,
-      controller: null, heard: 0, quietFrom: 0, speaking: false, before, settle});
+      controller: null, heard: 0, quietFrom: 0, speaking: false, late: false, before, settle});
     if (!microphone) openMicrophone(); // at once, while the tap still counts
     onChange();
   }
@@ -136,10 +137,14 @@ export function createListening({conversation, keepOpen = false, onChange = () =
     return new TurnController({
       sampleRate,
       automatic: false, // only finish() ends a turn
+      queue: {attempts: 1}, // patiently() tries again
       segmenter: {pause, longest: Math.min(30, longestPiece(sampleRate))},
       transcribe: async ({samples}, {signal}) => {
         await turn.before; // so that the turns stay in order
-        return hear(samples, {sampleRate, language: turn.language, signal});
+        try {
+          return await patiently(() => hear(samples, {sampleRate, language: turn.language, signal}),
+            {signal, lasts: patience.listen, onLate: () => { turn.late = true; onChange(); }});
+        } finally { turn.late = false; }
       },
       onSpeechStart: () => { turn.speaking = true; },
       onSpeechEnd: (reason) => {
@@ -251,12 +256,12 @@ export function createListening({conversation, keepOpen = false, onChange = () =
     },
     resume() { paused = false; },
 
-    /** {state, code, id, canRetry} of a half. id is of the turn, once it has words. */
+    /** {state, code, id, canRetry, late} of a half. id is of the turn, once it has words. late: they take longer than usual. */
     of(side) {
       const mine = turns.filter((turn) => turn.side === side);
       const now = mine.find((turn) => turn === active()) ?? mine.find(({state}) => state === "failed") ?? mine[0];
       const code = now?.code ?? mine.find((turn) => turn.code)?.code ?? null;
-      return {state: now?.state ?? "idle", code, id: now?.id ?? null, canRetry: mine.some(canRetry)};
+      return {state: now?.state ?? "idle", code, id: now?.id ?? null, canRetry: mine.some(canRetry), late: now?.late ?? false};
     },
     /** Tries sound again that could not be sent. Nobody has to repeat it. */
     retry(side) {

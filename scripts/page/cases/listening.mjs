@@ -422,7 +422,7 @@ const withoutClip = {
       return {finished: finished.map(({side}) => side), failed, after: listening.of("top")};
     });
     assert.deepEqual(got, {finished: ["bottom"],
-      failed: {state: "failed", code: "down", id: null, canRetry: true}, after: {state: "starting", code: null, id: null, canRetry: false}});
+      failed: {state: "failed", code: "down", id: null, canRetry: true, late: false}, after: {state: "starting", code: null, id: null, canRetry: false, late: false}});
   },
 
   async "without a network it is a code, and the sound is kept"({open, allow}) {
@@ -437,7 +437,7 @@ const withoutClip = {
       await until(() => listening.of("top").state === "failed");
       return listening.of("top");
     });
-    assert.deepEqual(got, {state: "failed", code: "network", id: null, canRetry: true});
+    assert.deepEqual(got, {state: "failed", code: "network", id: null, canRetry: true, late: false});
   },
 
   async "a microphone that goes away ends the turn"({open, servers}) {

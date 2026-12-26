@@ -107,20 +107,6 @@ main {
   border-color: currentColor currentColor transparent transparent;
   border-radius: 50%;
 }
-/* Something went wrong. 0020 will say what. */
-.talk[data-code] { position: relative; }
-.talk[data-code]::after {
-  content: "!";
-  position: absolute;
-  top: 0;
-  inset-inline-end: 0;
-  width: 30px;
-  border-radius: 50%;
-  background: #b3261e;
-  color: #fff;
-  font: 800 22px/30px system-ui, sans-serif;
-}
-
 .speech { display: flex; margin: 8px 0; }
 .speech, .choices {
   flex: 1;
@@ -144,11 +130,10 @@ main {
 .words:lang(zh), .words:lang(ko) { line-height: 1.3; }
 .measuring .words { overflow-wrap: normal; }
 
-/* Over the place of the translation: dots while it is on its way, or a sign. */
+/* Over the place of the translation: dots while it is on its way. */
 .speech { position: relative; }
 .note { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; }
 .note i { width: 20px; height: 20px; border-radius: 50%; background: currentColor; }
-.note svg { width: 72px; height: 72px; }
 
 /* The third column of the bar: a warning, and the voice again. */
 .marks { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
