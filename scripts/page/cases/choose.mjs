@@ -1,8 +1,6 @@
 // Choosing the two languages (0016).
 
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
-import {messages} from "../../../web/strings.js";
 import {said} from "../said.mjs";
 import {stored} from "../stored.mjs";
 
@@ -26,20 +24,8 @@ const focused = (page) => page.evaluate(() => document.activeElement.textContent
 /** Longer than a second tap by accident would take. */
 const calmly = (page) => page.waitForTimeout(450);
 
-// The other languages of 0022, with only their names. The rest is a stand-in.
-const names = {
-  cs: "Čeština", de: "Deutsch", fa: "فارسی", fr: "Français", hi: "हिन्दी", it: "Italiano",
-  ko: "한국어", pt: "Português", ru: "Русский", uk: "Українська", zh: "中文",
-};
-export async function fourteen(page) {
-  const source = readFileSync(new URL("../../../web/strings.js", import.meta.url), "utf8");
-  const blank = Object.fromEntries(messages.map((message) => [message, "…"]));
-  const more = Object.entries(names).map(([code, name]) =>
-    `${code}: ${JSON.stringify({dir: code === "fa" ? "rtl" : "ltr", checked: false, text: {...blank, name}})},`);
-  const body = source.replace("const written = {", (start) => `${start}\n${more.join("\n")}`);
-  assert.notEqual(body, source);
-  await page.route("**/strings.js", (route) => route.fulfill({contentType: "text/javascript", body}));
-}
+/** The names of all languages, in the order of the list. */
+const all = ["Čeština", "Deutsch", "English", "Español", "Français", "Italiano", "Português", "Русский", "Українська", "العربية", "فارسی", "हिन्दी", "한국어", "中文"];
 
 const offering = (...codes) => (page) => page.route("**/api/languages", (route) => route.fulfill({
   json: {languages: codes.map((code) => ({code, voices: []})), voices_known: true},
@@ -82,7 +68,7 @@ export default {
     assert.deepEqual(await pair(page), {top: "", bottom: "es"});
     assert.equal(await panel(page, "bottom").isVisible(), false);
     assert.equal(await words(page, "bottom"), "La otra persona elige su idioma");
-    assert.deepEqual(await listed(page, "top").allTextContents(), ["English", "Español", "العربية"]);
+    assert.deepEqual(await listed(page, "top").allTextContents(), all);
     assert.equal(await page.locator(".talk:visible").count(), 0, "nobody can talk yet");
     assert.deepEqual(await remembered(page), {}, "half a pair was stored");
     await checkList(page, "top");
@@ -97,7 +83,7 @@ export default {
   },
 
   async "a phone in another language: both choose"({open, shot}) {
-    const page = await open({...small, pair: null, locale: "sv-SE", prepare: fourteen});
+    const page = await open({...small, pair: null, locale: "sv-SE"});
     await listed(page, "bottom").first().waitFor();
     assert.equal(await page.locator(".choice:visible").count(), 2);
     await checkList(page, "top");
@@ -290,7 +276,7 @@ export default {
     await name(page, "top").click();
     const dialog = page.getByRole("dialog", {name: "Elija su idioma"});
     assert.equal(await dialog.getAttribute("lang"), "es");
-    assert.equal(await dialog.getByRole("listitem").count(), 3);
+    assert.equal(await dialog.getByRole("listitem").count(), all.length);
     assert.equal(await dialog.getByRole("button", {name: "Volver"}).count(), 1);
     const arabic = option(page, "top", "العربية");
     assert.deepEqual([await arabic.getAttribute("lang"), await arabic.getAttribute("dir")], ["ar", "rtl"]);
@@ -302,7 +288,7 @@ export default {
   },
 
   async "14 languages, small phone"({open, shot}) {
-    const page = await open({...small, pair: null, locale: "en-US", prepare: fourteen});
+    const page = await open({...small, pair: null, locale: "en-US"});
     await listed(page, "top").first().waitFor();
     assert.equal(await listed(page, "top").count(), 14);
     const {hidden} = await checkList(page, "top");
@@ -329,7 +315,7 @@ export default {
 
   async "14 languages, other phones"({open, shot}) {
     for (const [file, viewport] of Object.entries({usual: {}, sideways})) {
-      const page = await open({...viewport, pair: null, locale: "fa-IR", colorScheme: "dark", prepare: fourteen});
+      const page = await open({...viewport, pair: null, locale: "fa-IR", colorScheme: "dark"});
       await listed(page, "top").first().waitFor();
       assert.deepEqual(await pair(page), {top: "", bottom: "fa"});
       assert.ok((await checkList(page, "top")).hidden <= 1);
@@ -343,7 +329,7 @@ export default {
 
   async "every language's name fits its half"({open, shot}) {
     for (const [top, bottom] of [["uk", "pt"], ["zh", "fr"], ["hi", "it"]]) {
-      const page = await open({...small, pair: {top, bottom}, prepare: fourteen});
+      const page = await open({...small, pair: {top, bottom}});
       assert.deepEqual(await pair(page), {top, bottom});
       for (const side of ["top", "bottom"]) {
         const lines = await name(page, side).evaluate((e) => {
@@ -358,7 +344,7 @@ export default {
   },
 
   async "only what the server offers and the page is written in"({open}) {
-    const page = await open({pair: null, locale: "en-US", prepare: offering("ar", "en", "fr")});
+    const page = await open({pair: null, locale: "en-US", prepare: offering("ar", "en", "sv")});
     await listed(page, "top").first().waitFor();
     assert.deepEqual(await listed(page, "top").allTextContents(), ["English", "العربية"]);
     // One that was remembered or linked, but is no longer on offer.
@@ -382,7 +368,7 @@ export default {
     await calmly(page);
     await again.click();
     await option(page, "top", "English").waitFor();
-    assert.equal(await focused(page), "English");
+    assert.equal(await focused(page), all[0]);
 
     // A known pair needs no list, and can talk.
     const known = await open({...small, prepare: (page) => page.route("**/api/languages", (route) => route.abort())});

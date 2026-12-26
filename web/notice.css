@@ -30,28 +30,28 @@
   position: relative;
   display: flex;
   min-width: 0;
-  padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+  padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
   background: var(--back);
   color: var(--ink);
 }
-.notice section[data-side=top] { --back: var(--top); --ink: var(--on-top); padding-top: max(6px, env(safe-area-inset-top)); }
+.notice section[data-side=top] { --back: var(--top); --ink: var(--on-top); padding-top: max(4px, env(safe-area-inset-top)); }
 /* The top half is turned around for someone sitting opposite; see turn.js. */
-main[data-turned] ~ .notice section[data-side=top] { transform: rotate(180deg); padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-top)); }
-.notice section[data-side=bottom] { --back: var(--bottom); --ink: var(--on-bottom); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+main[data-turned] ~ .notice section[data-side=top] { transform: rotate(180deg); padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-top)); }
+.notice section[data-side=bottom] { --back: var(--bottom); --ink: var(--on-bottom); padding-bottom: max(4px, env(safe-area-inset-bottom)); }
 
 .notice ul {
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
   align-content: safe center;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
   margin: 0;
   padding: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
   list-style: none;
-  font-size: .94rem;
+  font-size: calc(.94rem * var(--fit, 1)); /* notice.js */
   line-height: 1.25;
   --above: 0px; --below: 0px;
   -webkit-mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
@@ -60,8 +60,8 @@ main[data-turned] ~ .notice section[data-side=top] { transform: rotate(180deg); 
 .notice ul[data-above] { --above: 24px; }
 .notice ul[data-below] { --below: 32px; }
 .notice ul:focus-visible { outline-width: 3px; outline-offset: -3px; }
-.notice li { display: flex; align-items: center; gap: 12px; }
-.notice li svg { flex: none; width: 30px; height: 30px; }
+.notice li { display: flex; align-items: center; gap: 10px; }
+.notice li svg { flex: none; width: 28px; height: 28px; }
 .notice li span { min-width: 0; overflow-wrap: break-word; text-wrap: pretty; }
 .notice :lang(ar) li, .notice :lang(fa) li, .notice :lang(hi) li { line-height: 1.4; }
 
@@ -86,7 +86,7 @@ main[data-turned] ~ .notice section[data-side=top] { transform: rotate(180deg); 
 
 @media (min-width: 360px) and (min-height: 640px) {
   .notice section { padding-inline: 20px; }
-  .notice ul { gap: 14px; font-size: 1.25rem; }
+  .notice ul { gap: 14px; font-size: calc(1.25rem * var(--fit, 1)); }
   .notice li { gap: 16px; }
   .notice li svg { width: 38px; height: 38px; }
 }
@@ -101,5 +101,5 @@ main[data-turned] ~ .notice section[data-side=top] { transform: rotate(180deg); 
   .notice[open] { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr); }
   .notice-seam { padding: 0; background: linear-gradient(90deg, var(--top) 50%, var(--bottom) 50%); }
   .accept { flex-direction: column; gap: 4px; padding: 12px; font-size: min(1.1875rem, 3.4vw); }
-  .notice ul { font-size: min(.94rem, 3.6vw); } /* the halves are narrow */
+  .notice ul { font-size: calc(min(.94rem, 3.6vw) * var(--fit, 1)); } /* the halves are narrow */
 }

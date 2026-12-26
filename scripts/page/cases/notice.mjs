@@ -23,11 +23,11 @@ const hostedBy = (hosted) => (page) => page.route("**/api/languages", (route) =>
   json: {languages: written.map((code) => ({code, voices: []})), voices_known: true, hosted},
 }));
 
-const local = ["notSaved", "mistakes", "computerVoice"];
-const hosted = (message) => ["notSaved", message, "mistakes", "computerVoice"];
+const local = ["translates", "notSaved", "mistakes", "computerVoice"];
+const hosted = (message) => ["translates", "notSaved", message, "mistakes", "computerVoice"];
 
 /** Fails if the button or a sentence is cut off or can't be reached. */
-async function checkNotice(page) {
+export async function checkNotice(page) {
   const found = await page.evaluate(() => {
     const box = (e) => e.getBoundingClientRect().toJSON();
     const root = document.scrollingElement;
@@ -101,6 +101,7 @@ export default {
         await shot(page, `notice-${name.replace(" ", "-")}-${by}`);
         if (name === "small") {
           await page.evaluate(() => { document.documentElement.style.fontSize = "17px"; }); // an iPhone's usual size
+          await page.waitForTimeout(100); // the text gets its size again
           assert.ok(await checkNotice(page) <= 1, `${by}: not everything is in sight on an iPhone`);
         }
         await largerText(page);
@@ -237,7 +238,7 @@ export default {
     await accept(page).waitFor();
     const named = page.getByRole("dialog", {name: `${text("es", "about")} ${text("en", "about")}`});
     assert.equal(await named.count(), 1);
-    assert.equal(await named.getByRole("listitem").count(), 6);
+    assert.equal(await named.getByRole("listitem").count(), 8);
     assert.equal(await named.getByRole("list").count(), 2);
     assert.ok(await dialog(page).evaluate((e) => e === document.activeElement), "reading does not start at the top");
     // Nothing behind it can be reached, and Escape does not get around it.

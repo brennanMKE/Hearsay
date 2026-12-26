@@ -18,8 +18,8 @@ const until = async (done, what) => {
   }
   assert.fail(`waited too long for ${what}`);
 };
-const iPhone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
-const android = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36";
+export const iPhone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+export const android = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36";
 /** The message of each half, or null: [top, bottom]. */
 const shown = (page) => page.evaluate(() => ["top", "bottom"].map((side) => {
   const {hidden, dataset} = document.querySelector(`.half[data-side=${side}] .problem`);
@@ -61,7 +61,7 @@ const mute = (voiceCode) => ({interpreting: {state: "idle", voiceCode, voice: vo
 // Arabic speaks in the top half, and English listens in the bottom half, which
 // is the phone owner's. Each row: what happened, what the two halves say, and
 // where there is a button or a link.
-const table = [
+export const table = [
   ["nothing heard", heard("nothing_heard"), ["nothingHeard", null]],
   ["microphone refused", heard("microphone_refused"), ["theyFix", "refused"]],
   ["microphone unsupported", heard("microphone_unsupported"), ["theyFix", "otherBrowser"]],
@@ -89,7 +89,7 @@ const table = [
 ];
 
 /** Puts a state into the page, as its own modules would report it. */
-async function put(page, {listening = {}, interpreting, turn, translation}) {
+export async function put(page, {listening = {}, interpreting, turn, translation}) {
   await page.evaluate(async ({listening: heard, interpreting: made, turn, translation, quietHalf, original}) => {
     const {conversation, listening, interpreting} = await import("/app.js");
     conversation.empty();
@@ -102,7 +102,7 @@ async function put(page, {listening = {}, interpreting, turn, translation}) {
 }
 
 /** Fails if a message or its button is cut off, too small or over something else. */
-async function checkLayout(page, name) {
+export async function checkProblems(page, name) {
   const bad = await page.evaluate(() => {
     const found = [];
     const box = (e) => e.getBoundingClientRect();
@@ -154,7 +154,7 @@ export default {
       }
       if (state.interpreting?.late) assert.equal(await note(page, "bottom").isVisible(), true, "the dots are gone");
       if (state.translation) assert.equal(await words(page, "bottom").textContent(), said.en.short, name);
-      await checkLayout(page, name);
+      await checkProblems(page, name);
       await shot(page, `problem-${name.replaceAll(" ", "-")}`);
     }
     await put(page, {});
@@ -175,7 +175,7 @@ export default {
         await put(page, state);
         if (larger) for (const size of await page.locator(".size").all()) { await size.click(); await size.click(); }
         await page.waitForTimeout(50);
-        await checkLayout(page, `${phone}: ${name}`);
+        await checkProblems(page, `${phone}: ${name}`);
         // How to allow the microphone is in sight at once, on the smallest iPhone too.
         if (!larger) assert.equal(await page.locator(".problem-text[data-below]").count(), 0, `${phone}: ${name}: people have to scroll`);
         await shot(page, `problem-${phone}-${name.replaceAll(" ", "-")}`);
@@ -402,7 +402,7 @@ export default {
         if (largest) for (const side of ["top", "bottom"]) for (let i = 0; i < 2; i++) await half(page, side).locator(".size").click();
         assert.deepEqual(await shown(page), wanted);
         assert.equal(await wave.isVisible(), true);
-        await checkLayout(page, `${name}: ${what}, before`);
+        await checkProblems(page, `${name}: ${what}, before`);
         if (what === "down") assert.equal(await problem(page, "top").locator("[data-below]").count(), 0, `${name}: the button leaves the message no room`);
         await shot(page, `problem-wave-${name}-${what}`);
         await wave.click();
@@ -410,7 +410,7 @@ export default {
         assert.deepEqual(await shown(page), [null, wanted[1]], "the message covers the introduction");
         assert.equal(await list.isVisible(), true);
         assert.ok(await list.evaluate((e) => e.clientHeight) > 60, "the introduction has no room");
-        await checkLayout(page, `${name}: ${what}, during`);
+        await checkProblems(page, `${name}: ${what}, during`);
         await shot(page, `problem-introducing-${name}-${what}`);
         await page.waitForTimeout(450);
         await wave.click();

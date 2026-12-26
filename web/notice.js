@@ -1,5 +1,6 @@
-// The notice: what happens to the words, that there are mistakes, and that the
-// voice is a computer. Both people read it at once, each in their own half.
+// The notice: what the phone does, what happens to the words, that there are
+// mistakes, and that the voice is a computer. Both people read it at once, each
+// in their own half.
 //
 // It comes by itself before the first conversation on a phone, and any time
 // from the information symbol, for somebody who is handed the phone. The phone
@@ -19,9 +20,13 @@ const patience = 4000; // ms until it says "may be sent" instead of waiting
 const doubleTap = 400;
 
 const sent = {none: [], anthropic: ["sentToAnthropic"], company: ["sentToCompany"], unknown: ["maybeSent"]};
+// In a long language the sentences may be this much smaller, if all of them are
+// then in sight.
+const smaller = [1, .96, .92, .88, .85];
+
 /** The symbol of index.html beside each sentence. */
 export const symbols = {
-  notSaved: "not-saved", sentToAnthropic: "company", sentToCompany: "company", maybeSent: "company",
+  translates: "translates", notSaved: "not-saved", sentToAnthropic: "company", sentToCompany: "company", maybeSent: "company",
   mistakes: "mistakes", computerVoice: "computer-voice",
 };
 
@@ -29,7 +34,7 @@ export const symbols = {
  * The sentences of the notice, in order, as messages of strings.js. by is what
  * translatedBy() of offers.js says; before that is known, "unknown" is right.
  */
-export const noticeMessages = (by = "unknown") => ["notSaved", ...sent[by], "mistakes", "computerVoice"];
+export const noticeMessages = (by = "unknown") => ["translates", "notSaved", ...sent[by], "mistakes", "computerVoice"];
 
 /**
  * @param {Document} page
@@ -80,8 +85,8 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
     clearTimeout(waiting);
     if (by === undefined) waiting = setTimeout(() => { if (by === undefined) write("unknown"); }, patience);
     for (const list of Object.values(lists)) {
+      fit(list);
       list.scrollTop = 0;
-      showEnds(list);
     }
     onOpen({asked});
   }
@@ -108,7 +113,7 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
       half.querySelector("h2").textContent = say(languages[side], "about");
       lists[side].replaceChildren(...messages.map((message) => sentence(languages[side], message)));
       for (const item of lists[side].children) sizes.observe(item);
-      showEnds(lists[side]);
+      fit(lists[side]);
     }
     accept.hidden = by === undefined;
     dialog.setAttribute("aria-busy", String(by === undefined));
@@ -139,7 +144,22 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
     }
   }
 
-  const sizes = new ResizeObserver(() => { for (const list of Object.values(lists)) showEnds(list); });
+  /** All in sight if possible. If not, as for very large text, they scroll at the usual size. */
+  function fit(list) {
+    const fits = (size) => {
+      list.style.setProperty("--fit", size);
+      return list.scrollHeight <= list.clientHeight;
+    };
+    if (!smaller.some(fits)) list.style.setProperty("--fit", 1);
+    showEnds(list);
+  }
+
+  // In the next frame, because it changes the sizes that are watched.
+  let fitting = 0;
+  const sizes = new ResizeObserver(() => {
+    cancelAnimationFrame(fitting);
+    fitting = requestAnimationFrame(() => { for (const list of Object.values(lists)) fit(list); });
+  });
   for (const list of Object.values(lists)) {
     sizes.observe(list);
     list.addEventListener("scroll", () => showEnds(list), {passive: true});

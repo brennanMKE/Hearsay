@@ -135,7 +135,7 @@ Two people share one phone. Neither Shotcaller nor Family Help Desk has solved t
 - **The servers do one request at a time,** queue four, then answer 503 `busy`. Try the next server.
 - **Mouthpiece has one voice in nine of the 14 languages,** so a choice of female or male isn't always possible.
 - **Mouthpiece doesn't notice text in the wrong language.** Korean text sent as English came back as nonsense, with a normal 200 answer. Always send the target language, and check that the translator really answered in it.
-- **Voices were checked by machine, not by ear.** All 14 languages could be transcribed again, but nobody has reported listening to the 12 besides English and Korean. Have a speaker of each language listen before offering it.
+- **Voices were checked by machine, not by ear.** All 14 languages could be transcribed again, but nobody has reported listening to the 12 besides English and Korean. Have a speaker of each language listen before offering it. For now all 14 are offered unchecked, page text and voices, as a default until Brennan decides (0005). [Languages](languages.md) lists what was checked.
 - **Read the languages and voices from Mouthpiece's `/v1/info`** instead of fixing the list in code. Versions before 0.2.0 speak only English and Korean.
 - **Try it with real speakers in the first days.** Both projects did this late and wished they hadn't.
 

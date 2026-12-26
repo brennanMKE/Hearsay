@@ -506,7 +506,7 @@ func TestNobodyGetsInBeforeTheProviderAnswers(t *testing.T) {
 
 func TestPagesAreInTheBrowsersLanguage(t *testing.T) {
 	for header, want := range map[string]string{
-		"": "en", "es": "es", "es-MX,es;q=0.9,en;q=0.8": "es", "ar-EG": "ar", "fr-FR,ar;q=0.5": "ar", "fr": "en",
+		"": "en", "es": "es", "es-MX,es;q=0.9,en;q=0.8": "es", "ar-EG": "ar", "fr-FR,ar;q=0.5": "fr", "zh-Hant-TW": "zh", "sv,ar;q=0.5": "ar", "sv": "en",
 		"en;q=0.1, es;q=0.7": "es", "es;q=0": "en", "AR": "ar", ";;q=,": "en", "es;q=x": "en",
 	} {
 		if got := signin.WordsFor(header); got != want {

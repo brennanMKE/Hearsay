@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import {said} from "../said.mjs";
 import {stored} from "../stored.mjs";
-import {fourteen} from "./choose.mjs";
 import {checkLayout} from "./screen.mjs";
 
 const small = {width: 320, height: 568};
@@ -121,7 +120,7 @@ Object.assign(cases, {
   },
 
   async "a turned half: its list of languages, scrolling and keyboard"({open, say, shot}) {
-    const page = await open({...small, prepare: fourteen});
+    const page = await open({...small});
     await page.waitForLoadState("networkidle");
     await turn(page).click();
     await say(page, "bottom", said.en.answer, said.es.long);

@@ -12,7 +12,9 @@ Hearsay is a voice interpreter for people who don't share a language. [Earshot](
 
 The first time, each person taps their language. A link can choose both, the top half first: `http://127.0.0.1:8790/?languages=es-en`. The phone remembers the two languages, that the notice was accepted and whether the top half is turned around, and nothing else.
 
-Before the first conversation, a notice says in both languages that Hearsay saves nothing, that it makes mistakes, and that the voice is a computer. If a translator in the settings is not on this computer or a private network, the notice also says that the words are sent to a company. The information symbol opens it again. For somebody who is handed the phone, a wave button on the top half says the same sentences aloud in their language, until the conversation starts.
+Before the first conversation, a notice says in both languages that the phone translates, that Hearsay saves nothing, that it makes mistakes, and that the voice is a computer. If a translator in the settings is not on this computer or a private network, the notice also says that the words are sent to a company. The information symbol opens it again. For somebody who is handed the phone, a wave button on the top half says the same sentences aloud in their language, until the conversation starts.
+
+The page is written in 14 languages, but nobody who speaks them has read the text yet. See [Languages](docs/languages.md) for what was checked, and how to check one.
 
 - `-addr` changes the address. Keep it on this computer, with an HTTPS proxy in front for phones.
 - `-host hearsay.example.com` is the name that people open. Other names are refused. The proxy must pass on the `Host` header unchanged.

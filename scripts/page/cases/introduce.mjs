@@ -21,7 +21,7 @@ const until = async (done, what) => {
   }
   assert.fail(`waited too long for ${what}`);
 };
-const local = (language) => ["notSaved", "mistakes", "computerVoice"].map((message) => text(language, message));
+const local = (language) => ["translates", "notSaved", "mistakes", "computerVoice"].map((message) => text(language, message));
 const answered = (page) => page.waitForFunction(async () => (await import("/offers.js")).translatedBy() !== undefined);
 const calmly = (page) => page.waitForTimeout(450); // longer than a second tap by accident
 const sound = (seconds) => ({status: 200, type: "audio/wav", body: silence(seconds)});
@@ -63,7 +63,7 @@ const cases = {
     assert.equal(await words(page).isVisible(), false);
     assert.equal(await wave(page).getAttribute("aria-label"), text("ar", "finish"));
     await shot(page, "introduction-speaking");
-    await until(async () => await heard(page) === 3, "the last sentence");
+    await until(async () => await heard(page) === 4, "the last sentence");
     await until(async () => !await list(page).isVisible(), "the end");
     assert.deepEqual(asked(servers).map(({text, language}) => [text, language]), local("ar").map((text) => [text, "ar"]));
     assert.equal(await words(page).textContent(), text("ar", "prompt"));
@@ -71,8 +71,8 @@ const cases = {
     // Again, from memory, also after a conversation.
     await page.evaluate(async () => (await import("/app.js")).conversation.empty());
     await wave(page).click();
-    await until(async () => await heard(page) === 6, "all of it again");
-    assert.equal(asked(servers).length, 3, "it asked for the sound again");
+    await until(async () => await heard(page) === 8, "all of it again");
+    assert.equal(asked(servers).length, 4, "it asked for the sound again");
     assert.equal(await page.evaluate(() => elements.size), 1, "it used more than one audio element");
   },
 
@@ -165,8 +165,8 @@ const cases = {
       await page.evaluate(async (top) => (await import("/app.js")).conversation.setLanguages({top, bottom: "en"}), language);
       texts.length = 0;
       await wave(page).click();
-      await until(() => texts.length === 4, "all four");
-      assert.deepEqual(texts, ["notSaved", "sentToAnthropic", "mistakes", "computerVoice"].map((message) => ({text: text(language, message), language})));
+      await until(() => texts.length === 5, "all five");
+      assert.deepEqual(texts, ["translates", "notSaved", "sentToAnthropic", "mistakes", "computerVoice"].map((message) => ({text: text(language, message), language})));
     }
   },
 
@@ -204,7 +204,7 @@ for (const [name, viewport] of Object.entries(phones)) {
         await shot(page, `${file}-before`);
         const from = await heard(page); // before the tap, or the first may already count
         await wave(page).click();
-        for (const i of [1, 2, 3, 4]) {
+        for (const i of [1, 2, 3, 4, 5]) {
           let seen; // in the moment that it is spoken
           await until(async () => (seen = await inSight(page, i - 1, from + i)) !== undefined, `sentence ${i}`);
           assert.ok(seen, `sentence ${i} is spoken out of sight, ${file}`);
