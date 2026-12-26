@@ -79,7 +79,34 @@ Put it behind one small interface, `Translate(ctx, text, from, to)`, that calls 
 | Translation, whole reply | 0.24–0.41 s median | qwen3-vl-30b on an M4 Pro; see "Models measured" |
 | First sound of a short sentence | about 0.1 s | Shotcaller, M4 Pro |
 
+These are separate measurements. See "Whole turns measured" for all the steps together.
+
 Proposed target: the translation is heard within 3 seconds of the last word. That leaves about 1 second for translating and the network. With tap to talk, the second tap ends the turn, so the wait for a pause drops out.
+
+### Whole turns measured
+
+2026-12-25, with `cmd/interpret`: a recording into English speech, on an M4 Pro. qwen3-vl-30b ran on the same Mac. Medians of three runs, one request at a time, with the language given:
+
+| Clip | Length | Listen | Translate | Speak, all | First sound | Slowest first sound |
+|---|---|---|---|---|---|---|
+| Spanish, short | 2.0 s | 1.08 s | 0.53 s | 0.19 s | 1.88 s | 2.04 s |
+| Spanish, with a time | 2.2 s | 1.55 s | 0.49 s | 0.19 s | 2.23 s | 2.35 s |
+| Spanish, longer | 11.0 s | 1.82 s | 0.93 s | 0.51 s | 2.99 s | 3.03 s |
+| Korean, short | 1.7 s | 1.06 s | 0.55 s | 0.16 s | 1.77 s | 2.23 s |
+| Korean, with a time | 2.9 s | 1.56 s | 0.51 s | 0.20 s | 2.27 s | 2.30 s |
+| Korean, longer | 8.8 s | 1.77 s | 0.82 s | 0.48 s | 2.81 s | 2.85 s |
+| Ukrainian, short | 2.0 s | 1.07 s | 0.57 s | 0.20 s | 1.84 s | 1.87 s |
+| Ukrainian, with a time | 2.9 s | 1.09 s | 0.51 s | 0.19 s | 1.79 s | 2.31 s |
+| Ukrainian, longer | 12.1 s | 1.89 s | 0.89 s | 0.53 s | 3.03 s | 3.04 s |
+
+First sound counts from sending the recording, which is the end of the clip, until the first sentence is ready to play.
+
+- **The 3 second target is met for short turns, and not reliably for longer ones.** Turns of 2 to 3 seconds took 2.35 s at most. Turns of 9 to 12 seconds took 2.8 to 3.0 s, and 4 of 27 turns went just over 3 s. The phone's network and starting the sound come on top, so longer turns will miss it.
+- **Listening takes more than half of the wait.** Detecting the language seems to add about 1 s: three clips, run once each, took 2.65, 3.34 and 3.94 s to the first sound. Two buttons, one per language, avoid that.
+- Three seconds of silence were found to be nothing in 0.2 s, or 0.6 s without a language.
+- **A misheard time gives no warning.** Earshot wrote "о чверть на шосту" (5:15) as "от шверць на шосту", and the translation said "around six". The check for clock times sees only what Earshot wrote. The other times came through right.
+
+These were macOS voices, reading clearly in silence. **Real speech is harder**, so expect more mistakes, and perhaps other times. Nobody who speaks these languages has judged the translations.
 
 Translate whole turns first. Translating at each pause is faster, but word order differs so much between, say, Korean and English that half a sentence often can't be translated correctly.
 

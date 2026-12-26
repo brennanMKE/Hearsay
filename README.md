@@ -4,7 +4,15 @@ Speak your language, and the other person reads and hears it in theirs.
 
 Hearsay is a voice interpreter for people who don't share a language. [Earshot](https://github.com/brennanMKE/Earshot) writes down what someone says, a language model translates it, and [Mouthpiece](https://github.com/brennanMKE/Mouthpiece) says it aloud. The voice is computer-generated.
 
-**Status:** early. It can translate text, but there is no voice and no page yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
+**Status:** early. It can take a recording to a spoken translation on the command line. There is no page yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
+
+## Interpret a recording
+
+`go run ./cmd/interpret -from es -to en clip.wav` writes down what was said, translates it, speaks the translation, and reports how long each step took. It uses the servers in the [settings](#settings).
+
+- Give several recordings to get a table of times. WAV with 16-bit samples works with every Earshot. A recording can be up to 4 MiB, about 2 minutes.
+- Without `-from`, Earshot detects the language. Without `-to`, it is English.
+- The words are only printed, and the sound is thrown away. `-save <folder>` keeps the sound there.
 
 ## Measure a translation model
 

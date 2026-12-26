@@ -132,12 +132,12 @@ func (s *Server) Translate(ctx context.Context, r Request) (Result, error) {
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return Result{}, err
+		return Result{}, unanswered(ctx, err)
 	}
 	defer resp.Body.Close()
 	data, err = io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return Result{}, err
+		return Result{}, unanswered(ctx, err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		// The body is left out: a server may repeat what the person said.

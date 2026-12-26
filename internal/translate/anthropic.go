@@ -155,12 +155,12 @@ func (a *Anthropic) Translate(ctx context.Context, r Request) (Result, error) {
 	req.Header.Set("Authorization", "Bearer "+a.Key)
 	resp, err := cmp.Or(a.Client, http.DefaultClient).Do(req)
 	if err != nil {
-		return Result{}, err
+		return Result{}, unanswered(ctx, err)
 	}
 	defer resp.Body.Close()
 	data, err = io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return Result{}, err
+		return Result{}, unanswered(ctx, err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return Result{}, answerError(resp, data)
