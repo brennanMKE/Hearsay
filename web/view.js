@@ -10,8 +10,10 @@ const promptSize = 2.25; // rem
  * @param {Document} page
  * @param {{onTalk: (side: string) => void, onClear: () => void,
  *   onName: (side: string) => void}} taps
- * @returns {{draw: (conversation: object, prompts?: object) => void}} prompts has
- *   a side's message from strings.js, if it is shown instead of the latest turn
+ * @returns {{draw: (conversation: object, prompts?: object) => void,
+ *   enlarge: (side: string, larger: number) => void}} prompts has a side's
+ *   message from strings.js, if it is shown instead of the latest turn. larger
+ *   is how many times larger than usual a side's words are.
  */
 export function createView(page, {onTalk, onClear, onName}) {
   const halves = Object.fromEntries(sides.map((side) => [side, createHalf(page, side, onTalk, onName)]));
@@ -40,6 +42,7 @@ export function createView(page, {onTalk, onClear, onName}) {
       for (const side of sides) halves[side].draw(languages[side], conversation.latest, ready ? prompts[side] : "other", ready);
       drawClear(conversation);
     },
+    enlarge: (side, larger) => halves[side].enlarge(larger),
   };
 }
 
@@ -52,7 +55,9 @@ function createHalf(page, side, onTalk, onName) {
   let shown; // what is drawn, so that the same words keep their place
   let last = {}; // {id, text} of the turn that is drawn
 
-  const resize = () => fit(box, words, "prompt" in words.dataset ? promptSize : undefined);
+  let larger = 1;
+
+  const resize = () => fit(box, words, "prompt" in words.dataset ? promptSize : undefined, larger);
 
   talk.addEventListener("click", () => onTalk(side));
   name.addEventListener("click", () => onName(side));
@@ -61,6 +66,13 @@ function createHalf(page, side, onTalk, onName) {
 
   return {
     talk,
+    enlarge(by) {
+      if (by === larger) return;
+      larger = by;
+      const read = box.scrollTop / box.scrollHeight; // about the same words stay in sight
+      resize();
+      box.scrollTop = read * box.scrollHeight;
+    },
     /** ready: both sides have a language, so that people can talk. */
     draw(language, latest, prompt = latest ? undefined : "prompt", ready) {
       talk.hidden = !ready;

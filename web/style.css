@@ -172,14 +172,14 @@ main {
 .again[data-wanted] { width: 60px; height: 60px; border-color: var(--ink); background: var(--ink); color: var(--back); }
 .again[data-wanted] svg { width: 34px; height: 34px; }
 
-.seam { display: grid; place-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
+.seam { display: grid; grid-template-columns: minmax(56px, 1fr) auto minmax(56px, 1fr); align-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
 .clear {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  max-width: calc(100vw - 32px);
-  padding: 4px 18px;
+  grid-area: 1 / 2;
+  padding: 4px 16px;
   border: 0;
   border-radius: 22px;
   background: var(--pill);
@@ -189,6 +189,51 @@ main {
   font-weight: 600;
 }
 .clear svg { flex: none; width: 1.3em; height: 1.3em; }
+
+/* How a person reads their half: the size of the text, in steps. The letter is
+   from their own script. In px, because it is a symbol. */
+.reader { display: grid; justify-items: start; }
+.size {
+  display: grid;
+  place-content: center start;
+  gap: 3px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.size-letters { display: flex; align-items: baseline; justify-content: center; gap: 2px; font: 700 14px/24px ui-rounded, system-ui, sans-serif; }
+.size-letters :last-child { font-size: 23px; }
+.size-steps { display: flex; justify-content: center; gap: 4px; }
+.size-steps i { width: 6px; height: 6px; border: 1.5px solid; border-radius: 50%; }
+.size-steps i[data-on] { background: currentColor; }
+
+/* Turning the top half around, for someone sitting opposite. The first column
+   of the strip is free. Inside a turned half, its bottom is the top of the
+   phone, and its left is the right. */
+.turn {
+  display: grid;
+  grid-area: 1 / 3;
+  place-items: center;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  margin-right: max(8px, env(safe-area-inset-right));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--on-pill);
+}
+.turn svg { width: 30px; height: 30px; }
+[data-turned] :is(.half, .choice, .clear span)[data-side=top] { transform: rotate(180deg); }
+[data-turned] .half[data-side=top] {
+  flex-direction: column-reverse;
+  padding: 0 max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right));
+}
+[data-turned] .choice[data-side=top] { padding: 8px max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)); }
 
 /* Choosing a language, over a half and the middle. The grid area is what the
    panel is placed in, and it takes no room itself. */
@@ -223,7 +268,7 @@ main {
   margin: 4px 0 0;
   padding: 0;
   list-style: none;
-  font-size: .94rem; /* 14 fit in three columns on the smallest iPhone */
+  font-size: min(calc(.94rem * var(--larger, 1)), max(.94rem, 10vw)); /* 14 fit in three columns on the smallest iPhone */
 }
 .choices li { display: grid; }
 .choices button {
@@ -242,16 +287,16 @@ main {
 .choices button:focus-visible, .round:focus-visible { outline-width: 3px; outline-offset: -5px; }
 .choices button[aria-current]:focus-visible { outline-color: var(--back); }
 @media (min-width: 360px) and (min-height: 640px) {
-  .choices { gap: 6px; font-size: 1.1875rem; }
+  .choices { gap: 6px; font-size: min(calc(1.1875rem * var(--larger, 1)), max(1.1875rem, 10vw)); }
   .choices button { min-height: 52px; }
 }
 /* Few names have room to be large, one above the other. */
-.choices[data-few] { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 8px; font-size: 1.25rem; }
+.choices[data-few] { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 8px; font-size: min(calc(1.25rem * var(--larger, 1)), max(1.25rem, 12vw)); }
 .choices[data-few] button { min-height: 52px; }
 .choices[data-above] { --above: 16px; }
 .choices[data-below] { --below: 16px; }
 
-.choice-question { display: grid; flex: 1; justify-items: center; align-content: safe center; gap: 12px; min-height: 0; overflow: hidden auto; text-align: center; font-size: min(1.25rem, 8vw); }
+.choice-question { display: grid; flex: 1; justify-items: center; align-content: safe center; gap: 12px; min-height: 0; overflow: hidden auto; text-align: center; font-size: min(calc(1.25rem * var(--larger, 1)), calc(8vw + (var(--larger, 1) - 1) * 4vw)); overflow-wrap: break-word; }
 .choice-question p { margin: 0; }
 .choice-name { font-size: 1.4em; font-weight: 700; }
 .choice-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -261,8 +306,9 @@ main {
 button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 button:active { transform: scale(.95); }
 :focus-visible { outline: 4px solid var(--ink, var(--on-pill)); outline-offset: 3px; }
+.size:focus-visible { outline-width: 3px; outline-offset: 0; }
 .speech:focus-visible { outline-offset: -4px; }
-.clear:focus-visible { outline-color: var(--on-pill); outline-offset: -7px; outline-width: 3px; }
+.clear:focus-visible, .turn:focus-visible { outline-color: var(--on-pill); outline-offset: -7px; outline-width: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
   button { transition: transform .1s; }
@@ -280,7 +326,7 @@ button:active { transform: scale(.95); }
 }
 @media (forced-colors: active) {
   .half[data-side=bottom] { border-top: 2px solid; }
-  .talk, .clear { border: 2px solid; }
+  .talk, .clear, .turn { border: 2px solid; }
   .note i { background: CanvasText; }
   .choices button[aria-current] { border-width: 5px; }
 }
@@ -297,5 +343,9 @@ button:active { transform: scale(.95); }
   [data-two-lists] .choice[data-side=top] { grid-area: 1 / 1 / 2 / 2; }
   [data-two-lists] .choice[data-side=bottom] { grid-area: 1 / 3 / 2 / 4; }
   .seam { background: linear-gradient(90deg, var(--top) 50%, var(--bottom) 50%); }
-  .clear { flex-direction: column; padding: 12px; }
+  .name { font-size: min(1.25rem, 3vw); }
+  .seam { grid-template: minmax(56px, 1fr) auto minmax(56px, 1fr) / auto; justify-items: center; }
+  .clear { grid-area: 2 / 1; flex-direction: column; padding: 12px; }
+  .turn { grid-area: 3 / 1; place-self: end center; margin: 0 8px max(8px, env(safe-area-inset-bottom)); }
+  [data-turned] .half[data-side=top] { padding: max(12px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) var(--edge); }
 }

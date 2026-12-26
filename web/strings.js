@@ -5,6 +5,7 @@
 // checked: whether somebody who speaks the language has read its text. So far
 // nobody has. To add a language, add it here with every message. The sentences
 // from notSaved on are the notice; keep them short enough to be spoken too.
+// letter is one that its readers know well: it is the symbol for the text size.
 
 const written = {
   en: {
@@ -14,6 +15,7 @@ const written = {
       choose: "Choose your language", other: "The other person chooses their language", loses: "This clears the conversation",
       back: "Back", retry: "Try again", failed: "The languages did not load",
       wait: "Wait…", speakNow: "Speak now", finish: "Finish",
+      letter: "A", size: "Text size", turn: "Turn the top half around",
       translating: "Translating…", notTranslated: "Not translated", mayBeWrong: "This may be wrong", hearAgain: "Hear it again",
       about: "About Hearsay", understood: "OK",
       notSaved: "Hearsay does not save what you say.",
@@ -31,6 +33,7 @@ const written = {
       choose: "Elija su idioma", other: "La otra persona elige su idioma", loses: "Se borrará la conversación",
       back: "Volver", retry: "Intentar de nuevo", failed: "No se pudieron cargar los idiomas",
       wait: "Espere…", speakNow: "Hable ahora", finish: "Terminar",
+      letter: "A", size: "Tamaño del texto", turn: "Girar la mitad de arriba",
       translating: "Traduciendo…", notTranslated: "No se tradujo", mayBeWrong: "Esto puede estar mal", hearAgain: "Escuchar de nuevo",
       about: "Acerca de Hearsay", understood: "Entendido",
       notSaved: "Hearsay no guarda lo que usted dice.",
@@ -48,6 +51,7 @@ const written = {
       choose: "اختر لغتك", other: "يختار الشخص الآخر لغته", loses: "سيتم مسح المحادثة",
       back: "رجوع", retry: "حاول مرة أخرى", failed: "تعذّر تحميل اللغات",
       wait: "انتظر…", speakNow: "تكلّم الآن", finish: "إنهاء",
+      letter: "ع", size: "حجم النص", turn: "أدر النصف العلوي",
       translating: "جارٍ الترجمة…", notTranslated: "لم تتم الترجمة", mayBeWrong: "قد يكون هذا خطأ", hearAgain: "استمع مرة أخرى",
       about: "حول Hearsay", understood: "حسنًا",
       notSaved: "لا يحفظ Hearsay ما تقوله.",

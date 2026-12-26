@@ -1,10 +1,9 @@
 /* The notice of notice.js, and the information symbol that opens it. The colors
    are in style.css. */
 
-/* The symbol is at the end of the middle. The clear button stays centered. */
-.seam { grid-template-columns: 44px minmax(0, 1fr) 44px; padding: 0 max(4px, env(safe-area-inset-right)) 0 max(4px, env(safe-area-inset-left)); }
-.seam .clear { grid-area: 1 / 2; max-width: 100%; }
-.about { display: grid; grid-area: 1 / 3; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--on-pill); }
+/* The symbol is at the start of the middle, across from the one that turns the
+   top half. The clear button stays centered. */
+.about { display: grid; grid-area: 1 / 1; margin: 0 6px 0 max(6px, env(safe-area-inset-left)); place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--on-pill); }
 .about svg { width: 30px; height: 30px; border-radius: 50%; background: var(--pill); }
 .about:focus-visible { outline: none; }
 .about:focus-visible svg { outline: 3px solid var(--on-pill); outline-offset: -5px; }
@@ -36,6 +35,8 @@
   color: var(--ink);
 }
 .notice section[data-side=top] { --back: var(--top); --ink: var(--on-top); padding-top: max(6px, env(safe-area-inset-top)); }
+/* The top half is turned around for someone sitting opposite; see turn.js. */
+main[data-turned] ~ .notice section[data-side=top] { transform: rotate(180deg); padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-top)); }
 .notice section[data-side=bottom] { --back: var(--bottom); --ink: var(--on-bottom); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 
 .notice ul {
@@ -96,9 +97,7 @@
 
 /* A phone on its side. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .seam { grid-template: 44px minmax(0, 1fr) 44px / auto; padding: max(4px, env(safe-area-inset-top)) 0 max(4px, env(safe-area-inset-bottom)); }
-  .seam .clear { grid-area: 2 / 1; }
-  .about { grid-area: 3 / 1; }
+  .about { grid-area: 1 / 1; place-self: start center; margin: max(6px, env(safe-area-inset-top)) 0 0; }
   .notice[open] { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr); }
   .notice-seam { padding: 0; background: linear-gradient(90deg, var(--top) 50%, var(--bottom) 50%); }
   .accept { flex-direction: column; gap: 4px; padding: 12px; font-size: min(1.1875rem, 3.4vw); }

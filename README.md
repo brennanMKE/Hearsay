@@ -10,7 +10,7 @@ Hearsay is a voice interpreter for people who don't share a language. [Earshot](
 
 `go run ./cmd/hearsay` serves the page at `http://127.0.0.1:8790`. It uses the servers in the [settings](#settings).
 
-The first time, each person taps their language. A link can choose both, the top half first: `http://127.0.0.1:8790/?languages=es-en`. The phone remembers the two languages, and that the notice was accepted, and nothing else.
+The first time, each person taps their language. A link can choose both, the top half first: `http://127.0.0.1:8790/?languages=es-en`. The phone remembers the two languages, that the notice was accepted and whether the top half is turned around, and nothing else.
 
 Before the first conversation, a notice says in both languages that Hearsay saves nothing, that it makes mistakes, and that the voice is a computer. If a translator in the settings is not on this computer or a private network, the notice also says that the words are sent to a company. The information symbol opens it again.
 

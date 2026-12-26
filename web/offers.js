@@ -28,15 +28,6 @@ export async function offeredLanguages() {
   }
 }
 
-/** The codes of the languages on offer. Throws if there is no usable answer. */
-export async function offeredLanguages() {
-  const answer = await fetch("api/languages", {signal: AbortSignal.timeout(patience)});
-  if (!answer.ok) throw new Error("no languages");
-  const {languages, voices_known: known} = await answer.json();
-  if (known) voices = Object.fromEntries(languages.map(({code, voices}) => [code, voices]));
-  return languages.map(({code}) => code);
-}
-
 /**
  * False if nothing can speak the language. If that is not known yet, it is true,
  * because speaking may still work, and this asks again for the next time.

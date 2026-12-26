@@ -31,7 +31,7 @@ const names = {
   cs: "Čeština", de: "Deutsch", fa: "فارسی", fr: "Français", hi: "हिन्दी", it: "Italiano",
   ko: "한국어", pt: "Português", ru: "Русский", uk: "Українська", zh: "中文",
 };
-async function fourteen(page) {
+export async function fourteen(page) {
   const source = readFileSync(new URL("../../../web/strings.js", import.meta.url), "utf8");
   const blank = Object.fromEntries(messages.map((message) => [message, "…"]));
   const more = Object.entries(names).map(([code, name]) =>

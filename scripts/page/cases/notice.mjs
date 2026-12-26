@@ -187,7 +187,7 @@ export default {
     assert.equal(await dialog(page).isVisible(), false);
     await say(page, "top", said.es.short, said.en.short);
     const [symbol, clear] = [await about(page).boundingBox(), await page.locator(".clear").boundingBox()];
-    assert.ok(symbol.width >= 44 && symbol.height >= 44 && symbol.x >= clear.x + clear.width && symbol.x + symbol.width <= small.width);
+    assert.ok(symbol.width >= 44 && symbol.height >= 44 && symbol.x >= 0 && symbol.x + symbol.width <= clear.x);
     assert.ok(Math.abs(clear.x + clear.width / 2 - small.width / 2) < 1, "the clear button is not in the middle");
     await shot(page, "notice-symbol");
     await about(page).click();
