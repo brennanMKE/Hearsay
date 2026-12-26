@@ -156,4 +156,4 @@ Good code to learn from in [Shotcaller](https://github.com/brennanMKE/Shotcaller
 1. Who is the first person to use it, and which language do they speak?
 2. Is a phone web page right, or should it be a desktop app like Shotcaller?
 3. May it use a hosted model if a local one isn't good or fast enough?
-4. Which license? The repo is public and has none yet. Earshot and the Kolonnade packages use MIT.
+4. Which license? **Decided: MIT,** as in Earshot and the Kolonnade packages.

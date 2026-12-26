@@ -37,3 +37,7 @@ Hearsay reads its servers from `settings.json`, in `~/Library/Application Suppor
 - A translator is an OpenAI-compatible server, or Anthropic's API if it has `"kind": "anthropic"`. That kind needs an API key, limited to one workspace.
 - Other users must not be able to read a token file: `chmod 600 earshot.token`.
 - Addresses need `https://`. Plain `http://` is allowed for this computer, private network addresses, and Tailscale, which encrypts the traffic itself.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
