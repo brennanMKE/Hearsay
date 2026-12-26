@@ -13,7 +13,7 @@ var portuguese = words{
 
 	setUp:      [3]string{"Configurar o Hearsay", "Entre ou crie uma conta. Ela será a conta proprietária, que pode convidar outras pessoas.", "Esta conta será a proprietária e poderá convidar outras pessoas."},
 	recover:    [3]string{"Voltar ao Hearsay", "Entre ou crie uma conta. Ela será uma conta proprietária, que pode convidar e remover pessoas.", "Esta conta será proprietária e poderá convidar e remover pessoas."},
-	invited:    [3]string{"Você recebeu um convite para usar o Hearsay", "Entre ou crie uma conta.", "Quer usar o Hearsay com esta conta?"},
+	invited:    [3]string{"Você recebeu um convite para usar o Hearsay", "Entre ou crie uma conta. Para uma conta nova também é preciso um código: peça-o a quem convidou você.", "Quer usar o Hearsay com esta conta?"},
 	create:     "Criar uma conta",
 	another:    "Usar outra conta",
 	beOwner:    "Tornar proprietária",

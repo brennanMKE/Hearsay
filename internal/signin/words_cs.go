@@ -13,7 +13,7 @@ var czech = words{
 
 	setUp:      [3]string{"Nastavit Hearsay", "Přihlaste se nebo si vytvořte účet. Stane se účtem vlastníka, který může zvát další lidi.", "Tento účet se stane účtem vlastníka a může zvát další lidi."},
 	recover:    [3]string{"Vrátit se do Hearsay", "Přihlaste se nebo si vytvořte účet. Stane se účtem vlastníka, který může lidi zvát a odebírat.", "Tento účet se stane účtem vlastníka a může lidi zvát a odebírat."},
-	invited:    [3]string{"Dostali jste pozvánku do Hearsay", "Přihlaste se nebo si vytvořte účet.", "Chcete používat Hearsay s tímto účtem?"},
+	invited:    [3]string{"Dostali jste pozvánku do Hearsay", "Přihlaste se nebo si vytvořte účet. Nový účet potřebuje také kód: požádejte o něj toho, kdo vás pozval.", "Chcete používat Hearsay s tímto účtem?"},
 	create:     "Vytvořit účet",
 	another:    "Použít jiný účet",
 	beOwner:    "Stát se vlastníkem",

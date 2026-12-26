@@ -77,7 +77,7 @@ Open it within an hour, sign in, and press **Become the owner**. An owner invite
 | `REGISTRATION` | What a new person needs |
 |---|---|
 | `open` | Only the invite link. Strangers can create accounts too, but an account alone gives no access to Hearsay |
-| `code` | The invite link and that server's `BOOTSTRAP_CODE`. Send them the code too |
+| `code` | The invite link and that server's `BOOTSTRAP_CODE`. Send them the code too: the invite page tells them to ask you for it |
 | `closed` | They can't join. Only people who have an account already can |
 
 ### The accounts file

@@ -173,6 +173,10 @@ func TestFirstAccountAndInvites(t *testing.T) {
 	b.open(join)
 	b.wantPage("/auth/link", 200, "You can already use Hearsay")
 
+	signedOut := h.browser(p)
+	signedOut.open(join)
+	signedOut.wantPage("/auth/link", 200, "You are invited", "A new account also needs a code", "Create an account")
+
 	guest := h.as(p, friend)
 	values = guest.open(join)
 	body = guest.wantPage("/auth/link", 200, "You are invited")

@@ -13,7 +13,7 @@ var chinese = words{
 
 	setUp:      [3]string{"设置 Hearsay", "请登录或创建账号。这个账号将成为所有者，可以邀请其他人。", "这个账号将成为所有者，可以邀请其他人。"},
 	recover:    [3]string{"重新进入 Hearsay", "请登录或创建账号。这个账号将成为所有者之一，可以邀请和移除其他人。", "这个账号将成为所有者之一，可以邀请和移除其他人。"},
-	invited:    [3]string{"有人邀请您使用 Hearsay", "请登录或创建账号。", "您要用这个账号使用 Hearsay 吗？"},
+	invited:    [3]string{"有人邀请您使用 Hearsay", "请登录或创建账号。新账号还需要一个代码，请向邀请您的人索取。", "您要用这个账号使用 Hearsay 吗？"},
 	create:     "创建账号",
 	another:    "使用其他账号",
 	beOwner:    "成为所有者",
