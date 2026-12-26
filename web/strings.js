@@ -8,15 +8,27 @@
 const written = {
   en: {
     dir: "ltr", checked: false,
-    text: {name: "English", prompt: "Tap and speak", speak: "Speak", clear: "Clear"},
+    text: {
+      name: "English", prompt: "Tap and speak", speak: "Speak", clear: "Clear",
+      choose: "Choose your language", wait: "The other person chooses their language", loses: "This clears the conversation",
+      back: "Back", retry: "Try again", failed: "The languages did not load",
+    },
   },
   es: {
     dir: "ltr", checked: false,
-    text: {name: "Español", prompt: "Toque y hable", speak: "Hablar", clear: "Borrar"},
+    text: {
+      name: "Español", prompt: "Toque y hable", speak: "Hablar", clear: "Borrar",
+      choose: "Elija su idioma", wait: "La otra persona elige su idioma", loses: "Se borrará la conversación",
+      back: "Volver", retry: "Intentar de nuevo", failed: "No se pudieron cargar los idiomas",
+    },
   },
   ar: {
     dir: "rtl", checked: false,
-    text: {name: "العربية", prompt: "اضغط وتكلّم", speak: "تكلّم", clear: "مسح"},
+    text: {
+      name: "العربية", prompt: "اضغط وتكلّم", speak: "تكلّم", clear: "مسح",
+      choose: "اختر لغتك", wait: "يختار الشخص الآخر لغته", loses: "سيتم مسح المحادثة",
+      back: "رجوع", retry: "حاول مرة أخرى", failed: "تعذّر تحميل اللغات",
+    },
   },
 };
 

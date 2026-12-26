@@ -25,11 +25,20 @@
   <symbol id="bin" viewBox="0 0 24 24">
     <path d="M4 6.5h16M9.5 6V3.5h5V6M6 6.5l1 14h10l1-14M10.2 10.5v6M13.8 10.5v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
+  <symbol id="globe" viewBox="0 0 24 24">
+    <path d="M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 0 0 0-19M2.5 12h19M12 2.5c-6 6-6 13 0 19c6-6 6-13 0-19" fill="none" stroke="currentColor" stroke-width="1.8"/>
+  </symbol>
+  <symbol id="cross" viewBox="0 0 24 24">
+    <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="again" viewBox="0 0 24 24">
+    <path d="M19.5 12a7.5 7.5 0 1 1-2.5-5.6M17.5 2.5v4.3h-4.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
 </svg>
 <main>
   <section class="half" data-side="top" aria-labelledby="top-name">
     <div class="bar">
-      <h2 class="name" id="top-name"></h2>
+      <h2 class="name" id="top-name"><button type="button" aria-haspopup="dialog"></button></h2>
       <button class="talk" type="button"><svg aria-hidden="true"><use href="#microphone"/></svg></button>
     </div>
     <div class="speech"><p class="words" aria-live="polite"></p></div>
@@ -40,7 +49,7 @@
   <section class="half" data-side="bottom" aria-labelledby="bottom-name">
     <div class="speech"><p class="words" aria-live="polite"></p></div>
     <div class="bar">
-      <h2 class="name" id="bottom-name"></h2>
+      <h2 class="name" id="bottom-name"><button type="button" aria-haspopup="dialog"></button></h2>
       <button class="talk" type="button"><svg aria-hidden="true"><use href="#microphone"/></svg></button>
     </div>
   </section>

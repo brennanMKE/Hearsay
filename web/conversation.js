@@ -10,7 +10,8 @@ export const otherSide = (side) => (side === "top" ? "bottom" : "top");
  * text that is not known yet. A turn never changes: update makes a new one with
  * the same id.
  *
- * @param {{top: string, bottom: string}} pair language codes
+ * @param {{top: string, bottom: string}} pair language codes, or "" for a side
+ *   that has not chosen yet
  */
 export function createConversation(pair) {
   let languages = {...pair};

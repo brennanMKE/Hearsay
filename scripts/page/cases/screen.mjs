@@ -78,7 +78,11 @@ Object.assign(cases, {
     assert.ok(await size(page, "bottom") > 32, "the smallest size does not follow the phone's text size");
     assert.ok(before > 24);
     assert.ok((await speech(page, "bottom").boundingBox()).height >= 120, "large text leaves no room for the sentence");
-    assert.ok((await page.locator(".name").last().boundingBox()).height < 30, "the language's name is broken over two lines");
+    assert.equal(await page.locator(".name button").last().evaluate((e) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      return range.getClientRects().length;
+    }), 1, "the language's name is broken over two lines");
     await shot(page, "larger-text");
     assert.equal(await page.locator(".talk").first().evaluate((e) => getComputedStyle(e).transitionDuration), "0s");
   },
@@ -166,7 +170,7 @@ Object.assign(cases, {
     await say(page, "top", said.es.short, said.en.short);
     await page.clock.runFor("09:50");
     assert.equal(await words(page, "bottom").textContent(), said.en.short);
-    await page.locator(".name").first().click(); // any touch is use
+    await page.locator(".words").first().click(); // any touch is use
     await page.clock.runFor("09:50");
     assert.equal(await words(page, "bottom").textContent(), said.en.short);
     await page.clock.runFor("00:11");
@@ -181,19 +185,19 @@ Object.assign(cases, {
       // The time moves on, but no timer runs.
       await page.clock.setSystemTime(Date.now() + 60_000 + 10 * 60_000);
       assert.equal(await words(page, "bottom").textContent(), said.en.short);
-      if (back === "a tap") await page.locator(".name").first().click();
+      if (back === "a tap") await page.locator(".words").first().click();
       else await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
       await checkEmpty(page);
     }
   },
 
-  async "nothing is stored"({open, say}) {
+  async "only the pair is stored"({open, say}) {
     const page = await open();
     await say(page, "top", said.es.long, said.en.long);
     await say(page, "bottom", said.en.answer, said.es.short);
     await page.locator(".talk").first().click();
     await page.locator(".clear").click();
-    assert.deepEqual(await stored(page), {local: {}, session: {}, cookies: "", databases: [], caches: []});
+    assert.deepEqual(await stored(page), {local: {"hearsay.languages": "es-en"}, session: {}, cookies: "", databases: [], caches: []});
   },
 
   async "every language has every message"({open}) {

@@ -64,13 +64,16 @@ for (const browserName of names) {
 
 /**
  * Gives a case what it needs:
- * - open({width, height, pair, clock, ...}) opens the page in a new profile and
- *   returns Playwright's page. pair is {top, bottom}. clock: true lets the case
- *   move the time with page.clock. Anything else goes to browser.newContext.
+ * - open({width, height, pair, clock, prepare, ...}) opens the page in a new
+ *   profile and returns Playwright's page. pair is {top, bottom}, Spanish and
+ *   English if left out. null opens it as a phone that has no pair yet. clock:
+ *   true lets the case move the time with page.clock. prepare(page) runs before
+ *   the page loads. Anything else goes to browser.newContext.
  * - say(page, side, original, translation) adds a finished turn, without
  *   microphone or servers.
  * - shot(page, name) keeps a screenshot, with -shots.
  * - servers: the stand-ins.
+ * - address: of the page.
  * - allow(pattern): what the console may say, for cases with failures.
  * Afterwards it checks what must be true after every case.
  */
@@ -80,21 +83,23 @@ async function runCase(browser, browserName, name, run) {
   const pages = [], consoles = [], elsewhere = [], allowed = [];
   let shooting = false;
 
-  async function open({width = phone.width, height = phone.height, pair, clock = false, ...more} = {}) {
+  async function open({width = phone.width, height = phone.height, pair = {top: "es", bottom: "en"}, clock = false, prepare, ...more} = {}) {
     const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 2, ...more});
     if (browserName !== "chromium") await context.addInitScript(quiet);
     const page = await context.newPage();
     page.on("console", (message) => {
       // In WebKit, Playwright adds a style of its own for a screenshot.
       if (shooting && message.text().startsWith("Refused to apply a stylesheet")) return;
+      // WebKit says this when a page is loaded again. It is about a feature that is not used.
+      if (message.text().startsWith("This document is not cross-origin isolated")) return;
       consoles.push(message.text());
     });
     page.on("pageerror", (error) => consoles.push(String(error)));
     page.on("request", (request) => { if (!/^(blob|data):/.test(request.url()) && !request.url().startsWith(address)) elsewhere.push(request.url()); });
     if (clock) await page.clock.install();
-    await page.goto(address);
+    await prepare?.(page);
+    await page.goto(pair ? `${address}?languages=${pair.top}-${pair.bottom}` : address);
     pages.push({page, url: page.url(), title: await page.title()});
-    if (pair) await page.evaluate(async (pair) => (await import("/app.js")).conversation.setLanguages(pair), pair);
     return page;
   }
   const say = (page, side, original, translation) => page.evaluate(async (turn) => {
@@ -112,12 +117,16 @@ async function runCase(browser, browserName, name, run) {
   const allow = (pattern) => allowed.push(pattern);
 
   try {
-    await run({open, say, shot, servers, allow, browserName});
+    await run({open, say, shot, servers, allow, browserName, address});
     for (const {page, url, title} of pages) {
       if (page.isClosed()) continue;
       assert.equal(await page.title(), title, "the title changed");
       assert.equal(page.url(), url, "the address changed");
-      const kept = JSON.stringify(await stored(page));
+      const all = await stored(page);
+      const {"hearsay.languages": pair = "es-en", ...others} = all.local;
+      assert.match(pair, /^[a-z]{2}-[a-z]{2}$/, "more than two codes were stored");
+      assert.deepEqual({...all, local: others}, {local: {}, session: {}, cookies: "", databases: [], caches: []}, "something else was stored");
+      const kept = JSON.stringify(all);
       for (const sentence of allSaid) assert.ok(!kept.includes(JSON.stringify(sentence).slice(1, -1)), "something said was stored");
     }
     const bad = consoles.filter((text) => !allowed.some((pattern) => pattern.test(text)));
