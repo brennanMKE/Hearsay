@@ -66,7 +66,8 @@ func (s *server) languages(r *http.Request, _ []byte) reply {
 	return ok(struct {
 		Languages   []language `json:"languages"`
 		VoicesKnown bool       `json:"voices_known"`
-	}{list, known})
+		Hosted      string     `json:"hosted"`
+	}{list, known, s.Hosted})
 }
 
 type heard struct {

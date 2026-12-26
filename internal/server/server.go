@@ -42,6 +42,9 @@ type Config struct {
 	// SignIn is nil if everybody who can reach the address may use Hearsay.
 	SignIn SignIn
 	Log    *slog.Logger
+	// Hosted is who else gets the words, from settings.Settings.Hosted. The
+	// page says that it isn't known if this is empty.
+	Hosted string
 }
 
 const (

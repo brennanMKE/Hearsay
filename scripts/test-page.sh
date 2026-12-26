@@ -32,7 +32,7 @@ for part in $(seq $parts); do
   mkdir "$dir/$part"
   cp "$dir/hearsay" "$dir/$part/hearsay"
   PAGE_DIR=$dir/$part PAGE_SHOTS=$shots PAGE_PART=$part/$parts \
-    node --test-reporter=spec --test-name-pattern="$only" scripts/page/run.mjs >"$dir/$part.txt" 2>&1 &
+    node --test-force-exit --test-reporter=spec --test-name-pattern="$only" scripts/page/run.mjs >"$dir/$part.txt" 2>&1 &
   running="$running $!"
 done
 for process in $running; do wait "$process" || failed=1; done

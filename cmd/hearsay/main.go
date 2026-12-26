@@ -61,7 +61,7 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 		return err
 	}
 	i := turn.New(s)
-	config := server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log}
+	config := server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log, Hosted: s.Hosted()}
 	var guard *signin.Guard
 	if account != nil {
 		guard = signin.New(account, log)

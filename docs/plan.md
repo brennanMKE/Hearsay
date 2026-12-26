@@ -150,7 +150,7 @@ Good code to learn from in [Shotcaller](https://github.com/brennanMKE/Shotcaller
 ## Risks
 
 - **A wrong translation can sound confident.** Always show the original. Say in the app that it can make mistakes and shouldn't be relied on alone for medical, legal or emergency matters.
-- **Privacy.** Both people are recorded. Keep nothing, and say so on the page.
+- **Privacy.** Both people are recorded. Keep nothing, and say so on the page. The notice says so, and `GET /api/languages` tells it who translates: `hosted` is `none`, `anthropic` or `company`, from the addresses in the settings. The speech servers are not counted: a recording that goes to somebody else's Earshot would need its own sentence.
 - **Home servers can be off.** The page should still show the text when only the voice is missing.
 
 ## Questions for Brennan

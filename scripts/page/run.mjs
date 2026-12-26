@@ -53,6 +53,11 @@ before(async () => {
 });
 after(() => { hearsay?.kill(); servers?.close(); });
 
+/** Runs in the page first. "hosted" covers every wording, so it never shows. */
+function acceptNotice() {
+  try { localStorage.setItem("hearsay.notice", "hosted"); } catch { /* blocked, or not a page yet */ }
+}
+
 let turn = 0; // the parts take cases in turn
 for (const browserName of names) {
   const here = cases.filter(() => turn++ % parts === mine - 1);
@@ -77,6 +82,7 @@ for (const browserName of names) {
  *   the page loads. hears is what the microphone hears, as in clips.mjs, in a
  *   browser of its own. before is a function that runs in the page before its
  *   own scripts. Anything else goes to browser.newContext.
+ *   The notice of 0021 is already accepted; notice: true leaves that to the case.
  * - say(page, side, original, translation) adds a finished turn, without
  *   microphone or servers.
  * - shot(page, name) keeps a screenshot, with -shots.
@@ -91,12 +97,12 @@ async function runCase(browser, browserName, name, run) {
   const pages = [], hearing = [], consoles = [], elsewhere = [], allowed = [];
   let shooting = false;
 
-  async function open({width = phone.width, height = phone.height, pair = {top: "es", bottom: "en"}, clock = false, prepare, hears, before, ...more} = {}) {
+  async function open({width = phone.width, height = phone.height, pair = {top: "es", bottom: "en"}, clock = false, prepare, hears, before, notice = false, ...more} = {}) {
     let used = browser;
     if (hears) hearing.push(used = await launchHearing(makeClip(dir, hears)));
     const context = await used.newContext({viewport: {width, height}, deviceScaleFactor: 2, ...more});
     // As one script, because Playwright does not promise an order for several.
-    const first = [browserName !== "chromium" && quiet, before].filter(Boolean);
+    const first = [browserName !== "chromium" && quiet, !notice && acceptNotice, before].filter(Boolean);
     if (first.length) await context.addInitScript(first.map((run) => `(${run})();`).join("\n"));
     const page = await context.newPage();
     page.on("console", (message) => {
@@ -135,8 +141,9 @@ async function runCase(browser, browserName, name, run) {
       assert.equal(await page.title(), title, "the title changed");
       assert.equal(page.url(), url, "the address changed");
       const all = await stored(page);
-      const {"hearsay.languages": pair = "es-en", ...others} = all.local;
+      const {"hearsay.languages": pair = "es-en", "hearsay.notice": accepted = "local", ...others} = all.local;
       assert.match(pair, /^[a-z]{2}-[a-z]{2}$/, "more than two codes were stored");
+      assert.match(accepted, /^(local|hosted)$/, "more than a fixed word was stored for the notice");
       assert.deepEqual({...all, local: others}, {local: {}, session: {}, cookies: "", databases: [], caches: []}, "something else was stored");
       const kept = JSON.stringify(all);
       for (const sentence of allSaid) assert.ok(!kept.includes(JSON.stringify(sentence).slice(1, -1)), "something said was stored");
