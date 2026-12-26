@@ -240,7 +240,7 @@ export GOWORK=off   # the parent folder's go.work does not list Hearsay
 gofmt -l . && go vet ./... && go test -race -count=1 ./...
 ```
 
-`gofmt -l` must print nothing. Page issues also need the page tests:
+`gofmt -l` must print nothing. For changes to sign-in, run `./internal/signin` again with `HEARSAY_TEST_DATABASE_URL` naming an empty PostgreSQL database that tests may change; without it, one test is skipped. Page issues also need the page tests:
 
 ```bash
 scripts/test-page.sh                 # -only <words in a name>, -shots <folder> for screenshots

@@ -180,10 +180,15 @@ func start(t *testing.T, p *provider, file string, store session.Store) *hearsay
 	t.Helper()
 	s := httptest.NewUnstartedServer(nil)
 	base := "https://" + s.Listener.Addr().String()
-	environment(t, map[string]string{
+	variables := map[string]string{
 		"PORTIKO_ISSUER": p.server.URL, "PORTIKO_CLIENT_ID": client, "PORTIKO_CLIENT_SECRET": secret,
 		"PORTIKO_CRYPTO_KEY": cryptoKey, "BASE_URL": base, "HEARSAY_ACCOUNTS": file,
-	})
+	}
+	// With a database for tests, every test uses it.
+	if database := os.Getenv(testDatabase); database != "" {
+		variables["DATABASE_URL"], variables["SESSION_KEY"] = database, sessionKey
+	}
+	environment(t, variables)
 	config, err := signin.FromEnv(true)
 	if err != nil {
 		t.Fatal(err)
@@ -192,6 +197,7 @@ func start(t *testing.T, p *provider, file string, store session.Store) *hearsay
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(guard.Close)
 	guard.Trust(p.server.Client().Transport)
 	if store != nil {
 		guard.SetStore(store)

@@ -88,6 +88,7 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 		if guard, err = signin.New(account, log); err != nil {
 			return err
 		}
+		defer guard.Close()
 		config.SignIn = guard
 		config.Hosts = append(config.Hosts, account.Host())
 	}
@@ -107,6 +108,9 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 		log.Warn("sign-in is on, but there is no account yet: run hearsay setup-link")
 	default:
 		log.Info("sign-in is on")
+	}
+	if account != nil && !account.KeepsSignIns() {
+		log.Warn("DATABASE_URL is not set: each restart signs everybody out")
 	}
 	if account != nil && account.OldList {
 		log.Warn("HEARSAY_ALLOWED_ACCOUNTS no longer lets anybody in: remove it, and use hearsay setup-link and invites")

@@ -35,9 +35,16 @@ The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portik
 | `BASE_URL` | What people open, such as `https://hearsay.example.com`. It needs no `-host` |
 | `HEARSAY_ACCOUNTS` | The file that keeps who has access, such as `/var/lib/hearsay/accounts.json`. Hearsay makes the file, but not its folder |
 
-- Register `<BASE_URL>/auth/callback` as the redirect address, `<BASE_URL>/auth/sign-in` as the one after signing out, and `<BASE_URL>/auth/backchannel` for sign-outs at the accounts server. Allow the `email` scope, so that people see an address and not an ID when they choose an account. Hearsay doesn't store it.
+- Register `<BASE_URL>/auth/callback` as the redirect address, `<BASE_URL>/auth/sign-in` as the one after signing out, and `<BASE_URL>/auth/backchannel` for sign-outs at the accounts server. Allow the `email` scope, so that people see an address and not an ID when they choose an account. Hearsay keeps it only with the sign-in: in memory, or encrypted in the database.
 - If one is missing or malformed, or the accounts file can't be changed, Hearsay doesn't start and says why.
-- A restart signs everybody out, but they keep their access.
+- **To keep people signed in after a restart,** set both of these. Without them, sign-ins are in memory, and a restart signs everybody out. They keep their access either way.
+
+  | Variable | Value |
+  |---|---|
+  | `DATABASE_URL` | A PostgreSQL database for Hearsay, such as `postgres://hearsay@/hearsay?host=/run/postgresql`. Hearsay makes its own table |
+  | `SESSION_KEY` | From `openssl rand -hex 32`. It encrypts tokens and email addresses there. A new key signs everybody out |
+
+  The database holds only sign-ins, never what people say. While it can't be reached, nobody can use Hearsay.
 - `HEARSAY_ALLOWED_ACCOUNTS`, from earlier versions, no longer lets anybody in.
 - `/auth/sign-out` signs out.
 

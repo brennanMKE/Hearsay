@@ -8,6 +8,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/brennanMKE/Hearsay/internal/settings"
 )
@@ -21,6 +24,11 @@ const (
 	keyVariable      = "PORTIKO_CRYPTO_KEY"
 	baseVariable     = "BASE_URL"
 	accountsVariable = "HEARSAY_ACCOUNTS"
+
+	// These two are only read when sign-in is on. Without them, sign-ins are kept
+	// in memory.
+	databaseVariable   = "DATABASE_URL"
+	sessionKeyVariable = "SESSION_KEY"
 
 	// oldVariable was a list of account IDs. It lets nobody in any more, but
 	// whoever sets it still wants sign-in.
@@ -38,6 +46,9 @@ type Config struct {
 	OldList  bool   // the variable that no longer counts is set
 	secret   settings.Token
 	key      settings.Token // the bytes, not the hexadecimal digits
+
+	database   *pgxpool.Config // nil keeps sign-ins in memory
+	sessionKey settings.Token  // encrypts what is in the database; the bytes
 }
 
 // FromEnv reads the configuration. It returns nil if sign-in is off, which is
@@ -78,11 +89,36 @@ func FromEnv(required bool) (*Config, error) {
 		}
 		c.key = settings.NewToken(string(key))
 	}
+	wrong = append(wrong, c.keep(strings.TrimSpace(os.Getenv(databaseVariable)), strings.TrimSpace(os.Getenv(sessionKeyVariable)))...)
 	if len(wrong) > 0 {
 		return nil, fmt.Errorf("fix the environment variables for sign-in:\n%w", errors.Join(wrong...))
 	}
 	return c, nil
 }
+
+// keep reads where sign-ins are kept.
+func (c *Config) keep(address, digits string) (wrong []error) {
+	if address == "" && digits == "" {
+		return nil
+	}
+	database, err := pgxpool.ParseConfig(address) // its error repeats part of the value
+	if address == "" || err != nil {
+		wrong = append(wrong, fmt.Errorf("%s must look like postgres://hearsay@localhost/hearsay, because %s is only for a database", databaseVariable, sessionKeyVariable))
+	} else {
+		database.MaxConns = 8
+		database.ConnConfig.ConnectTimeout = 5 * time.Second
+		c.database = database
+	}
+	key, err := hex.DecodeString(digits)
+	if err != nil || len(key) != 32 {
+		wrong = append(wrong, fmt.Errorf("%s must be 64 hexadecimal digits, as from openssl rand -hex 32", sessionKeyVariable))
+	}
+	c.sessionKey = settings.NewToken(string(key))
+	return wrong
+}
+
+// KeepsSignIns reports whether sign-ins outlive a restart.
+func (c *Config) KeepsSignIns() bool { return c.database != nil }
 
 // place checks the part that the setup-link command needs too.
 func (c *Config) place() (wrong []error) {

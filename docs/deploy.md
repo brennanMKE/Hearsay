@@ -7,6 +7,7 @@ Hearsay is one program with the page inside it. It listens on this computer only
 - Linux on arm64, and systemd. For another kind, change `GOOS` and `GOARCH` in `scripts/build-release.sh`.
 - A way to reach Earshot and Mouthpiece, and a token for each.
 - A translator it can reach: an API key made for Hearsay with its own spending limit, or a model server.
+- A PostgreSQL database of its own, so that a restart signs nobody out. Hearsay's user must be able to make a table in it.
 - A client at the accounts server; see [Sign-in](../README.md#sign-in).
 
 ## Files
@@ -69,7 +70,7 @@ WantedBy=multi-user.target
 
 1. Run the checks in `issues/Issues.md`, commit, and run `scripts/build-release.sh`. It refuses changes that aren't committed.
 2. Copy `hearsay-linux-arm64` to `/opt/hearsay/hearsay-<version>` and compare its SHA-256.
-3. Point the link at it and restart the service. Everybody has to sign in again, and conversations that are open keep their text.
+3. Point the link at it and restart the service. With a database, people stay signed in; without one, everybody has to sign in again. Conversations that are open keep their text.
 4. `curl http://127.0.0.1:8790/healthz` answers `{"ok":true}`. That shows only that the program runs. Then sign in on a phone and say one sentence.
 
 **To go back,** point the link at the earlier program and restart. Accounts and settings stay.

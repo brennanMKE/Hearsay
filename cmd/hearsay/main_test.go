@@ -61,7 +61,7 @@ func TestRunServesThePageAndStops(t *testing.T) {
 }
 
 func TestSignInConfiguration(t *testing.T) {
-	for _, name := range []string{"PORTIKO_ISSUER", "PORTIKO_CLIENT_ID", "PORTIKO_CLIENT_SECRET", "PORTIKO_CRYPTO_KEY", "BASE_URL", "HEARSAY_ACCOUNTS", "HEARSAY_ALLOWED_ACCOUNTS"} {
+	for _, name := range []string{"PORTIKO_ISSUER", "PORTIKO_CLIENT_ID", "PORTIKO_CLIENT_SECRET", "PORTIKO_CRYPTO_KEY", "BASE_URL", "HEARSAY_ACCOUNTS", "HEARSAY_ALLOWED_ACCOUNTS", "DATABASE_URL", "SESSION_KEY"} {
 		t.Setenv(name, "")
 		os.Unsetenv(name)
 	}

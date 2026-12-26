@@ -71,12 +71,13 @@ type Guard struct {
 	people *accounts.File
 	wrong  guesses
 	// When these were last logged.
-	saidUnreadable, saidWrong atomic.Int64
-	log                       *slog.Logger
-	http                      *http.Client
-	store                     session.Store
-	client                    atomic.Pointer[rp.Client]
-	mux                       *http.ServeMux
+	saidUnreadable, saidWrong, saidDown atomic.Int64
+	log                                 *slog.Logger
+	http                                *http.Client
+	store                               session.Store
+	kept                                *kept // the same store, or nil if it is in memory
+	client                              atomic.Pointer[rp.Client]
+	mux                                 *http.ServeMux
 }
 
 // New returns a guard that lets nobody in until Start. It fails if the accounts
@@ -91,6 +92,12 @@ func New(c *Config, log *slog.Logger) (*Guard, error) {
 		http:  &http.Client{Timeout: 10 * time.Second, Transport: wordless{http.DefaultTransport}},
 		store: session.NewMemoryStore(),
 		mux:   http.NewServeMux(),
+	}
+	if c.database != nil {
+		if g.kept, err = openKept(c); err != nil {
+			return nil, fmt.Errorf("%s: %w", databaseVariable, err)
+		}
+		g.store = g.kept
 	}
 	g.mux.HandleFunc("GET "+welcomePath, g.welcome)
 	g.mux.HandleFunc("GET "+notAllowedPath, g.notAllowed)
@@ -120,13 +127,23 @@ func (g *Guard) HasAccounts() bool {
 	return err != nil || len(l.Accounts) > 0
 }
 
-// Start reaches the provider, and tries again until it can or ctx ends.
+// Close ends the connections to the database.
+func (g *Guard) Close() {
+	if g.kept != nil {
+		g.kept.pool.Close()
+	}
+}
+
+// Start reaches the database and the provider, and tries again until it can or ctx ends.
 func (g *Guard) Start(ctx context.Context) {
 	go func() {
 		for wait := time.Second; ; wait = min(2*wait, time.Minute) {
 			err := g.connect(ctx)
 			if err == nil {
 				g.log.Info("sign-in is ready")
+				if g.kept != nil {
+					g.kept.RunPruner(ctx, time.Hour)
+				}
 				return
 			}
 			// Nobody has signed in yet, so this error is only about servers.
@@ -141,6 +158,13 @@ func (g *Guard) Start(ctx context.Context) {
 }
 
 func (g *Guard) connect(ctx context.Context) error {
+	if g.kept != nil {
+		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		if err := g.kept.Migrate(ctx); err != nil {
+			return fmt.Errorf("the database for sign-ins: %w", err)
+		}
+	}
 	// The key may be used for something else too, now or later.
 	key := sha256.Sum256([]byte("hearsay sign-in cookies\x00" + g.config.key.Reveal()))
 	client, err := rp.New(ctx, rp.Config{
@@ -151,8 +175,8 @@ func (g *Guard) connect(ctx context.Context) error {
 		Sessions:     g.store,
 		HTTPClient:   g.http,
 		CookieKey:    key[:],
-		// To show people which account is about to get access. It stays in
-		// memory, with the session. The provider leaves it out if Hearsay is
+		// To show people which account is about to get access. It stays with the
+		// session, in memory or encrypted in the database. The provider leaves it out if Hearsay is
 		// not registered for it.
 		Scopes: []string{"email"},
 	})
@@ -187,11 +211,18 @@ func (g *Guard) who(w http.ResponseWriter, r *http.Request) (p person, state Sta
 	if client == nil {
 		return p, Unavailable
 	}
+	ctx, down := noticing(r.Context())
 	client.OptionalUser(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		if s, ok := rp.SessionFrom(r.Context()); ok {
 			p = person{s.Subject, s.Email}
 		}
-	})).ServeHTTP(w, r)
+	})).ServeHTTP(w, r.WithContext(ctx))
+	if p.account == "" && down.Load() {
+		if seldom(&g.saidDown) {
+			g.log.Error("the database for sign-ins can't be read, so nobody can use Hearsay")
+		}
+		return person{}, Unavailable
+	}
 	if p.account == "" {
 		return person{}, SignedOut
 	}
