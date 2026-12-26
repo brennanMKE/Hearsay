@@ -105,6 +105,8 @@ export function createInterpreting({conversation, listening, voice, onChange = (
         if (!sound) continue;
         mute();
         job.heard = true;
+        job.at = i;
+        onChange();
         await voice.play(sound, rate);
         if (signal.aborted) return;
       }
@@ -172,6 +174,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     watched = signal;
     signal.addEventListener("abort", () => {
       for (const id of [...jobs.keys()]) drop(id);
+      hush(); // what tell() says
       voice.clear();
       onChange();
     }, {once: true});
@@ -209,6 +212,22 @@ export function createInterpreting({conversation, listening, voice, onChange = (
       if (!job.sounds[0]) voice.unlock(); // the tap would be over before it is here
       say(job, rate);
     },
+
+    /**
+     * Says a text that is no turn, such as the introduction: {to, pieces, sounds},
+     * with sounds [] at first. Give the same object again to use its sounds
+     * again. It gets voiceCode, as in of(), and at, the piece that is spoken.
+     * Whatever ends a translation's voice ends this. Call it directly from a tap.
+     */
+    tell(job) {
+      watch();
+      if (talking()) return;
+      hush();
+      if (!job.sounds[0]) voice.unlock();
+      say(job);
+    },
+    /** Whether it is saying that now, or fetching the voice for it. */
+    tells: (job) => run?.job === job,
 
     /** Tries a failed translation again. */
     retry(side) {

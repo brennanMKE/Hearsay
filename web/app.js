@@ -5,6 +5,7 @@ import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
 import {createConversation, sides} from "./conversation.js";
 import {createIdle} from "./idle.js";
+import {createIntroduction} from "./introduce.js";
 import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
 import {createMarks} from "./marks.js";
@@ -51,6 +52,7 @@ export const listening = createListening({
 });
 export const voice = createVoice();
 export const interpreting = createInterpreting({conversation, listening, voice, onChange: draw});
+const introduction = createIntroduction(document, conversation, interpreting);
 const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side), onRetry: (side) => interpreting.retry(side)});
 
 // Called when a side's talk button is pressed.
@@ -84,6 +86,7 @@ function draw() {
   for (const side of sides) {
     if (conversation.languages[side]) marks.draw(side, conversation.languages[side], interpreting.of(side), {busy, covered: Boolean(prompts[side])});
   }
+  introduction.draw(!busy && sides.every((side) => states[side].state !== "finishing"));
 }
 
 conversation.subscribe(draw);
