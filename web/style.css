@@ -250,7 +250,7 @@ main {
 [data-two-lists] .choice[data-side=top] { grid-row: 1 / 2; }
 [data-two-lists] .choice[data-side=bottom] { grid-row: 3 / 4; }
 .choice svg { flex: none; width: 24px; height: 24px; }
-.choice[aria-busy=true] .choice-bar > svg { animation: wait 1.2s ease-in-out infinite alternate; }
+.choice[aria-busy=true] .choice-bar svg { animation: wait 1.2s ease-in-out infinite alternate; }
 @keyframes wait { to { opacity: .3; } }
 
 .choice-bar { display: flex; flex: none; align-items: center; justify-content: space-between; min-height: 28px; padding: 0 8px; }

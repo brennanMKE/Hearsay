@@ -41,7 +41,7 @@ const view = createView(document, {
   onClear: () => conversation.empty(),
   onName: (side) => chooser.change(side),
 });
-const chooser = createChooser(document, conversation);
+const chooser = createChooser(document, conversation, () => mainLanguage.open());
 createTextSize(document, conversation, view.enlarge);
 createTurning(document, conversation);
 
@@ -101,7 +101,7 @@ const notice = createNotice(document, conversation, {
     else conversation.empty();
   },
 });
-createMainLanguage(document, conversation, {onOpen: quiet});
+const mainLanguage = createMainLanguage(document, conversation, {onOpen: quiet});
 const invite = createInvite(document, conversation, accountsPage);
 
 // Something covers the stop buttons.

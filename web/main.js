@@ -21,6 +21,7 @@ export const firstMain = () => remembered() || phoneLanguage() || "en";
  * @param {Document} page
  * @param {object} conversation from createConversation
  * @param {{onOpen: () => void}} options onOpen: the list now covers the page
+ * @returns {{open: () => void}}
  */
 export function createMainLanguage(page, conversation, {onOpen}) {
   const globe = page.querySelector(".globe");
@@ -84,6 +85,7 @@ export function createMainLanguage(page, conversation, {onOpen}) {
   new ResizeObserver(() => showEnds(list)).observe(list);
   conversation.subscribe(draw);
   draw();
+  return {open};
 
   function make(kind, className = "") {
     return Object.assign(page.createElement(kind), {className});

@@ -20,8 +20,10 @@ const doubleTap = 400;
 /**
  * @param {Document} page
  * @param {object} conversation from createConversation
+ * @param {() => void} openMain opens the list of main.js. A first list covers the
+ *   button for it.
  */
-export function createChooser(page, conversation) {
+export function createChooser(page, conversation, openMain) {
   const main = page.querySelector("main");
   const nameOf = (side) => main.querySelector(`.half[data-side=${side}] .name button`);
   const panels = Object.fromEntries(sides.map((side) => [side, createPanel(side)]));
@@ -130,7 +132,13 @@ export function createChooser(page, conversation) {
     panel.setAttribute("aria-busy", String(!codes && !failed));
 
     const bar = make("div", {className: "choice-bar"});
-    bar.append(symbol("globe"));
+    if (changing === side) bar.append(symbol("globe"));
+    else {
+      const globe = button("round", () => openMain());
+      label(globe, `${say(reader, "main")}: ${say(reader, "name")}`);
+      globe.append(symbol("globe"));
+      bar.append(globe);
+    }
     if (changing === side && !picked) {
       const cross = button("round", () => close());
       label(cross, say(reader, "back"));

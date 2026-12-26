@@ -121,6 +121,25 @@ Object.assign(cases, {
     }
   },
 
+  async "main language: it can be changed before both people have a language"({open, shot}) {
+    for (const [locale, side] of [["en-US", "top"], ["sv-SE", "bottom"]]) {
+      const page = await open({...small, pair: null, locale});
+      const button = page.locator(`.choice[data-side=${side}] .choice-bar button`).first();
+      await button.waitFor();
+      await shot(page, `main-first-${side}`);
+      await page.waitForTimeout(450); // a double tap is ignored
+      assert.equal(await button.getAttribute("aria-label"), `${text("en", "main")}: ${text("en", "name")}`);
+      const {width, height} = await button.boundingBox();
+      assert.ok(width >= 44 && height >= 44);
+      await button.click();
+      await page.waitForTimeout(450);
+      await option(page, "ko").click();
+      assert.equal(await page.locator(".main-language").isVisible(), false);
+      assert.equal(await page.locator(`.choice[data-side=${side}]`).getAttribute("aria-label"), text("ko", "choose"));
+      assert.equal(await page.evaluate(() => localStorage.getItem("hearsay.main")), "ko");
+    }
+  },
+
   async "main language: every button that is only a symbol says what it does"({open, say}) {
     const page = await open({pair});
     await say(page, "bottom", said.en.short, said.en.short);
