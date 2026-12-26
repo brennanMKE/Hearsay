@@ -24,9 +24,13 @@ type Server struct {
 	Token Token
 }
 
-// Translator is an OpenAI-compatible server with a model.
+// Anthropic is the Kind of a translator that uses Anthropic's Messages API.
+const Anthropic = "anthropic"
+
+// Translator is a server with a model.
 type Translator struct {
-	Server       // the URL is up to and including /v1, and there may be no token
+	Kind         string // Anthropic, or "" for an OpenAI-compatible server
+	Server              // the URL is up to and including /v1, and there may be no token
 	Model        string
 	Extra        map[string]any // more request fields
 	SkipThinking bool           // see translate.Server
@@ -63,6 +67,7 @@ type serverEntry struct {
 
 type translatorEntry struct {
 	serverEntry
+	Kind         string         `json:"kind"`
 	Model        string         `json:"model"`
 	Extra        map[string]any `json:"extra"`
 	SkipThinking bool           `json:"skip_thinking"`
@@ -152,7 +157,10 @@ func speech(raw json.RawMessage, dir string) (Server, error) {
 func translator(raw json.RawMessage, dir string) (Translator, error) {
 	var e translatorEntry
 	if err := decode(raw, &e); err != nil {
-		return Translator{}, fmt.Errorf("%w; it can have url, token_file or token_env, model, extra and skip_thinking", err)
+		return Translator{}, fmt.Errorf("%w; it can have kind, url, token_file or token_env, model, extra and skip_thinking", err)
+	}
+	if err := e.checkKind(); err != nil {
+		return Translator{}, err
 	}
 	if e.Model == "" {
 		return Translator{}, errors.New("add model, with the name of the model")
@@ -164,7 +172,29 @@ func translator(raw json.RawMessage, dir string) (Translator, error) {
 		}
 	}
 	server, err := e.server(dir)
-	return Translator{Server: server, Model: e.Model, Extra: e.Extra, SkipThinking: e.SkipThinking}, err
+	return Translator{Kind: e.Kind, Server: server, Model: e.Model, Extra: e.Extra, SkipThinking: e.SkipThinking}, err
+}
+
+func (e translatorEntry) checkKind() error {
+	switch e.Kind {
+	case "":
+		return nil
+	case Anthropic:
+	default:
+		return errors.New("kind can only be anthropic; leave it out for an OpenAI-compatible server")
+	}
+	if e.TokenFile == "" && e.TokenEnv == "" {
+		return errors.New("add token_file or token_env: this kind needs an API key")
+	}
+	if e.SkipThinking {
+		return errors.New("skip_thinking doesn't work with this kind")
+	}
+	for _, field := range []string{"system", "tool_choice", "mcp_servers"} {
+		if _, ok := e.Extra[field]; ok {
+			return fmt.Errorf("extra can't have %s", field)
+		}
+	}
+	return nil
 }
 
 func (e serverEntry) server(dir string) (Server, error) {
