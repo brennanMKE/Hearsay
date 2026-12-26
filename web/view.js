@@ -1,6 +1,6 @@
 // Draws the conversation and reports taps. It changes nothing by itself.
 
-import {sides, wordsFor} from "./conversation.js";
+import {otherSide, sides, wordsFor} from "./conversation.js";
 import {fit, showEnds} from "./fit.js";
 import {direction, say} from "./strings.js";
 
@@ -10,9 +10,10 @@ const promptSize = 2.25; // rem
  * @param {Document} page
  * @param {{onTalk: (side: string) => void, onClear: () => void,
  *   onName: (side: string) => void}} taps
- * @returns {{draw: (conversation: object, prompts?: object) => void,
+ * @returns {{draw: (conversation: object, prompts?: object, untranslated?: string) => void,
  *   enlarge: (side: string, larger: number) => void}} prompts has a side's
- *   message from strings.js, if it is shown instead of the latest turn. larger
+ *   message from strings.js, if it is shown instead of the latest turn.
+ *   untranslated is a side that gets the original, as there is no translation. larger
  *   is how many times larger than usual a side's words are.
  */
 export function createView(page, {onTalk, onClear, onName}) {
@@ -36,10 +37,11 @@ export function createView(page, {onTalk, onClear, onName}) {
   }
 
   return {
-    draw(conversation, prompts = {}) {
+    draw(conversation, prompts = {}, untranslated) {
       const {languages} = conversation;
       const ready = sides.every((side) => languages[side]);
-      for (const side of sides) halves[side].draw(languages[side], conversation.latest, ready ? prompts[side] : "other", ready);
+      for (const side of sides) halves[side].draw(languages[side], conversation.latest, ready ? prompts[side] : "other", ready,
+        side === untranslated && languages[otherSide(side)]);
       drawClear(conversation);
     },
     enlarge: (side, larger) => halves[side].enlarge(larger),
@@ -73,13 +75,13 @@ function createHalf(page, side, onTalk, onName) {
       resize();
       box.scrollTop = read * box.scrollHeight;
     },
-    /** ready: both sides have a language, so that people can talk. */
-    draw(language, latest, prompt = latest ? undefined : "prompt", ready) {
+    /** ready: both sides have a language, so that people can talk. original: its language, if the original is shown. */
+    draw(language, latest, prompt = latest ? undefined : "prompt", ready, original) {
       talk.hidden = !ready;
       if (!language) return; // choose.js covers this half
       const turn = prompt ? undefined : latest;
-      const text = turn ? wordsFor(side, turn) : say(language, prompt);
-      const next = JSON.stringify([language, turn?.id, text]);
+      const text = turn ? (original ? turn.original : wordsFor(side, turn)) : say(language, prompt);
+      const next = JSON.stringify([language, turn?.id, text, original]);
       if (next === shown) return;
       shown = next;
       // Someone is still speaking: show their newest words.
@@ -90,6 +92,8 @@ function createHalf(page, side, onTalk, onName) {
       name.textContent = say(language, "name");
       name.setAttribute("aria-description", say(language, "choose"));
       words.toggleAttribute("data-prompt", !turn);
+      words.lang = turn && original || language;
+      words.dir = direction(words.lang);
       words.textContent = text;
       box.scrollTop = 0;
       resize();

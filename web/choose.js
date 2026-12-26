@@ -8,6 +8,9 @@
 import {otherSide, sides} from "./conversation.js";
 import {showEnds} from "./fit.js";
 import {offeredLanguages} from "./offers.js";
+import {patience, patiently} from "./patience.js";
+import {listProblem, waitsForAccount} from "./problems.js";
+import {createAction} from "./trouble.js";
 import {direction, languages as written, say} from "./strings.js";
 
 // A second tap this soon was meant for what was there before, in ms.
@@ -22,7 +25,7 @@ export function createChooser(page, conversation) {
   const nameOf = (side) => main.querySelector(`.half[data-side=${side}] .name button`);
   const panels = Object.fromEntries(sides.map((side) => [side, createPanel(side)]));
   let codes; // on offer; undefined while they load
-  let failed = false;
+  let failed = ""; // the code of why there is no list
   let changing = ""; // the side that opened its list to change its language
   let picked = ""; // the language that waits for a yes, because words would go
   let changedAt = -Infinity;
@@ -37,16 +40,16 @@ export function createChooser(page, conversation) {
 
   async function load() {
     codes = undefined;
-    failed = false;
+    failed = "";
     draw();
     try {
-      const offered = await offeredLanguages();
+      const offered = await patiently(offeredLanguages, {lasts: patience.languages});
       const both = written.filter((code) => offered.includes(code));
       if (both.length < 2) throw new Error("too few languages");
       codes = both.sort((a, b) => say(a, "name").localeCompare(say(b, "name"), "en"));
       dropOthers();
-    } catch {
-      failed = true;
+    } catch ({code}) {
+      failed = code ?? "internal";
     }
     draw();
   }
@@ -177,12 +180,12 @@ export function createChooser(page, conversation) {
 
   function problem(reader) {
     const box = make("div", {className: "choice-question"});
-    const what = make("p", {textContent: say(reader, "failed")});
+    const {message, symbol: sign, action} = listProblem(failed);
+    const what = make("p", {textContent: say(reader, message)});
     what.setAttribute("role", "alert");
-    const again = button("pill", load);
-    again.dataset.first = "";
-    again.append(symbol("again"), say(reader, "retry"));
-    box.append(what, again);
+    const does = createAction(page, {action}, {language: reader, hasConversation: Boolean(conversation.latest), onRetry: load});
+    does.dataset.first = "";
+    box.append(symbol(sign), what, does);
     return box;
   }
 
@@ -224,5 +227,11 @@ export function createChooser(page, conversation) {
     }).observe(panel);
   }
 
-  return {draw, change, /** Asks for the languages. */ start: load};
+  return {
+    draw, change,
+    /** Asks for the languages. */
+    start: load,
+    /** Somebody came back to the page, and may have signed in elsewhere. */
+    back() { if (waitsForAccount(failed)) load(); },
+  };
 }

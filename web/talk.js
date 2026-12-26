@@ -1,5 +1,5 @@
 // Draws the two talk buttons: a microphone, a stop square with a ring that moves
-// with the voice, or a sign that something is on its way or went wrong.
+// with the voice, or a sign that something is on its way.
 
 import {sides} from "./conversation.js";
 import {say} from "./strings.js";
@@ -27,7 +27,7 @@ export function createTalkButtons(page) {
       const [symbol, label] = looks[state];
       const button = buttons[side];
       button.dataset.state = state;
-      if (code) button.dataset.code = code; // 0020 has the words for it
+      if (code) button.dataset.code = code; // problems.js has the words for it
       else delete button.dataset.code;
       button.setAttribute("aria-label", say(language, label));
       button.querySelector("use").setAttribute("href", `#${symbol}`);

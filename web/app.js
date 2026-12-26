@@ -3,16 +3,18 @@
 
 import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
-import {createConversation, sides} from "./conversation.js";
+import {createConversation, sides, wordsFor} from "./conversation.js";
 import {createIdle} from "./idle.js";
 import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
 import {createMarks} from "./marks.js";
 import {createNotice} from "./notice.js";
-import {translatedBy} from "./offers.js";
+import {accountsPage, translatedBy} from "./offers.js";
 import {firstPair, keepPair} from "./pair.js";
+import {problemsFor, waitsForAccount} from "./problems.js";
 import {createTalkButtons, promptFor} from "./talk.js";
 import {createTextSize} from "./textsize.js";
+import {createTrouble} from "./trouble.js";
 import {createTurning} from "./turn.js";
 import {createView} from "./view.js";
 import {createVoice} from "./voice.js";
@@ -51,7 +53,12 @@ export const listening = createListening({
 });
 export const voice = createVoice();
 export const interpreting = createInterpreting({conversation, listening, voice, onChange: draw});
-const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side), onRetry: (side) => interpreting.retry(side)});
+const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side)});
+const trouble = createTrouble(document, {onRetry({what, side}) {
+  if (what === "translation") return interpreting.retry(side);
+  voice.unlock(); // in the tap, for the translation that follows
+  listening.retry(side);
+}});
 
 // Called when a side's talk button is pressed.
 function talk(side) {
@@ -63,6 +70,7 @@ function talk(side) {
 
 const notice = createNotice(document, conversation, {
   translatedBy,
+  accountsPage,
   // In the tap that accepts the notice. A phone that accepted it on an earlier
   // visit does not come by, so talk() unlocks sound too.
   onAccept: () => voice.unlock(),
@@ -78,11 +86,19 @@ const notice = createNotice(document, conversation, {
 function draw() {
   const states = Object.fromEntries(sides.map((side) => [side, listening.of(side)]));
   for (const side of sides) if (conversation.languages[side]) buttons.draw(side, conversation.languages[side], states[side]);
+  const translations = Object.fromEntries(sides.map((side) => [side, interpreting.of(side)]));
   const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
-  view.draw(conversation, prompts);
+  const {latest} = conversation;
+  view.draw(conversation, prompts, sides.find((side) => translations[side].state === "failed"));
+  const problems = problemsFor(states, translations);
+  const going = sides.some((side) => states[side].state === "finishing" || translations[side].state === "translating");
   const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
   for (const side of sides) {
-    if (conversation.languages[side]) marks.draw(side, conversation.languages[side], interpreting.of(side), {busy, covered: Boolean(prompts[side])});
+    const language = conversation.languages[side];
+    if (!language) continue;
+    const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle");
+    trouble.draw(side, language, problems[side], {alone: !hasWords, going, hasConversation: Boolean(latest) || states[side].canRetry});
+    marks.draw(side, language, translations[side], {busy, covered: Boolean(prompts[side])});
   }
 }
 
@@ -107,5 +123,19 @@ document.addEventListener("visibilitychange", () => {
   listening.leave();
 });
 addEventListener("pageshow", idle.check);
+// Somebody may have signed in, in another tab. A browser says only one of these
+// if the tabs are in different windows. A second try changes nothing.
+document.addEventListener("visibilitychange", signedIn);
+addEventListener("focus", signedIn);
+function signedIn() {
+  if (document.hidden) return;
+  chooser.back();
+  for (const side of sides) {
+    const heard = listening.of(side), {state, code, voiceCode} = interpreting.of(side);
+    if (heard.state === "failed" && waitsForAccount(heard.code)) listening.retry(side);
+    if (state === "failed" && waitsForAccount(code)) interpreting.retry(side);
+    else if (waitsForAccount(voiceCode)) interpreting.replay(side);
+  }
+}
 // A browser can keep a closed page to show it again.
 addEventListener("pagehide", () => conversation.empty());
