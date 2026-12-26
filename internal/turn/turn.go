@@ -105,11 +105,7 @@ type Sound struct {
 // "female", "male" or "" for the usual one.
 func (i *Interpreter) Speak(ctx context.Context, text, language, voice string, each func(Sound)) (noVoice bool, err error) {
 	for _, piece := range speech.Sentences(text, language) {
-		var spoken speech.Spoken
-		err := i.step(ctx, Speaking, i.limits.speak, func(ctx context.Context) (err error) {
-			spoken, err = i.mouth.Speak(ctx, piece, language, voice)
-			return err
-		})
+		spoken, err := i.SpeakPiece(ctx, piece, language, voice)
 		if err != nil {
 			return false, err
 		}
@@ -121,6 +117,16 @@ func (i *Interpreter) Speak(ctx context.Context, text, language, voice string, e
 		}
 	}
 	return false, nil
+}
+
+// SpeakPiece says one of the pieces that speech.Sentences returns, for someone
+// who asks for them one at a time. The voice is as for Speak.
+func (i *Interpreter) SpeakPiece(ctx context.Context, piece, language, voice string) (spoken speech.Spoken, err error) {
+	err = i.step(ctx, Speaking, i.limits.speak, func(ctx context.Context) (err error) {
+		spoken, err = i.mouth.Speak(ctx, piece, language, voice)
+		return err
+	})
+	return spoken, err
 }
 
 // step runs do within a time limit, and again if the servers are busy. If ctx

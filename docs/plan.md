@@ -39,6 +39,8 @@ phone ◀─ text, sound ──┴──────▶ Mouthpiece   speech in t
 
 Hearsay calls all three from Go, so no token reaches the page. The microphone needs HTTPS, or localhost.
 
+`cmd/hearsay` is the server. The page asks for each step on its own: `GET /api/languages`, and `POST /api/listen`, `/api/translate` and `/api/speak`. A translation comes with its `pieces`, and the page asks to speak them one at a time. Failures are codes, and the page has the words for them. Issue 0014 lists the requests, answers and codes.
+
 ## The translator
 
 This is the new part. Neither Earshot nor Mouthpiece translates, and neither plans to. Whisper's own translation only goes into English, and its turbo model, which Earshot uses, wasn't trained for it.
