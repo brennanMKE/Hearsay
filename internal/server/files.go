@@ -1,10 +1,12 @@
 package server
 
 import (
+	"bytes"
 	"io/fs"
 	"net/http"
 	"path"
 	"strings"
+	"time"
 )
 
 // fileTypes are the kinds of file the page may have. Anything else in the
@@ -53,5 +55,6 @@ func (s *server) file(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", kind)
 	w.Header().Set("Cache-Control", "no-cache") // a new version shows at once
-	_, _ = w.Write(data)
+	// Safari plays a sound only if it can ask for part of it.
+	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
 }
