@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -30,7 +31,7 @@ func TestRunServesThePageAndStops(t *testing.T) {
 	read, write := io.Pipe()
 	ended := make(chan error, 1)
 	go func() {
-		ended <- run(ctx, "127.0.0.1:0", names("a.example.com, b.example.com"), slog.New(slog.NewTextHandler(write, nil)))
+		ended <- run(ctx, "127.0.0.1:0", names("a.example.com, b.example.com"), false, slog.New(slog.NewTextHandler(write, nil)))
 		write.Close()
 	}()
 	line := make([]byte, 500)
@@ -57,4 +58,21 @@ func TestRunServesThePageAndStops(t *testing.T) {
 	case <-time.After(8 * time.Second):
 		t.Error("it did not stop")
 	}
+}
+
+func TestSignInConfiguration(t *testing.T) {
+	for _, name := range []string{"PORTIKO_ISSUER", "PORTIKO_CLIENT_ID", "PORTIKO_CLIENT_SECRET", "PORTIKO_CRYPTO_KEY", "BASE_URL", "HEARSAY_ALLOWED_ACCOUNTS"} {
+		t.Setenv(name, "")
+		os.Unsetenv(name)
+	}
+	refused := func(require bool) {
+		t.Helper()
+		err := run(t.Context(), "127.0.0.1:0", nil, require, slog.New(slog.DiscardHandler))
+		if err == nil || !strings.Contains(err.Error(), "PORTIKO_CLIENT_SECRET is missing") || strings.Contains(err.Error(), "made-up") {
+			t.Errorf("got %v", err)
+		}
+	}
+	refused(true)
+	t.Setenv("PORTIKO_CLIENT_ID", "made-up")
+	refused(false)
 }

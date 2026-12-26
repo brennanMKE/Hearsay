@@ -19,7 +19,7 @@ Someone who speaks another language talks normally. The person with them reads a
 - **Tap to talk first,** and hands-free later. See "Taking turns".
 - **The 14 languages that both servers handle:** Arabic, Chinese, Czech, English, French, German, Hindi, Italian, Korean, Persian, Portuguese, Russian, Spanish and Ukrainian.
 
-**Not in the first version:** accounts, history, a phone app, more than two languages at once, copying the speaker's voice, working offline.
+**Not in the first version:** history, a phone app, more than two languages at once, copying the speaker's voice, working offline.
 
 ## How it works
 
@@ -40,6 +40,8 @@ phone ◀─ text, sound ──┴──────▶ Mouthpiece   speech in t
 Hearsay calls all three from Go, so no token reaches the page. The microphone needs HTTPS, or localhost.
 
 `cmd/hearsay` is the server. The page asks for each step on its own: `GET /api/languages`, and `POST /api/listen`, `/api/translate` and `/api/speak`. A translation comes with its `pieces`, and the page asks to speak them one at a time. Failures are codes, and the page has the words for them. The page listens with a copy of Earshot's browser modules in `web/earshot/`, taken at a commit by `scripts/update-earshot.sh` and never edited. Issue 0014 lists the requests, answers and codes. `GET /healthz` answers `{"ok":true}` if the program itself works. It asks no other server, so a deployment can check it.
+
+Sign-in through Portiko is optional, for a public address. `internal/signin` has all of it, and is the only part that needs code from outside Go's standard library. Issue 0036 lists its addresses and codes.
 
 ## The translator
 
@@ -143,7 +145,7 @@ Good code to learn from in [Shotcaller](https://github.com/brennanMKE/Shotcaller
 3. **The page.** Two halves, one button each, both texts, spoken translation, "say it again", and plain messages when nothing was heard or a server is down.
    *Done when two people hold a short conversation on a real iPhone.*
 4. **Make it easy.** Page text in each language, larger text, a slower voice if Mouthpiece can, and fixing a misheard sentence by typing.
-5. **Then decide** on hands-free, accounts (Portiko), more languages and where it runs.
+5. **Then decide** on hands-free, more languages and where it runs.
 
 ## Risks
 

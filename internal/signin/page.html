@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{.Language}}" dir="{{.Direction}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>{{.Title}}</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/auth/style.css">
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    {{- if eq .Symbol "key"}}<path d="M13.2 10.8L21 3M17 7l3 3M14.5 14.5a5 5 0 1 1-10 0a5 5 0 0 1 10 0"/>
+    {{- else if eq .Symbol "closed"}}<path d="M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M5.6 5.6l12.8 12.8"/>
+    {{- else if eq .Symbol "done"}}<path d="M4 12.5l5.5 5.5L20 6.5"/>
+    {{- else if eq .Symbol "door"}}<path d="M13 3H5v18h8M10 12h11M17 8l4 4l-4 4"/>
+    {{- else}}<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.3M20 4v5.3h-5.3"/>{{end}}</svg>
+  <h1>{{.Title}}</h1>
+  <p>{{.Sentence}}</p>
+  {{- if .Post}}
+  <form method="post" action="{{.To}}"><button class="button" type="submit">{{.Label}}</button></form>
+  {{- else}}
+  <a class="button" href="{{.To}}">{{.Label}}</a>
+  {{- end}}
+  {{- if .Account}}
+  <p class="account">{{.AccountLabel}}<br><code dir="ltr">{{.Account}}</code></p>
+  {{- end}}
+</main>
+</body>
+</html>

@@ -25,6 +25,11 @@ const (
 	wrongLanguage code = "wrong_language"
 	notTranslated code = "not_translated" // it declined, or was cut off
 
+	// Who is asking, and how often.
+	signInFirst code = "sign_in"
+	notAllowed  code = "not_allowed" // signed in, but not on the list
+	limited     code = "limit"       // the header Retry-After has the seconds
+
 	// The request is wrong.
 	badRequest       code = "bad_request"
 	sameLanguage     code = "same_language"
@@ -43,6 +48,9 @@ var statuses = map[code]int{
 	slow:             http.StatusGatewayTimeout,
 	wrongLanguage:    http.StatusBadGateway,
 	notTranslated:    http.StatusBadGateway,
+	signInFirst:      http.StatusUnauthorized,
+	notAllowed:       http.StatusForbidden,
+	limited:          http.StatusTooManyRequests,
 	badRequest:       http.StatusBadRequest,
 	sameLanguage:     http.StatusBadRequest,
 	tooLarge:         http.StatusRequestEntityTooLarge,

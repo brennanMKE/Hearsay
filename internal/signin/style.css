@@ -1,0 +1,25 @@
+/* The pages for signing in, in the colors of web/style.css. */
+:root { color-scheme: light dark; --back: #41204d; --ink: #fff; --button: #ffd98a; --on-button: #2a1334; }
+@media (prefers-color-scheme: dark) {
+  :root { --back: #2a1334; --ink: #f3e4fa; }
+}
+/* So that an iPhone's own text size counts. */
+@supports (-webkit-touch-callout: none) { html { font: -apple-system-body; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--ink); font-family: system-ui, sans-serif; line-height: 1.4; }
+main {
+  display: grid; align-content: center; justify-items: center; gap: 1.25rem;
+  min-height: 100vh; min-height: 100dvh; max-width: 30rem; margin: auto; text-align: center;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+main > * { max-width: 100%; overflow-wrap: break-word; }
+svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+h1 { margin: 0; font-size: 1.6rem; line-height: 1.25; }
+p { margin: 0; font-size: 1.125rem; }
+.button {
+  display: inline-block; min-height: 60px; padding: 16px 32px; border: 2px solid transparent; border-radius: 30px;
+  background: var(--button); color: var(--on-button); font: inherit; font-size: 1.25rem; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+.account { font-size: 1rem; }
+code { font-size: .95rem; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }

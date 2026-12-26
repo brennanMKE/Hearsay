@@ -14,8 +14,29 @@ The first time, each person taps their language. A link can choose both, the top
 
 - `-addr` changes the address. Keep it on this computer, with an HTTPS proxy in front for phones.
 - `-host hearsay.example.com` is the name that people open. Other names are refused. The proxy must pass on the `Host` header unchanged.
-- **There is no login.** Whoever can reach the address can use it, so keep it on a private network.
+- **Sign-in is off unless you [configure it](#sign-in).** Without it, whoever can reach the address can use Hearsay, so keep it on a private network.
+- `-require-sign-in` stops it from starting without sign-in. Use it wherever strangers could reach the address.
 - It never logs or stores what people say, the translations or the sound.
+
+### Sign-in
+
+The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portiko), and the other person doesn't need to. Only listed accounts can use Hearsay. Set all of these environment variables, or none:
+
+| Variable | Value |
+|---|---|
+| `PORTIKO_ISSUER` | The accounts server, such as `https://accounts.example.com` |
+| `PORTIKO_CLIENT_ID`, `PORTIKO_CLIENT_SECRET` | From registering Hearsay there |
+| `PORTIKO_CRYPTO_KEY` | From `openssl rand -hex 32`. It protects the cookies during a sign-in |
+| `BASE_URL` | What people open, such as `https://hearsay.example.com`. It needs no `-host` |
+| `HEARSAY_ALLOWED_ACCOUNTS` | Account IDs, which start with `usr_`, separated by commas. Empty means nobody |
+
+- Register `<BASE_URL>/auth/callback` as the redirect address, `<BASE_URL>/auth/sign-in` as the one after signing out, and `<BASE_URL>/auth/backchannel` for sign-outs at the accounts server.
+- If one is missing or malformed, Hearsay doesn't start and names it.
+- To find an account's ID, sign in with it: the page that refuses it shows the ID.
+- A change to the list counts after a restart. A restart also signs everybody out.
+- `/auth/sign-out` signs out.
+
+An account can send 120 requests at once and then one a second. Everybody together can send twice that. Without sign-in, only the second limit counts. It limits speed, not what a day costs: set a spending limit with the translation service too.
 
 ## Interpret a recording
 
