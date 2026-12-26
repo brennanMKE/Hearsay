@@ -55,8 +55,9 @@ const (
 
 type server struct {
 	Config
-	hosts map[string]bool
-	slots chan struct{}
+	hosts  map[string]bool
+	slots  chan struct{}
+	spoken voices
 }
 
 // New returns the handler for the page and its endpoints.
@@ -69,6 +70,9 @@ func New(c Config) (http.Handler, error) {
 		s.hosts[plainHost(host)] = true
 	}
 	mux := http.NewServeMux()
+	// For whoever runs Hearsay: this program works. It asks no other server, and
+	// answers when all slots are taken.
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { ok(map[string]bool{"ok": true}).write(w) })
 	mux.HandleFunc("GET /api/languages", s.api("languages", 0, nil, s.languages))
 	mux.HandleFunc("POST /api/listen", s.api("listen", speech.MaxRecording, recordingTypes, s.listen))
 	mux.HandleFunc("POST /api/translate", s.api("translate", maxJSON, jsonType, s.translate))

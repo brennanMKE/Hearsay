@@ -52,7 +52,7 @@ func (b *buffer) String() string {
 
 // upstream stands in for all three servers behind the real interpreter.
 type upstream struct {
-	listen, translate, speak http.HandlerFunc
+	listen, translate, speak, info http.HandlerFunc
 }
 
 func answer(status int, body string) http.HandlerFunc {
@@ -69,7 +69,7 @@ func chat(text string) http.HandlerFunc {
 
 func newUpstream(t *testing.T) (*upstream, *turn.Interpreter) {
 	t.Helper()
-	u := &upstream{}
+	u := &upstream{info: answer(200, `{"language_voices":{"en":["female"]},"formats":["mp3"]}`)}
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer "+secret {
 			t.Error("the token is wrong")
@@ -84,7 +84,7 @@ func newUpstream(t *testing.T) (*upstream, *turn.Interpreter) {
 		case "/mouth/v1/speak":
 			u.speak(w, r)
 		case "/mouth/v1/info":
-			answer(200, `{"language_voices":{"en":["female"]},"formats":["mp3"]}`)(w, r)
+			u.info(w, r)
 		}
 	}))
 	t.Cleanup(s.Close)

@@ -1,7 +1,7 @@
 // Asks the server which languages it has.
 
-// The server itself waits up to 10 seconds for the voice servers.
-const patience = 15_000;
+// The server answers within about a second. The rest is for a slow connection.
+const patience = 10_000;
 
 /** The codes of the languages on offer. Throws if there is no usable answer. */
 export async function offeredLanguages() {

@@ -2,7 +2,6 @@ package server
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"io"
 	"maps"
@@ -10,7 +9,6 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/brennanMKE/Hearsay/internal/speech"
@@ -25,8 +23,6 @@ const (
 	maxEarlier = 6
 	// maxJSON fits all of those in any alphabet.
 	maxJSON = 256 << 10
-
-	languagesTime = 10 * time.Second
 )
 
 var (
@@ -56,13 +52,7 @@ type language struct {
 // languages lists what Hearsay translates. That works without a voice, so the
 // list is whole even when the voices can't be known.
 func (s *server) languages(r *http.Request, _ []byte) reply {
-	ctx, cancel := context.WithTimeout(r.Context(), languagesTime)
-	defer cancel()
-	voices, err := s.Interpreter.Languages(ctx)
-	if err != nil && r.Context().Err() == nil {
-		why := failed(err)
-		s.Log.Warn("the voices are not known", "code", string(why.code), "reason", why.reason)
-	}
+	voices, known := s.voices(r.Context())
 	list := []language{}
 	for _, code := range slices.Sorted(maps.Keys(translate.Languages)) {
 		has := []string{}
@@ -76,7 +66,7 @@ func (s *server) languages(r *http.Request, _ []byte) reply {
 	return ok(struct {
 		Languages   []language `json:"languages"`
 		VoicesKnown bool       `json:"voices_known"`
-	}{list, err == nil})
+	}{list, known})
 }
 
 type heard struct {
