@@ -31,6 +31,7 @@ type Request struct {
 	Text     string
 	From, To string // language codes
 	Earlier  []Turn // oldest first
+	Again    bool   // an earlier answer was rejected; Fallback sets it
 }
 
 type Result struct {
@@ -77,6 +78,10 @@ Reply with the translation only: no notes, quotes or tags.`, from, to, to)
 		for _, t := range r.Earlier {
 			fmt.Fprintf(&b, "\n- %s => %s", clean(t.Text), clean(t.Translation))
 		}
+	}
+	if r.Again {
+		// Without a change, a model at temperature 0 repeats its answer.
+		fmt.Fprintf(&b, "\n\nAn earlier answer was wrong. Check that yours is a full translation, written only in %s.", to)
 	}
 	return b.String(), nil
 }
