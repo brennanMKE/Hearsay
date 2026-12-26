@@ -4,7 +4,7 @@ Speak your language, and the other person reads and hears it in theirs.
 
 Hearsay is a voice interpreter for people who don't share a language. [Earshot](https://github.com/brennanMKE/Earshot) writes down what someone says, a language model translates it, and [Mouthpiece](https://github.com/brennanMKE/Mouthpiece) says it aloud. The voice is computer-generated.
 
-**Status:** early. It can take a recording to a spoken translation on the command line. There is a server and the page's screen, in two halves with one button each, but the buttons don't listen yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
+**Status:** early. It can take a recording to a spoken translation on the command line. There is a server and a page in two halves with one button each. The page writes down what each person says, but doesn't translate it yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
 
 ## Run the server
 

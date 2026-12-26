@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {messages} from "../../../web/strings.js";
 import {said} from "../said.mjs";
 import {stored} from "../stored.mjs";
 
@@ -28,8 +29,9 @@ const names = {
 };
 async function fourteen(page) {
   const source = readFileSync(new URL("../../../web/strings.js", import.meta.url), "utf8");
+  const blank = Object.fromEntries(messages.map((message) => [message, "…"]));
   const more = Object.entries(names).map(([code, name]) =>
-    `${code}: {dir: "${code === "fa" ? "rtl" : "ltr"}", checked: false, text: {name: "${name}", prompt: "…", speak: "…", clear: "…", choose: "…", wait: "…", loses: "…", back: "…", retry: "…", failed: "…"}},`);
+    `${code}: ${JSON.stringify({dir: code === "fa" ? "rtl" : "ltr", checked: false, text: {...blank, name}})},`);
   const body = source.replace("const written = {", (start) => `${start}\n${more.join("\n")}`);
   assert.notEqual(body, source);
   await page.route("**/strings.js", (route) => route.fulfill({contentType: "text/javascript", body}));

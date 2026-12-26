@@ -94,6 +94,33 @@ main {
 }
 .talk svg { width: 50%; height: 50%; }
 
+/* It hears: a stop square, and a ring that grows with the voice. */
+.talk[data-state=listening] { box-shadow: 0 0 0 3px var(--back), 0 0 0 calc(6px + var(--level, 0) * 6px) var(--ink); }
+/* Not yet, or no longer: an arc that turns. */
+.talk[data-state=starting], .talk[data-state=finishing] { position: relative; }
+.talk[data-state=starting] svg, .talk[data-state=finishing] svg { opacity: .5; }
+.talk[data-state=starting]::before, .talk[data-state=finishing]::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 5px solid;
+  border-color: currentColor currentColor transparent transparent;
+  border-radius: 50%;
+}
+/* Something went wrong. 0020 will say what. */
+.talk[data-code] { position: relative; }
+.talk[data-code]::after {
+  content: "!";
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 30px;
+  border-radius: 50%;
+  background: #b3261e;
+  color: #fff;
+  font: 800 22px/30px system-ui, sans-serif;
+}
+
 .speech { display: flex; margin: 8px 0; }
 .speech, .choices {
   flex: 1;
@@ -211,6 +238,8 @@ button:active { transform: scale(.95); }
 
 @media (prefers-reduced-motion: no-preference) {
   button { transition: transform .1s; }
+  .talk::before { animation: turn 1s linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
 }
 @media (prefers-reduced-motion: reduce) {
   .choice * { animation: none !important; }

@@ -39,7 +39,7 @@ phone ◀─ text, sound ──┴──────▶ Mouthpiece   speech in t
 
 Hearsay calls all three from Go, so no token reaches the page. The microphone needs HTTPS, or localhost.
 
-`cmd/hearsay` is the server. The page asks for each step on its own: `GET /api/languages`, and `POST /api/listen`, `/api/translate` and `/api/speak`. A translation comes with its `pieces`, and the page asks to speak them one at a time. Failures are codes, and the page has the words for them. Issue 0014 lists the requests, answers and codes. `GET /healthz` answers `{"ok":true}` if the program itself works. It asks no other server, so a deployment can check it.
+`cmd/hearsay` is the server. The page asks for each step on its own: `GET /api/languages`, and `POST /api/listen`, `/api/translate` and `/api/speak`. A translation comes with its `pieces`, and the page asks to speak them one at a time. Failures are codes, and the page has the words for them. The page listens with a copy of Earshot's browser modules in `web/earshot/`, taken at a commit by `scripts/update-earshot.sh` and never edited. Issue 0014 lists the requests, answers and codes. `GET /healthz` answers `{"ok":true}` if the program itself works. It asks no other server, so a deployment can check it.
 
 ## The translator
 

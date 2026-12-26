@@ -5,6 +5,7 @@
 export const said = {
   es: {
     short: "¿Dónde está la farmacia?",
+    more: "Necesito algo para la tos.",
     long: "Buenas tardes. Mi hermana tiene cita con la doctora el jueves por la mañana, pero el autobús de las nueve ya no pasa por nuestra calle y tendríamos que caminar casi dos kilómetros con la niña pequeña. ¿Sería posible cambiar la cita para la tarde, o quizá para otro día de la próxima semana? También necesitamos saber si hay que traer los papeles del seguro y las recetas de las medicinas que toma ahora, porque algunas las dejamos en casa de mi madre.",
   },
   en: {
