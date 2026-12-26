@@ -12,6 +12,12 @@
 .speech:has([data-small])[data-above] { --above: 12px; }
 .sentence[data-failed] { text-decoration: underline wavy 2px; text-underline-offset: .2em; }
 
+/* What the other person said meanwhile, above one's own words. */
+.sentence[data-other] { position: relative; padding-inline-start: 1.4em; }
+.sentence[data-other] > svg { position: absolute; inset-inline-start: 3px; top: max(3px, .1em); width: 1em; height: 1em; }
+.sentence[data-speaking] > svg { border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 35%, transparent); }
+.sentence[data-other] + .sentence:not([data-other]) { padding-top: .4em; border-top: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+
 /* Below earlier sentences, and not over them. */
 .words:not(:empty, [data-prompt]) ~ .note { position: static; flex: none; padding: 14px 0; }
 .words:not(:empty, [data-prompt]) ~ .note[hidden] { display: none; }

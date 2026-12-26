@@ -34,7 +34,7 @@ export const finish = (page, side, text) => page.evaluate(async ({side, text}) =
   interpreting.start({id, side, text, ended: "tap"});
   return id;
 }, {side, text});
-const stop = (page) => page.evaluate(async () => (await import("/app.js")).interpreting.stop());
+export const stop = (page) => page.evaluate(async () => (await import("/app.js")).interpreting.stop());
 
 /**
  * Answers for the servers. asked lists the questions, spoken the texts, and hold
@@ -59,7 +59,7 @@ export async function serve(page, {seconds = .3, more = () => ({}), hold = () =>
 const settle = (page) => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 /** What both halves show for the latest sentence must have its own place. */
-async function checkControls(page) {
+export async function checkControls(page) {
   // The words get their size again only after the next frame.
   await settle(page);
   await checkLayout(page);
@@ -329,7 +329,7 @@ Object.assign(cases, {
     assert.deepEqual(spoken, []);
   },
 
-  async "a voice that was cut off goes on with the next sentence, but not for an answer"({open}) {
+  async "a voice that was cut off goes on with the next sentence, and before an answer"({open}) {
     const page = await open({...small});
     const {spoken} = await serve(page, {seconds: 4});
     await finish(page, "top", said.es.short);
@@ -344,7 +344,9 @@ Object.assign(cases, {
     assert.equal((await states(page, "bottom")).voice, "wanted");
     await stop(page);
     await finish(page, "bottom", said.en.answer);
-    assert.equal(await words(page, "bottom").textContent(), said.en.answer);
+    // More in missed.mjs. What was crossed out does not come back.
+    assert.deepEqual(await words(page, "bottom").locator(".sentence").allTextContents(), [said.en.short, said.en.answer]);
+    await until(() => spoken.length >= 2 && spoken.at(-1) !== said.en.more, "the voice of the first");
   },
 });
 

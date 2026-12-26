@@ -3,7 +3,7 @@
 
 import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
-import {createConversation, sides, wordsFor} from "./conversation.js";
+import {createConversation, otherSide, sides, wordsFor} from "./conversation.js";
 import {createCorrecting} from "./correct.js";
 import {createCrossing} from "./crossing.js";
 import {createIdle} from "./idle.js";
@@ -123,12 +123,21 @@ function draw() {
   // What the listener has not heard yet, and the mistake that was corrected.
   const ids = [...interpreting.unheard, latest?.replaces];
   const before = turns.filter(({id}) => ids.includes(id));
-  view.draw(conversation, prompts, {before, untranslated: sides.find((side) => translations[side].state === "failed")});
+  const missed = Object.fromEntries(sides.map((side) => [side, interpreting.missed(side)]));
+  const missedTurns = Object.fromEntries(sides.map((side) => [side,
+    missed[side].list.map((one) => ({...one, turn: turns.find(({id}) => id === one.id)}))]));
+  view.draw(conversation, prompts, {before, missed: missedTurns, untranslated: sides.find((side) => translations[side].state === "failed")});
   const problems = problemsFor(states, translations);
-  const going = sides.some((side) => states[side].state === "finishing" || translations[side].state === "translating");
+  for (const side of sides) {
+    // Told only to who missed it: the other half shows something newer. But
+    // both have to know that somebody must sign in.
+    const found = problemsFor(states, {[side]: missed[side], [otherSide(side)]: {state: "idle"}});
+    for (const one of waitsForAccount(missed[side].code) ? sides : [side]) problems[one] ??= found[one];
+  }
+  const going = sides.some((side) => states[side].state === "finishing" || [translations, missed].some((all) => all[side].state === "translating"));
   for (const side of sides) {
     if (!conversation.languages[side]) continue;
-    const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle" || (side !== latest.side && before.some(({translation}) => translation)));
+    const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle" || (side !== latest.side && [...before, ...missedTurns[side].map(({turn}) => turn)].some(({translation}) => translation)));
     const introducing = side === "top" && introduction.isOpen;
     trouble.draw(side, main, introducing ? null : problems[side], {alone: !hasWords, going: going || introducing, hasConversation: Boolean(latest) || states[side].canRetry});
     marks.draw(side, main, translations[side], {busy, covered: Boolean(prompts[side])});
@@ -170,7 +179,7 @@ function signedIn() {
   for (const side of sides) {
     const heard = listening.of(side), {state, code, voiceCode} = interpreting.of(side);
     if (heard.state === "failed" && waitsForAccount(heard.code)) listening.retry(side);
-    if (state === "failed" && waitsForAccount(code)) interpreting.retry(side);
+    if ([code, interpreting.missed(side).code].some(waitsForAccount)) interpreting.retry(side);
     else if (waitsForAccount(voiceCode)) interpreting.replay(side);
   }
 }

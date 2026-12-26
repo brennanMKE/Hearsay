@@ -4,10 +4,10 @@
 import {numbersIn} from "./numbers.js";
 import {direction} from "./strings.js";
 
-/** lines are {turn, text, language, failed}. */
+/** lines are {turn, text, language, failed, other, speaking}, as in view.js. */
 export function drawSentences(words, lines) {
   const page = words.ownerDocument;
-  words.replaceChildren(...lines.map(({text, language, failed}, at) => {
+  words.replaceChildren(...lines.map(({text, language, failed, other, speaking}, at) => {
     const sentence = page.createElement("span");
     sentence.className = "sentence";
     const last = at === lines.length - 1;
@@ -23,8 +23,20 @@ export function drawSentences(words, lines) {
       bold.textContent = text;
       return bold;
     }));
+    sentence.toggleAttribute("data-other", Boolean(other));
+    sentence.toggleAttribute("data-speaking", Boolean(other && speaking));
+    if (other) sentence.prepend(createVoiceSymbol(page));
     return sentence;
   }));
+}
+
+function createVoiceSymbol(page) {
+  const svg = page.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("aria-hidden", "true");
+  const use = page.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#voice");
+  svg.append(use);
+  return svg;
 }
 
 /** Crosses out those of the drawn sentences that are, or no longer. */
