@@ -389,6 +389,39 @@ export default {
     }
   },
 
+  async "problems: the introduction takes the place of a message, which comes back"({open, servers, shot}) {
+    const usual = servers.mouthpiece;
+    servers.mouthpiece = (request) => (request.path === "/v1/info" ? usual.call(servers, request) : {status: 200, type: "audio/wav", body: silence(2)});
+    for (const [name, {largest, turned, ...more}] of Object.entries({small: {}, largest: {largest: true}, turned: {turned: true}, sideways: {width: 568, height: 320}})) {
+      const page = await open({pair: {top: "ar", bottom: "en"}, width: 320, height: 568, ...more});
+      await page.waitForLoadState("networkidle");
+      if (turned) await page.locator(".turn").click();
+      const wave = page.locator(".wave"), list = page.locator(".introduction");
+      for (const [what, state, wanted] of [["down", heard("down"), ["noListening", "moment"]], ["refused", heard("microphone_refused"), ["theyFix", "refused"]]]) {
+        await put(page, state);
+        if (largest) for (const side of ["top", "bottom"]) for (let i = 0; i < 2; i++) await half(page, side).locator(".size").click();
+        assert.deepEqual(await shown(page), wanted);
+        assert.equal(await wave.isVisible(), true);
+        await checkLayout(page, `${name}: ${what}, before`);
+        if (what === "down") assert.equal(await problem(page, "top").locator("[data-below]").count(), 0, `${name}: the button leaves the message no room`);
+        await shot(page, `problem-wave-${name}-${what}`);
+        await wave.click();
+        await until(async () => await wave.getAttribute("data-speaking") !== null, "the introduction");
+        assert.deepEqual(await shown(page), [null, wanted[1]], "the message covers the introduction");
+        assert.equal(await list.isVisible(), true);
+        assert.ok(await list.evaluate((e) => e.clientHeight) > 60, "the introduction has no room");
+        await checkLayout(page, `${name}: ${what}, during`);
+        await shot(page, `problem-introducing-${name}-${what}`);
+        await page.waitForTimeout(450);
+        await wave.click();
+        assert.deepEqual(await shown(page), wanted, "the message is gone");
+        assert.equal(await list.isVisible(), false);
+        assert.equal(await half(page, "top").getByRole("status").textContent(), "", "it is announced again");
+      }
+      await page.context().close();
+    }
+  },
+
   async "problems: only an owner gets the link to who can use Hearsay"({open, say, shot}) {
     for (const accounts of [undefined, "/accounts", "https://example.com/"]) {
       const page = await open({width: 320, height: 568, prepare: (page) => page.route("**/api/languages", (route) => route.fulfill({

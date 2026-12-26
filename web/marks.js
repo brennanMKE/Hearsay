@@ -22,7 +22,9 @@ export function createMarks(page, {onReplay}) {
     sign.append(symbol("warning"));
     const again = make("button", "again");
     again.type = "button";
-    again.append(symbol("voice"));
+    const slow = symbol("snail"); // the next time is slower
+    slow.classList.add("slow");
+    again.append(symbol("voice"), slow);
     again.addEventListener("click", () => onReplay(side));
     marks.append(sign, again);
     note.hidden = sign.hidden = again.hidden = true;
@@ -61,10 +63,11 @@ export function createMarks(page, {onReplay}) {
       again.hidden = hidden;
       if (hidden) return;
       again.toggleAttribute("data-wanted", state.voice === "wanted");
+      again.toggleAttribute("data-slow", Boolean(state.slow));
       again.toggleAttribute("data-speaking", state.state === "speaking");
       if (state.voiceCode) again.dataset.code = state.voiceCode;
       else delete again.dataset.code;
-      again.setAttribute("aria-label", say(language, "hearAgain"));
+      again.setAttribute("aria-label", say(language, state.slow ? "hearSlower" : "hearAgain"));
     },
   };
 

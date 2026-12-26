@@ -19,7 +19,8 @@ const patience = 4000; // ms until it says "may be sent" instead of waiting
 const doubleTap = 400;
 
 const sent = {none: [], anthropic: ["sentToAnthropic"], company: ["sentToCompany"], unknown: ["maybeSent"]};
-const symbols = {
+/** The symbol of index.html beside each sentence. */
+export const symbols = {
   notSaved: "not-saved", sentToAnthropic: "company", sentToCompany: "company", maybeSent: "company",
   mistakes: "mistakes", computerVoice: "computer-voice",
 };

@@ -152,6 +152,10 @@ main {
   color: inherit;
 }
 .again svg { width: 28px; height: 28px; }
+/* The next time is slower: a snail at the corner. */
+.again { position: relative; }
+.again .slow, .again[data-wanted] .slow { position: absolute; right: -7px; bottom: -7px; width: 28px; height: 28px; padding: 3px; border-radius: 50%; background: var(--ink); color: var(--back); box-shadow: 0 0 0 2px var(--back); }
+.again:not([data-slow]) .slow { display: none; }
 .again[data-speaking] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 35%, transparent); }
 /* Nobody has heard it yet. */
 .again[data-wanted] { width: 60px; height: 60px; border-color: var(--ink); background: var(--ink); color: var(--back); }

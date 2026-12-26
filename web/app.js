@@ -5,6 +5,7 @@ import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
 import {createConversation, sides, wordsFor} from "./conversation.js";
 import {createIdle} from "./idle.js";
+import {createIntroduction} from "./introduce.js";
 import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
 import {createMarks} from "./marks.js";
@@ -53,6 +54,7 @@ export const listening = createListening({
 });
 export const voice = createVoice();
 export const interpreting = createInterpreting({conversation, listening, voice, onChange: draw});
+const introduction = createIntroduction(document, conversation, interpreting);
 const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side)});
 const trouble = createTrouble(document, {onRetry({what, side}) {
   if (what === "translation") return interpreting.retry(side);
@@ -86,18 +88,21 @@ const notice = createNotice(document, conversation, {
 function draw() {
   const states = Object.fromEntries(sides.map((side) => [side, listening.of(side)]));
   for (const side of sides) if (conversation.languages[side]) buttons.draw(side, conversation.languages[side], states[side]);
+  const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
+  // First, as it may stop the voice, and a message gives way to it.
+  introduction.draw(!busy && sides.every((side) => states[side].state !== "finishing"));
   const translations = Object.fromEntries(sides.map((side) => [side, interpreting.of(side)]));
   const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
   const {latest} = conversation;
   view.draw(conversation, prompts, sides.find((side) => translations[side].state === "failed"));
   const problems = problemsFor(states, translations);
   const going = sides.some((side) => states[side].state === "finishing" || translations[side].state === "translating");
-  const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
   for (const side of sides) {
     const language = conversation.languages[side];
     if (!language) continue;
     const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle");
-    trouble.draw(side, language, problems[side], {alone: !hasWords, going, hasConversation: Boolean(latest) || states[side].canRetry});
+    const introducing = side === "top" && introduction.isOpen;
+    trouble.draw(side, language, introducing ? null : problems[side], {alone: !hasWords, going: going || introducing, hasConversation: Boolean(latest) || states[side].canRetry});
     marks.draw(side, language, translations[side], {busy, covered: Boolean(prompts[side])});
   }
 }

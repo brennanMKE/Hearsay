@@ -8,6 +8,8 @@ import {patience, patiently} from "./patience.js";
 
 /** Seconds after the voice in which the microphone is still ignored. */
 export const afterVoice = 0.4;
+/** How fast the slower replay is. Nobody has listened to it yet (0027). */
+export const slowRate = 0.8;
 const context = 4; // earlier turns that go along; the server takes 6
 
 /**
@@ -22,6 +24,7 @@ const context = 4; // earlier turns that go along; the server takes 6
  *   voiceCode  why it was not heard: no_voice, refused (the browser wants a tap),
  *            interrupted, unplayable, network, or one from the server. null if
  *            somebody tapped or hid the page
+ *   slow     whether the next replay is the slower one
  *   missingTimes, reasoned  the server's warnings
  *   warns    whether to show a warning. Also true on the half of the speaker,
  *            who gets nothing else of all this
@@ -50,7 +53,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     const turn = turns.find((turn) => turn.id === id);
     if (!turn || turn.crossedOut) return;
     const job = {id, side: otherSide(side), text, from: languages[side], to: languages[otherSide(side)], ending: new AbortController(),
-      state: "translating", code: null, late: false, missingTimes: [], reasoned: false, pieces: [], sounds: [], heard: false, voiceCode: null};
+      state: "translating", code: null, late: false, missingTimes: [], reasoned: false, pieces: [], sounds: [], heard: false, voiceCode: null, slow: false};
     jobs.set(id, job);
     // Someone corrected it. The old translation is wrong now.
     if (turn.original !== text || turn.translation) conversation.update(id, {original: text, translation: ""});
@@ -105,12 +108,15 @@ export function createInterpreting({conversation, listening, voice, onChange = (
         if (!sound) continue;
         mute();
         job.heard = true;
+        job.at = i;
+        onChange();
         await voice.play(sound, rate);
         if (signal.aborted) return;
       }
     } catch (error) {
       if (signal.aborted) return;
       job.voiceCode = error.code ?? "internal";
+      job.slow = rate < 1; // the same again
     }
     hush();
     onChange();
@@ -161,7 +167,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     watch();
     hush();
     voice.stop(); // the silence too
-    for (const job of jobs.values()) job.silent = true;
+    for (const job of jobs.values()) Object.assign(job, {silent: true, slow: false});
     onChange();
   }
 
@@ -171,6 +177,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     watched = signal;
     signal.addEventListener("abort", () => {
       for (const id of [...jobs.keys()]) drop(id);
+      hush(); // what tell() says
       voice.clear();
       onChange();
     }, {once: true});
@@ -194,14 +201,36 @@ export function createInterpreting({conversation, listening, voice, onChange = (
      */
     stop,
 
-    /** Says the latest turn again to a side. rate below 1 is slower. Call it directly from a tap. */
-    replay(side, {rate = 1} = {}) {
+    /**
+     * Says the latest turn again to a side. Without a rate, every second time in
+     * a row is slower: who asks twice did not follow, and who asks three times
+     * may want the usual speed back. Call it directly from a tap.
+     */
+    replay(side, {rate} = {}) {
       const job = latest();
       if (job?.side !== side || job.state !== "idle" || talking()) return;
+      rate ??= job.slow ? slowRate : 1;
+      job.slow = rate === 1 && job.heard; // the first time that it is heard is no replay
       hush();
       if (!job.sounds[0]) voice.unlock(); // the tap would be over before it is here
       say(job, rate);
     },
+
+    /**
+     * Says a text that is no turn, such as the introduction: {to, pieces, sounds},
+     * with sounds [] at first. Give the same object again to use its sounds
+     * again. It gets voiceCode, as in of(), and at, the piece that is spoken.
+     * Whatever ends a translation's voice ends this. Call it directly from a tap.
+     */
+    tell(job) {
+      watch();
+      if (talking()) return;
+      hush();
+      if (!job.sounds[0]) voice.unlock();
+      say(job);
+    },
+    /** Whether it is saying that now, or fetching the voice for it. */
+    tells: (job) => run?.job === job,
 
     /** Tries a failed translation again. Its tap lets the voice play. */
     retry(side) {
@@ -215,12 +244,12 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     of(side) {
       const job = latest();
       const warns = Boolean(job && (job.missingTimes.length || job.reasoned));
-      if (job?.side !== side) return {id: null, state: "idle", code: null, late: false, voice: null, voiceCode: null, missingTimes: [], reasoned: false, warns};
-      const {id, code, late, voiceCode, missingTimes, reasoned, pieces, sounds} = job;
+      if (job?.side !== side) return {id: null, state: "idle", code: null, late: false, voice: null, voiceCode: null, slow: false, missingTimes: [], reasoned: false, warns};
+      const {id, code, late, voiceCode, slow, missingTimes, reasoned, pieces, sounds} = job;
       const speaking = run?.job === job;
       const silent = voiceCode === "no_voice" || pieces.every((_, i) => sounds[i] === null);
       const heard = speaking || (job.heard && !voiceCode);
-      return {id, state: speaking ? "speaking" : job.state, code, late, voiceCode, missingTimes, reasoned, warns,
+      return {id, state: speaking ? "speaking" : job.state, code, late, voiceCode, slow, missingTimes, reasoned, warns,
         voice: silent ? null : heard ? "ready" : "wanted"};
     },
   };

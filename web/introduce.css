@@ -1,0 +1,44 @@
+/* The introduction of introduce.js. The colors are in style.css. */
+
+/* The wave has the place of what belongs to a sentence, while there is none. */
+.bar .marks, .wave { grid-area: 1 / 3; }
+.wave { z-index: 1; display: grid; place-items: center; justify-self: end; width: 56px; height: 56px; padding: 0; border: 2px solid; border-radius: 50%; background: none; color: inherit; }
+.wave svg { width: 36px; height: 36px; }
+.wave[data-speaking] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 35%, transparent); }
+
+/* Over the invitation to talk. */
+.speech[data-introducing] { overflow: hidden; -webkit-mask-image: none; mask-image: none; }
+.speech[data-introducing] .words { visibility: hidden; }
+.introduction {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: safe center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  font-size: min(calc(1.0625rem * var(--larger, 1)), max(1.0625rem, 9vw));
+  font-weight: 600;
+  line-height: 1.25;
+  --above: 0px; --below: 0px;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent);
+}
+.introduction[data-above] { --above: 10px; } /* the gap, so that a first line at the top stays clear */
+.introduction[data-below] { --below: 32px; }
+.introduction:focus-visible { outline-width: 3px; outline-offset: -3px; }
+.introduction li { display: flex; align-items: center; gap: 12px; }
+.introduction svg { flex: none; width: 30px; height: 30px; }
+.introduction span { min-width: 0; overflow-wrap: break-word; text-wrap: pretty; }
+.introduction:is(:lang(ar), :lang(fa), :lang(hi)) { line-height: 1.4; }
+@media (min-width: 360px) and (min-height: 640px) {
+  .introduction { gap: 14px; font-size: min(calc(1.25rem * var(--larger, 1)), max(1.25rem, 9vw)); }
+}
+/* A phone on its side: the halves are narrow. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .introduction { font-size: min(calc(1.0625rem * var(--larger, 1)), max(1.0625rem, 4.4vw), 5vw); }
+}

@@ -9,6 +9,8 @@ const stalled = 5; // seconds without progress before a sound counts as cut off
 
 export function createVoice(element = new Audio()) {
   const silence = URL.createObjectURL(new Blob([encodeWAV([new Float32Array(1600)], 16000)], {type: "audio/wav"}));
+  // Slower must not be deeper. It is the usual, but older browsers have other names.
+  for (const name of ["preservesPitch", "webkitPreservesPitch", "mozPreservesPitch"]) if (name in element) element[name] = true;
   let end = null; // ends the sound under way
   let loaded = silence;
 
