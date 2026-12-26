@@ -4,7 +4,16 @@ Speak your language, and the other person reads and hears it in theirs.
 
 Hearsay is a voice interpreter for people who don't share a language. [Earshot](https://github.com/brennanMKE/Earshot) writes down what someone says, a language model translates it, and [Mouthpiece](https://github.com/brennanMKE/Mouthpiece) says it aloud. The voice is computer-generated.
 
-**Status:** early. It can take a recording to a spoken translation on the command line. There is no page yet. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
+**Status:** early. It can take a recording to a spoken translation on the command line. There is a server for the page, but the page itself is only a placeholder. See the [plan](docs/plan.md) and the [issues](issues/Issues.md).
+
+## Run the server
+
+`go run ./cmd/hearsay` serves the page at `http://127.0.0.1:8790`. It uses the servers in the [settings](#settings).
+
+- `-addr` changes the address. Keep it on this computer, with an HTTPS proxy in front for phones.
+- `-host hearsay.example.com` is the name that people open. Other names are refused. The proxy must pass on the `Host` header unchanged.
+- **There is no login.** Whoever can reach the address can use it, so keep it on a private network.
+- It never logs or stores what people say, the translations or the sound.
 
 ## Interpret a recording
 
