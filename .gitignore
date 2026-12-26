@@ -1,0 +1,27 @@
+# Go
+*.test
+*.out
+*.prof
+go.work
+go.work.sum
+/bin/
+
+# Local notes, settings and secrets
+LOCAL.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+*.log
+
+# Recordings of people
+/recordings/
+
+# Editors, agents and OS
+.idea/
+.vscode/
+.claude/settings.local.json
+.claude/worktrees/
+.DS_Store
