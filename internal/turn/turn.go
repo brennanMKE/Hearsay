@@ -169,7 +169,7 @@ type Request struct {
 // that called Run. Any of them may be nil.
 type Progress struct {
 	Heard      func(Result) // with Text and From, unless nothing was heard
-	Translated func(Result) // with Translation and MissingTimes too
+	Translated func(Result) // with Translation and what is missing too
 	Sound      func(Sound)
 }
 
@@ -201,6 +201,8 @@ type Result struct {
 	// not found in the translation, even after asking again. Show a warning
 	// beside the translation. It is also spoken.
 	MissingTimes []string
+	// MissingAmounts is the same for amounts, such as "15,000".
+	MissingAmounts []string
 	// NoVoice means that no server speaks To, so there is only text.
 	NoVoice bool
 	Times   Times
@@ -259,7 +261,7 @@ func (i *Interpreter) Run(ctx context.Context, r Request, p Progress) (out Resul
 	if err != nil {
 		return out, err
 	}
-	out.Translation, out.MissingTimes = t.Text, t.MissingTimes
+	out.Translation, out.MissingTimes, out.MissingAmounts = t.Text, t.MissingTimes, t.MissingAmounts
 	if p.Translated != nil {
 		p.Translated(out)
 	}

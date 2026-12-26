@@ -158,11 +158,11 @@ func TestTranslateCarriesWarningsAndPieces(t *testing.T) {
 	var asked translate.Request
 	h := handler(t, &fake{translate: func(_ context.Context, r translate.Request) (translate.Result, error) {
 		asked = r
-		return translate.Result{Text: "The first train leaves in the morning. The second one leaves at night.", MissingTimes: []string{"8:45"}, Reasoned: true}, nil
+		return translate.Result{Text: "The first train leaves in the morning. The second one leaves at night.", MissingTimes: []string{"8:45"}, MissingAmounts: []string{"15,000"}, Reasoned: true}, nil
 	}})
 	w := do(h, request("POST", "/api/translate", asJS, `{"text":"Hola","from":"es","to":"en","earlier":[{"text":"a","translation":"b"}]}`))
 	want(t, w, 200, `{"outcome":"translated","translation":"The first train leaves in the morning. The second one leaves at night.",`+
-		`"pieces":["The first train leaves in the morning.","The second one leaves at night."],"missing_times":["8:45"],"reasoned":true}`)
+		`"pieces":["The first train leaves in the morning.","The second one leaves at night."],"missing_times":["8:45"],"missing_amounts":["15,000"],"reasoned":true}`)
 	if asked.Text != "Hola" || asked.From != "es" || asked.To != "en" || !slices.Equal(asked.Earlier, []translate.Turn{{Text: "a", Translation: "b"}}) {
 		t.Errorf("asked %+v", asked)
 	}

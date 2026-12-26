@@ -41,6 +41,9 @@ type Result struct {
 	// MissingTimes lists clock times that were said but are not in Text, such
 	// as "8:45". Try once more, then warn the people talking. KeepTimes sets it.
 	MissingTimes []string
+	// MissingAmounts is the same for amounts, such as "15,000". KeepAmounts
+	// sets it.
+	MissingAmounts []string
 }
 
 type Translator interface {

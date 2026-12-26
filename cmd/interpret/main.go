@@ -102,6 +102,9 @@ func one(ctx context.Context, w io.Writer, i *turn.Interpreter, r turn.Request, 
 			if len(out.MissingTimes) > 0 {
 				fmt.Fprintf(w, "  Warning: this time may be wrong or missing: %s\n", strings.Join(out.MissingTimes, ", "))
 			}
+			if len(out.MissingAmounts) > 0 {
+				fmt.Fprintf(w, "  Warning: this amount may be wrong or missing: %s\n", strings.Join(out.MissingAmounts, ", "))
+			}
 		},
 		Sound: func(s turn.Sound) { sounds = append(sounds, s) },
 	})

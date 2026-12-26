@@ -25,7 +25,7 @@ func TestAnthropicStopsAtTheFirstError(t *testing.T) {
 				w.Write([]byte(`{"content":[{"type":"text","text":"Hello"}],"stop_reason":"end_turn"}`))
 			}))
 			t.Setenv("HEARSAY_MODEL_TOKEN", "made-up-key")
-			err := run(server.URL+"/v1", "claude-haiku-5-5", "", false, true, false, 0, 1)
+			err := run(server.URL+"/v1", "claude-haiku-5-5", "", "", false, true, false, 0, 1)
 			server.Close()
 			if !errors.Is(err, kind) || count != good+1 {
 				t.Errorf("%d: got %v after %d requests", status, err, count)

@@ -22,9 +22,9 @@ const (
 	connectTime = 3 * time.Second
 )
 
-// newTranslator joins the translators in the settings. KeepTimes is outside
-// Fallback, so every model gets the times in digits, and the check compares an
-// answer with what the model really got.
+// newTranslator joins the translators in the settings. KeepTimes and
+// KeepAmounts are outside Fallback, so every model gets times and amounts in
+// digits, and the check compares an answer with what the model really got.
 func newTranslator(list []settings.Translator) translate.Translator {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.DialContext = (&net.Dialer{Timeout: connectTime}).DialContext
@@ -46,26 +46,27 @@ func newTranslator(list []settings.Translator) translate.Translator {
 		}
 		f.Translators = append(f.Translators, t)
 	}
-	return translate.KeepTimes{Translator: f}
+	return translate.KeepTimes{Translator: translate.KeepAmounts{Translator: f}}
 }
 
 // Translate translates a text, such as what Listen heard or what someone
 // typed. An answer in the wrong language is never returned.
 //
-// If a clock time is missing from the answer, it asks once more, and returns
-// the answer that lacks fewer. Times still missing are in MissingTimes. That is
-// no error: a translation with a warning is more use than none.
+// If a clock time or an amount is missing from the answer, it asks once more,
+// and returns the answer that lacks fewer. Those still missing are in
+// MissingTimes and MissingAmounts. That is no error: a translation with a
+// warning is more use than none.
 func (i *Interpreter) Translate(ctx context.Context, r translate.Request) (out translate.Result, err error) {
 	err = i.step(ctx, Translating, i.limits.translate, func(ctx context.Context) (err error) {
 		out, err = i.translator.Translate(ctx, r)
-		if err != nil || len(out.MissingTimes) == 0 {
+		if err != nil || lacks(out) == 0 {
 			return err
 		}
 		again, cancel := context.WithTimeout(ctx, i.limits.again)
 		defer cancel()
 		r.Again = true // changes the prompt, or the answer would be the same
 		second, err := i.translator.Translate(again, r)
-		if err == nil && len(second.MissingTimes) < len(out.MissingTimes) {
+		if err == nil && lacks(second) < lacks(out) {
 			out = second
 		}
 		return nil
@@ -81,3 +82,5 @@ func (i *Interpreter) Translate(ctx context.Context, r translate.Request) (out t
 	}
 	return out, nil
 }
+
+func lacks(r translate.Result) int { return len(r.MissingTimes) + len(r.MissingAmounts) }
