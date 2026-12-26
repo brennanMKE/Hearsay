@@ -144,14 +144,14 @@ main {
 .words:lang(zh), .words:lang(ko) { line-height: 1.3; }
 .measuring .words { overflow-wrap: normal; }
 
-.seam { display: grid; place-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
+.seam { display: grid; grid-template-columns: minmax(56px, 1fr) auto minmax(56px, 1fr); align-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
 .clear {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  max-width: calc(100vw - 32px);
-  padding: 4px 18px;
+  grid-area: 1 / 2;
+  padding: 4px 16px;
   border: 0;
   border-radius: 22px;
   background: var(--pill);
@@ -161,6 +161,31 @@ main {
   font-weight: 600;
 }
 .clear svg { flex: none; width: 1.3em; height: 1.3em; }
+
+/* Turning the top half around, for someone sitting opposite. The first column
+   of the strip is free. Inside a turned half, its bottom is the top of the
+   phone, and its left is the right. */
+.turn {
+  display: grid;
+  grid-area: 1 / 3;
+  place-items: center;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  margin-right: max(8px, env(safe-area-inset-right));
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--on-pill);
+}
+.turn svg { width: 30px; height: 30px; }
+[data-turned] :is(.half, .choice, .clear span)[data-side=top] { transform: rotate(180deg); }
+[data-turned] .half[data-side=top] {
+  flex-direction: column-reverse;
+  padding: 0 max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right));
+}
+[data-turned] .choice[data-side=top] { padding: 8px max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)); }
 
 /* Choosing a language, over a half and the middle. The grid area is what the
    panel is placed in, and it takes no room itself. */
@@ -234,7 +259,7 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
 button:active { transform: scale(.95); }
 :focus-visible { outline: 4px solid var(--ink, var(--on-pill)); outline-offset: 3px; }
 .speech:focus-visible { outline-offset: -4px; }
-.clear:focus-visible { outline-color: var(--on-pill); outline-offset: -7px; outline-width: 3px; }
+.clear:focus-visible, .turn:focus-visible { outline-color: var(--on-pill); outline-offset: -7px; outline-width: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
   button { transition: transform .1s; }
@@ -246,7 +271,7 @@ button:active { transform: scale(.95); }
 }
 @media (forced-colors: active) {
   .half[data-side=bottom] { border-top: 2px solid; }
-  .talk, .clear { border: 2px solid; }
+  .talk, .clear, .turn { border: 2px solid; }
   .choices button[aria-current] { border-width: 5px; }
 }
 
@@ -262,5 +287,8 @@ button:active { transform: scale(.95); }
   [data-two-lists] .choice[data-side=top] { grid-area: 1 / 1 / 2 / 2; }
   [data-two-lists] .choice[data-side=bottom] { grid-area: 1 / 3 / 2 / 4; }
   .seam { background: linear-gradient(90deg, var(--top) 50%, var(--bottom) 50%); }
-  .clear { flex-direction: column; padding: 12px; }
+  .seam { grid-template: minmax(56px, 1fr) auto minmax(56px, 1fr) / auto; justify-items: center; }
+  .clear { grid-area: 2 / 1; flex-direction: column; padding: 12px; }
+  .turn { grid-area: 3 / 1; place-self: end center; margin: 0 8px max(8px, env(safe-area-inset-bottom)); }
+  [data-turned] .half[data-side=top] { padding: max(12px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) var(--edge); }
 }

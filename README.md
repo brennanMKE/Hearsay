@@ -10,7 +10,7 @@ Hearsay is a voice interpreter for people who don't share a language. [Earshot](
 
 `go run ./cmd/hearsay` serves the page at `http://127.0.0.1:8790`. It uses the servers in the [settings](#settings).
 
-The first time, each person taps their language. A link can choose both, the top half first: `http://127.0.0.1:8790/?languages=es-en`. The phone remembers the two languages, and nothing else.
+The first time, each person taps their language. A link can choose both, the top half first: `http://127.0.0.1:8790/?languages=es-en`. The phone remembers the two languages and whether the top half is turned around, and nothing else.
 
 - `-addr` changes the address. Keep it on this computer, with an HTTPS proxy in front for phones.
 - `-host hearsay.example.com` is the name that people open. Other names are refused. The proxy must pass on the `Host` header unchanged.

@@ -135,7 +135,8 @@ async function runCase(browser, browserName, name, run) {
       assert.equal(await page.title(), title, "the title changed");
       assert.equal(page.url(), url, "the address changed");
       const all = await stored(page);
-      const {"hearsay.languages": pair = "es-en", ...others} = all.local;
+      const {"hearsay.languages": pair = "es-en", "hearsay.turned": turned = "yes", ...others} = all.local;
+      assert.equal(turned, "yes", "more than a fixed word was stored");
       assert.match(pair, /^[a-z]{2}-[a-z]{2}$/, "more than two codes were stored");
       assert.deepEqual({...all, local: others}, {local: {}, session: {}, cookies: "", databases: [], caches: []}, "something else was stored");
       const kept = JSON.stringify(all);

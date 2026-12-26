@@ -10,13 +10,14 @@ const phones = {small, usual: {width: 390, height: 844}, sideways: {width: 844, 
 const pairs = {"es-en": {top: "es", bottom: "en"}, "ar-en": {top: "ar", bottom: "en"}};
 
 /** Fails if anything is cut off, overlaps or makes the page scroll. */
-async function checkLayout(page) {
+export async function checkLayout(page) {
   const found = await page.evaluate(() => {
     const box = (e) => { const {left, top, right, bottom} = e.getBoundingClientRect(); return {left, top, right, bottom}; };
     const all = {};
     for (const half of document.querySelectorAll(".half")) {
       for (const part of ["talk", "name", "speech"]) all[`${half.dataset.side} ${part}`] = box(half.querySelector(`.${part}`));
     }
+    all.turn = box(document.querySelector(".turn"));
     const clear = document.querySelector(".clear");
     if (!clear.hidden) all.clear = box(clear);
     const root = document.scrollingElement;
@@ -33,7 +34,7 @@ async function checkLayout(page) {
   const parts = Object.entries(found.all);
   for (const [name, a] of parts) {
     assert.ok(a.left >= 0 && a.top >= 0 && a.right <= found.width && a.bottom <= found.height, `${name} is off the screen`);
-    if (/talk|clear/.test(name)) assert.ok(a.right - a.left >= 44 && a.bottom - a.top >= 44, `${name} is too small to tap`);
+    if (/talk|turn|clear/.test(name)) assert.ok(a.right - a.left >= 44 && a.bottom - a.top >= 44, `${name} is too small to tap`);
     for (const [other, b] of parts) {
       if (name < other) assert.ok(a.right <= b.left + .5 || b.right <= a.left + .5 || a.bottom <= b.top + .5 || b.bottom <= a.top + .5, `${name} and ${other} overlap`);
     }

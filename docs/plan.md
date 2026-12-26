@@ -116,7 +116,7 @@ Translate whole turns first. Translating at each pause is faster, but word order
 
 Two people share one phone. Neither Shotcaller nor Family Help Desk has solved this, so try it with people early.
 
-- **First version:** two halves, one button each. Each half is written only in its own person's language and shows the latest sentence in it. Pressing its button says who is speaking, which also settles the language. Both halves are the same way up for now; turning one around is for M3. On first open the phone's own language is chosen for the bottom half, and the other person taps theirs in the top half. Tapping a half's language name changes it.
+- **First version:** two halves, one button each. Each half is written only in its own person's language and shows the latest sentence in it. Pressing its button says who is speaking, which also settles the language. Both halves start the same way up. A symbol on the middle strip turns the top one around for someone sitting opposite, and the phone remembers it. On first open the phone's own language is chosen for the bottom half, and the other person taps theirs in the top half. Tapping a half's language name changes it.
 - **Later:** hands-free, with Earshot detecting the language of each turn. Detection was right for 111 of 112 clear clips, but short answers such as "yes" or "네" are untested and likely to be weakest, and Earshot gives no confidence value.
 - With speakers, ignore the microphone while Hearsay talks, or it hears and translates itself.
 

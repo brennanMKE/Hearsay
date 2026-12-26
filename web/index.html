@@ -34,6 +34,11 @@
   <symbol id="cross" viewBox="0 0 24 24">
     <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
   </symbol>
+  <symbol id="facing" viewBox="0 0 24 24">
+    <path d="M1.5 22.5a5 5.5 0 0 1 10 0zM22.5 1.5a5 5.5 0 0 1-10 0z" fill="currentColor"/>
+    <circle cx="6.5" cy="13.6" r="2.7" fill="currentColor"/><circle cx="17.5" cy="10.4" r="2.7" fill="currentColor"/>
+    <path d="M3.5 8.5a5.5 5.5 0 0 1 5.5-5M7 1l2.6 2.5L7 6M20.5 15.5a5.5 5.5 0 0 1-5.5 5M17 23l-2.6-2.5L17 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
   <symbol id="again" viewBox="0 0 24 24">
     <path d="M19.5 12a7.5 7.5 0 1 1-2.5-5.6M17.5 2.5v4.3h-4.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
@@ -48,6 +53,7 @@
   </section>
   <div class="seam">
     <button class="clear" type="button"><span data-side="top"></span> <svg aria-hidden="true"><use href="#bin"/></svg> <span data-side="bottom"></span></button>
+    <button class="turn" type="button"><svg aria-hidden="true"><use href="#facing"/></svg></button>
   </div>
   <section class="half" data-side="bottom" aria-labelledby="bottom-name">
     <div class="speech"><p class="words" aria-live="polite"></p></div>
