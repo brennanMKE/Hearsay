@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -29,7 +31,8 @@ const (
 	stranger = "usr_MARKERSTRANGER"
 	client   = "hearsay"
 	secret   = "MARKERSECRET"
-	private  = "MARKEREMAIL@example.com MARKERNAME"
+	email    = "MARKEREMAIL@example.com"
+	private  = email + " MARKERNAME"
 )
 
 // provider stands in for Portiko's accounts server. Like that, it signs with
@@ -125,7 +128,7 @@ func (p *provider) serve(w http.ResponseWriter, r *http.Request) {
 		reply(w, map[string]any{
 			"token_type": "Bearer", "expires_in": 900, "refresh_token": "MARKERREFRESH" + rand.Text(),
 			"access_token": p.signer.AccessToken(p.t, account, func(c map[string]any) {
-				c["iss"], c["aud"], c["client_id"], c["email"], c["name"] = issuer, []any{client}, client, private, private
+				c["iss"], c["aud"], c["client_id"], c["email"], c["name"] = issuer, []any{client}, client, email, private
 			}),
 			"id_token": p.signer.Sign(p.t, "JWT", verifytest.KeyID, map[string]any{
 				"iss": issuer, "sub": account, "aud": []any{client}, "azp": client, "nonce": nonce,
@@ -147,22 +150,48 @@ type hearsay struct {
 	t     *testing.T
 	url   string
 	guard *signin.Guard
+	file  string // with the accounts
 }
 
-// start runs Hearsay for these accounts. A nil store is a new one.
-func start(t *testing.T, p *provider, allowed string, store session.Store) *hearsay {
+// people writes an accounts file with these accounts. The owner is one.
+func people(t *testing.T, accounts ...string) (file string) {
+	t.Helper()
+	list := []any{}
+	for _, id := range accounts {
+		role := "member"
+		if id == owner {
+			role = "owner"
+		}
+		list = append(list, map[string]any{"id": id, "role": role, "added": time.Now()})
+	}
+	content, err := json.Marshal(map[string]any{"version": 1, "accounts": list, "links": []any{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	file = filepath.Join(t.TempDir(), "accounts.json")
+	if err := os.WriteFile(file, content, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return file
+}
+
+// start runs Hearsay with this accounts file. A nil store is a new one.
+func start(t *testing.T, p *provider, file string, store session.Store) *hearsay {
 	t.Helper()
 	s := httptest.NewUnstartedServer(nil)
 	base := "https://" + s.Listener.Addr().String()
 	environment(t, map[string]string{
 		"PORTIKO_ISSUER": p.server.URL, "PORTIKO_CLIENT_ID": client, "PORTIKO_CLIENT_SECRET": secret,
-		"PORTIKO_CRYPTO_KEY": cryptoKey, "BASE_URL": base, "HEARSAY_ALLOWED_ACCOUNTS": allowed,
+		"PORTIKO_CRYPTO_KEY": cryptoKey, "BASE_URL": base, "HEARSAY_ACCOUNTS": file,
 	})
 	config, err := signin.FromEnv(true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	guard := signin.New(config, slog.Default())
+	guard, err := signin.New(config, slog.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
 	guard.Trust(p.server.Client().Transport)
 	if store != nil {
 		guard.SetStore(store)
@@ -174,13 +203,13 @@ func start(t *testing.T, p *provider, allowed string, store session.Store) *hear
 	s.Config = server.HTTPServer("", h, slog.Default())
 	s.StartTLS()
 	t.Cleanup(s.Close)
-	return &hearsay{t, base, guard}
+	return &hearsay{t, base, guard, file}
 }
 
 // ready also reaches the provider.
-func ready(t *testing.T, p *provider, allowed string, store session.Store) *hearsay {
+func ready(t *testing.T, p *provider, file string, store session.Store) *hearsay {
 	t.Helper()
-	h := start(t, p, allowed, store)
+	h := start(t, p, file, store)
 	h.guard.Start(t.Context())
 	b := h.browser(p)
 	for range 200 {

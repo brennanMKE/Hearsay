@@ -95,7 +95,9 @@ func New(c Config) (http.Handler, error) {
 		page := s.SignIn.Page(s.file)
 		mux.HandleFunc("/{$}", page)
 		mux.HandleFunc("/index.html", page)
-		mux.Handle(signin.Prefix, s.SignIn)
+		for _, address := range signin.Addresses {
+			mux.Handle(address, s.SignIn)
+		}
 	}
 	return s.outside(mux), nil
 }

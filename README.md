@@ -22,7 +22,7 @@ Before the first conversation, a notice says in both languages that Hearsay save
 
 ### Sign-in
 
-The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portiko), and the other person doesn't need to. Only listed accounts can use Hearsay. Set all of these environment variables, or none:
+The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portiko), and the other person doesn't need to. Only [invited](#the-first-account-and-invites) accounts can use Hearsay. Set all of these environment variables, or none:
 
 | Variable | Value |
 |---|---|
@@ -30,15 +30,62 @@ The phone's owner signs in through [Portiko](https://github.com/Kolonnade/Portik
 | `PORTIKO_CLIENT_ID`, `PORTIKO_CLIENT_SECRET` | From registering Hearsay there |
 | `PORTIKO_CRYPTO_KEY` | From `openssl rand -hex 32`. It protects the cookies during a sign-in |
 | `BASE_URL` | What people open, such as `https://hearsay.example.com`. It needs no `-host` |
-| `HEARSAY_ALLOWED_ACCOUNTS` | Account IDs, which start with `usr_`, separated by commas. Empty means nobody |
+| `HEARSAY_ACCOUNTS` | The file that keeps who has access, such as `/var/lib/hearsay/accounts.json`. Hearsay makes the file, but not its folder |
 
-- Register `<BASE_URL>/auth/callback` as the redirect address, `<BASE_URL>/auth/sign-in` as the one after signing out, and `<BASE_URL>/auth/backchannel` for sign-outs at the accounts server.
-- If one is missing or malformed, Hearsay doesn't start and names it.
-- To find an account's ID, sign in with it: the page that refuses it shows the ID.
-- A change to the list counts after a restart. A restart also signs everybody out.
+- Register `<BASE_URL>/auth/callback` as the redirect address, `<BASE_URL>/auth/sign-in` as the one after signing out, and `<BASE_URL>/auth/backchannel` for sign-outs at the accounts server. Allow the `email` scope, so that people see an address and not an ID when they choose an account. Hearsay doesn't store it.
+- If one is missing or malformed, or the accounts file can't be changed, Hearsay doesn't start and says why.
+- A restart signs everybody out, but they keep their access.
+- `HEARSAY_ALLOWED_ACCOUNTS`, from earlier versions, no longer lets anybody in.
 - `/auth/sign-out` signs out.
 
 An account can send 120 requests at once and then one a second. Everybody together can send twice that. Without sign-in, only the second limit counts. It limits speed, not what a day costs: set a spending limit with the translation service too.
+
+### The first account, and invites
+
+Nobody has access until somebody uses a setup link. Start the service once, and make a link on the server:
+
+```bash
+sudo /path/to/hearsay setup-link -env /etc/hearsay/hearsay.env
+```
+
+Open it within an hour, sign in, and press **Become the owner**. An owner invites and removes people at `<BASE_URL>/accounts`.
+
+| Link | Made by | What it does |
+|---|---|---|
+| `<BASE_URL>/setup/<code>` | `hearsay setup-link`, while there is no account | Makes the first account, the owner. Works for an hour |
+| `<BASE_URL>/setup/<code>` | `hearsay setup-link -recover` | Makes another owner, for one who lost access. Works for an hour. Remove the old one at `/accounts` |
+| `<BASE_URL>/join/<code>` | an owner, at `/accounts` | Lets one person use Hearsay. Works for 7 days |
+
+- Each link works once. A new setup link ends the one before. Opening a link changes nothing until the person agrees.
+- Removing somebody counts at once, and ends the open invites that they made. The last owner can't be removed.
+- `-env` names the file with the server's variables. Without it, the command uses `BASE_URL` and `HEARSAY_ACCOUNTS` from the environment, or `/etc/hearsay/hearsay.env`.
+- With `sudo`, the command continues as the user that owns the folder of the accounts file, so the service can use what it writes. That user must be able to run the program.
+- **Codes and proxy logs:** a code is in the address when its link is opened, so a proxy may log it. The code then moves to a cookie, and signing in doesn't repeat it. Whoever reads that log could use the code only before the invited person does, and before it expires. Don't let others read the log, or leave out `/setup/` and `/join/`. Hearsay itself never logs a code.
+
+**Somebody without an account** presses **Create an account** on the page of the link, makes one at the accounts server, and comes back to agree. Hearsay can't create accounts there, so its `REGISTRATION` setting decides:
+
+| `REGISTRATION` | What a new person needs |
+|---|---|
+| `open` | Only the invite link. Strangers can create accounts too, but an account alone gives no access to Hearsay |
+| `code` | The invite link and that server's `BOOTSTRAP_CODE`. Send them the code too |
+| `closed` | They can't join. Only people who have an account already can |
+
+### The accounts file
+
+It holds account IDs, roles, the labels that owners typed, dates, and hashes of codes. It has no names or email addresses from the accounts server. Keep it in a folder that belongs to the service and that a new release doesn't replace. With systemd:
+
+```ini
+[Service]
+User=hearsay
+StateDirectory=hearsay
+StateDirectoryMode=0700
+EnvironmentFile=/etc/hearsay/hearsay.env
+ExecStart=/path/to/hearsay -require-sign-in
+```
+
+- Use a fixed user, not `DynamicUser=`, or `setup-link` can't reach the folder.
+- Next to the file is `accounts.json.lock`, which stays empty. Keep it.
+- If the file is damaged, nobody gets in and Hearsay doesn't change it. Restore a backup, or move it away and make a new setup link.
 
 ## Interpret a recording
 

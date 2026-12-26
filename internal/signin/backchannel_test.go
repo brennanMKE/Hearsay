@@ -15,7 +15,7 @@ import (
 func TestTheProviderSignsSomebodyOut(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	h := ready(t, p, owner+","+stranger, nil)
+	h := ready(t, p, people(t, owner, stranger), nil)
 	mine, other, caller := h.browser(p), h.browser(p), h.browser(p)
 	mine.signIn("/auth/login")
 	p.set(func() { p.account = stranger })

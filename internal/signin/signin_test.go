@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -133,6 +135,9 @@ func (b *buffer) String() string {
 	return b.b.String()
 }
 
+// aCode is what the code of a setup link or an invite looks like.
+var aCode = regexp.MustCompile(`[A-Z2-7]{26}`)
+
 // catchLogs checks at the end that nothing private was logged. Every test uses
 // it, so each path is also a test of that.
 func catchLogs(t *testing.T) *buffer {
@@ -144,7 +149,7 @@ func catchLogs(t *testing.T) *buffer {
 	t.Cleanup(func() {
 		slog.SetDefault(oldSlog)
 		log.SetOutput(oldOutput)
-		if s := logs.String(); strings.Contains(s, "MARKER") {
+		if s := logs.String(); strings.Contains(s, "MARKER") || aCode.MatchString(s) {
 			t.Errorf("something private was logged:\n%s", s)
 		}
 	})
@@ -154,7 +159,7 @@ func catchLogs(t *testing.T) *buffer {
 func TestSigningInAndOut(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	h := ready(t, p, owner, nil)
+	h := ready(t, p, people(t, owner), nil)
 	b := h.browser(p)
 	b.wantAPI(401, "sign_in")
 	if status, _, body := b.get("/api/made-up"); status != 401 {
@@ -267,12 +272,15 @@ func (b *browser) setCookies(all []*http.Cookie) {
 	b.http.Jar.SetCookies(home, all)
 }
 
-func TestAccountThatIsNotOnTheList(t *testing.T) {
+func TestAccountWithoutAccess(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
 	p.account = stranger
-	for name, allowed := range map[string]string{"another account": owner, "nobody": "", "longer": stranger + "x", "shorter": stranger[:len(stranger)-1]} {
-		h := ready(t, p, allowed, nil)
+	for name, file := range map[string]string{
+		"another account": people(t, owner), "nobody": people(t), "no file": filepath.Join(t.TempDir(), "accounts.json"),
+		"longer": people(t, stranger+"x"), "shorter": people(t, stranger[:len(stranger)-1]),
+	} {
+		h := ready(t, p, file, nil)
 		b := h.browser(p)
 		if to := b.signIn("/auth/login"); to != "/" {
 			t.Fatalf("%s: sign-in led to %s", name, to)
@@ -284,7 +292,7 @@ func TestAccountThatIsNotOnTheList(t *testing.T) {
 			}
 		}
 		status, _, body := b.get("/auth/not-allowed")
-		if status != 403 || !strings.Contains(body, "can’t use Hearsay") || !strings.Contains(body, stranger) ||
+		if status != 403 || !strings.Contains(body, "can’t use Hearsay") || !strings.Contains(body, email) ||
 			!strings.Contains(body, "prompt=select_account") {
 			t.Errorf("%s: got %d %s", name, status, body)
 		}
@@ -294,17 +302,17 @@ func TestAccountThatIsNotOnTheList(t *testing.T) {
 	}
 }
 
-// A restart with a new list, for people whose sign-in outlived it.
-func TestTheListCountsForSomebodyAlreadySignedIn(t *testing.T) {
+// A restart with other accounts, for people whose sign-in outlived it.
+func TestTheAccountsCountForSomebodyAlreadySignedIn(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	before := ready(t, p, owner, nil)
+	before := ready(t, p, people(t, owner), nil)
 	b := before.browser(p)
 	b.signIn("/auth/login")
 	b.wantAPI(200, "")
 	cookies := b.cookies()
 
-	after := ready(t, p, "usr_somebody-else", before.guard.Store())
+	after := ready(t, p, people(t, "usr_somebody-else"), before.guard.Store())
 	b = after.browser(p)
 	b.setCookies(cookies)
 	b.wantAPI(403, "not_allowed")
@@ -313,7 +321,7 @@ func TestTheListCountsForSomebodyAlreadySignedIn(t *testing.T) {
 func TestBrokenSignIns(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	h := ready(t, p, owner, nil)
+	h := ready(t, p, people(t, owner), nil)
 	failed := func(b *browser, name, callback string) {
 		t.Helper()
 		status, header, body := b.get(callback)
@@ -380,7 +388,7 @@ func TestBrokenSignIns(t *testing.T) {
 func TestExpiredAndTamperedSessions(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	h := ready(t, p, owner, nil)
+	h := ready(t, p, people(t, owner), nil)
 	signedIn := func() (*browser, *session.Session, func(change func(*session.Session))) {
 		b := h.browser(p)
 		b.signIn("/auth/login")
@@ -436,7 +444,7 @@ func TestExpiredAndTamperedSessions(t *testing.T) {
 func TestReturnsOnlyToItself(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	h := ready(t, p, owner, nil)
+	h := ready(t, p, people(t, owner), nil)
 	for _, to := range []string{
 		"https://evil.example", "//evil.example", `/\evil.example`, "/\t/evil.example", "javascript:alert(1)", "evil.example",
 		"/" + strings.Repeat("a", 600),
@@ -459,7 +467,7 @@ func TestReturnsOnlyToItself(t *testing.T) {
 func TestSignOutWhenTheProviderFailsOrTheSessionIsGone(t *testing.T) {
 	logs := catchLogs(t)
 	p := newProvider(t)
-	h := ready(t, p, owner, nil)
+	h := ready(t, p, people(t, owner), nil)
 	b := h.browser(p)
 	b.signIn("/auth/login")
 	p.set(func() { p.broken = true })
@@ -482,7 +490,7 @@ func TestSignOutWhenTheProviderFailsOrTheSessionIsGone(t *testing.T) {
 func TestNobodyGetsInBeforeTheProviderAnswers(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)
-	h := start(t, p, owner, nil)
+	h := start(t, p, people(t, owner), nil)
 	b := h.browser(p)
 	b.wantAPI(503, "down")
 	for _, path := range []string{"/", "/auth/sign-in", "/auth/login", "/auth/callback", "/auth/not-allowed"} {
@@ -507,7 +515,7 @@ func TestPagesAreInTheBrowsersLanguage(t *testing.T) {
 	}
 	catchLogs(t)
 	p := newProvider(t)
-	b := ready(t, p, owner, nil).browser(p)
+	b := ready(t, p, people(t, owner), nil).browser(p)
 	b.sent.Set("Accept-Language", "ar")
 	_, header, body := b.get("/auth/sign-in")
 	if !strings.Contains(body, `<html lang="ar" dir="rtl">`) || !strings.Contains(body, "تسجيل الدخول") {

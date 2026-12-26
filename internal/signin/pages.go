@@ -2,19 +2,25 @@ package signin
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"html/template"
 	"net/http"
 	"net/url"
+	"strings"
 )
 
-// policy is for the pages here. They have no script.
+// policy is for the pages here. They have no script. Those with a form say where
+// it may lead, after redirects too.
 const policy = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
+func policyWithForm(to string) string {
+	return strings.Replace(policy, "form-action 'none'", "form-action "+to, 1)
+}
+
 var (
-	//go:embed page.html
-	pageSource string
-	page       = template.Must(template.New("page").Parse(pageSource))
+	//go:embed page.html people.html
+	pageSource embed.FS
+	pages      = template.Must(template.ParseFS(pageSource, "*.html"))
 	//go:embed style.css
 	styleSource []byte
 )
@@ -46,35 +52,49 @@ type view struct {
 	Symbol, To             string
 	Post                   bool
 	AccountLabel, Account  string
+	Other, OtherTo         string  // a second choice, as a link
+	Fields                 []field // in the form
 }
+
+type field struct{ Name, Value string }
 
 func (g *Guard) show(w http.ResponseWriter, r *http.Request, k kind, v view) {
 	said := wordsFor(r.Header.Get("Accept-Language"))
 	texts := k.words(said)
 	v.Language, v.Direction = said.language, said.direction
 	v.Title, v.Sentence, v.Label = texts[0], texts[1], texts[2]
-	v.Symbol, v.AccountLabel = k.symbol, said.account
+	v.Symbol = k.symbol
+	if v.AccountLabel == "" {
+		v.AccountLabel = said.account
+	}
 	if v.To == "" {
 		v.To = k.to
 	}
+	allow := policy
+	if v.Post {
+		allow = policyWithForm("'self'")
+		if u, err := url.Parse(g.config.Issuer); err == nil && k.to == logoutPath {
+			// Signing out may go on to the provider, and browsers check that too.
+			allow = policyWithForm("'self' " + u.Scheme + "://" + u.Host)
+		}
+	}
+	write(w, k.status, allow, "page.html", v)
+}
+
+func write(w http.ResponseWriter, status int, allow, name string, v any) {
 	var b bytes.Buffer
-	if err := page.Execute(&b, v); err != nil {
+	if err := pages.ExecuteTemplate(&b, name, v); err != nil {
 		panic("a sign-in page can't be written")
 	}
 	h := w.Header()
-	allow := policy
-	if v.Post {
-		// Signing out may go on to the provider, and browsers check that too.
-		allow = policyWithForm(g.config.Issuer)
-	}
 	h.Set("Content-Security-Policy", allow)
 	h.Set("Cache-Control", "no-store")
 	h.Set("Vary", "Accept-Language")
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	if k.status == http.StatusServiceUnavailable {
+	if status == http.StatusServiceUnavailable {
 		h.Set("Retry-After", "30")
 	}
-	w.WriteHeader(k.status)
+	w.WriteHeader(status)
 	_, _ = w.Write(b.Bytes())
 }
 
@@ -85,7 +105,7 @@ func style(w http.ResponseWriter, _ *http.Request) {
 
 func (g *Guard) welcome(w http.ResponseWriter, r *http.Request) {
 	switch _, state := g.Check(w, r); state {
-	case Allowed:
+	case Allowed, Owner:
 		redirect(w, r, "/")
 	case NotAllowed:
 		redirect(w, r, notAllowedPath)
@@ -100,12 +120,12 @@ func (g *Guard) welcome(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// notAllowed shows the account's ID, and only to that account, because that is
-// what somebody has to put on the list.
+// notAllowed shows people which account they use, because they may have been
+// invited with another one.
 func (g *Guard) notAllowed(w http.ResponseWriter, r *http.Request) {
-	switch account, state := g.Check(w, r); state {
+	switch p, state := g.who(w, r); state {
 	case NotAllowed:
-		g.show(w, r, refusing, view{Account: account})
+		g.show(w, r, refusing, view{Account: p.known()})
 	case Unavailable:
 		g.show(w, r, unavailable, view{})
 	default:
@@ -121,12 +141,4 @@ func (g *Guard) signedIn(w http.ResponseWriter, r *http.Request) {
 
 func (g *Guard) signOut(w http.ResponseWriter, r *http.Request) {
 	g.show(w, r, leaving, view{Post: true})
-}
-
-func policyWithForm(issuer string) string {
-	origin := ""
-	if u, err := url.Parse(issuer); err == nil {
-		origin = " " + u.Scheme + "://" + u.Host
-	}
-	return "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'" + origin + "; frame-ancestors 'none'"
 }

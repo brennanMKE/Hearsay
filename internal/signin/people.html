@@ -1,0 +1,49 @@
+{{template "head" .}}
+<body>
+<main class="people">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7.5a4 4 0 1 1-8 0a4 4 0 0 1 8 0M2 20.5c.5-4 3-6 7-6s6.5 2 7 6M19 8v6M16 11h6"/></svg>
+  <h1>{{.Title}}</h1>
+  {{- with .Problem}}
+  <p class="problem" role="alert">{{.}}</p>
+  {{- end}}
+  {{- if .Link}}
+  <div class="new">
+    <p>{{.Words.SendInvite}} <strong><bdi>{{.For}}</bdi></strong></p>
+    <a href="{{.Link}}" dir="ltr">{{.Link}}</a>
+    <p class="hint">{{.Words.HowSend}}</p>
+  </div>
+  {{- end}}
+  <ul>
+    {{- range .Accounts}}
+    <li><strong>{{if .You}}{{$.Words.You}}{{else if .Label}}<bdi>{{.Label}}</bdi>{{else}}{{$.Words.Owner}}{{end}}</strong>
+      <p>{{if and .Owner (or .You .Label)}}{{$.Words.Owner}} · {{end}}<time dir="ltr">{{.Added}}</time></p>
+      {{- if .CanRemove}}
+      <details><summary>{{$.Words.Remove}}</summary>
+        <form method="post" action="/accounts/remove"><input type="hidden" name="account" value="{{.ID}}"><button class="small" type="submit">{{$.Words.RemoveNow}}</button></form>
+      </details>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ul>
+  {{- if .Invites}}
+  <h2>{{.Words.Open}}</h2>
+  <ul>
+    {{- range .Invites}}
+    <li><strong><bdi>{{.Label}}</bdi></strong>
+      <p>{{$.Words.Until}} <time dir="ltr">{{.Until}}</time></p>
+      <form method="post" action="/accounts/cancel"><input type="hidden" name="invite" value="{{.ID}}"><button class="small" type="submit">{{$.Words.Cancel}}</button></form>
+    </li>
+    {{- end}}
+  </ul>
+  {{- end}}
+  <h2>{{.Words.Invite}}</h2>
+  <form method="post" action="/accounts/invite">
+    <label for="label">{{.Words.InviteFor}}</label>
+    <input type="text" id="label" name="label" maxlength="40" required autocomplete="off" aria-describedby="hint">
+    <p class="hint" id="hint">{{.Words.InviteHint}}</p>
+    <button class="button" type="submit">{{.Words.MakeInvite}}</button>
+  </form>
+  <a class="other" href="/">{{.Words.Back}}</a>
+</main>
+</body>
+</html>
