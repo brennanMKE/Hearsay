@@ -8,7 +8,7 @@ import "strings"
 // missing one causes false alarms. That includes loan words such as "ciao".
 // Arabic and Persian are written as fold leaves them.
 var commonWords = map[string]map[string]bool{
-	"cs": words(`a i o u v s z k se si je jsem jsi jsme jste jsou být byl byla bylo byli bude budu budou budete budeme
+	"cs": wordSet(`a i o u v s z k se si je jsem jsi jsme jste jsou být byl byla bylo byli bude budu budou budete budeme
 		bych bychom byste by aby že co kdo kde kdy jak proč který která které to ten ta ty tu toto tento tato toho tom
 		tomu této těch těmi já on ona ono my vy oni mě mi mně mnou ti tě tebe vám vás vámi nám nás mu ho ji jí jim jeho její
 		jejich můj moje má mé mého mou vaše váš vaši svůj svou své na do od po pro při za ze ve ke ku nad pod před
@@ -19,7 +19,7 @@ var commonWords = map[string]map[string]bool{
 		potřebujete jít jdu jděte jede jeden jedna jednu dva dvě tři čtyři pět šest sedm osm devět deset hodin
 		hodiny hodinu hodina minut minuty dní dny týden kolik když až tak takže pan paní dolů kvůli jestli protože
 		kam odkud řekněte potom hned zase tohle no pardon ok super ciao sorry e plus minus`),
-	"de": words(`der die das den dem des ein eine einen einem einer eines und oder aber wenn nicht kein keine keinen ist
+	"de": wordSet(`der die das den dem des ein eine einen einem einer eines und oder aber wenn nicht kein keine keinen ist
 		sind war waren sein seine seinen haben hat habe hatte hast ich du er sie es wir ihr mich mir dich dir sich ihn ihm ihnen
 		uns mein meine meinen meiner meinem dein deine unser unsere ihre ihren ihrem ihrer zu zum zur in im an am
 		auf aus bei beim mit nach von vom vor für über unter um bis durch gegen ohne seit was wo wann wer wie warum
@@ -30,7 +30,7 @@ var commonWords = map[string]map[string]bool{
 		tage tagen stunde stunden minuten woche eins zwei drei vier fünf sechs sieben acht neun zehn mal wieder
 		immer nie gut dass weil so als also doch man dieser diese dieses diesen zurück rechts links herr frau
 		plus per pro minus pardon ok okay super ciao sorry tschüss ganz denn ob mai verso par note`),
-	"en": words(`the a an and or but if of to in on at for with without from by is are was were be been being am do does did
+	"en": wordSet(`the a an and or but if of to in on at for with without from by is are was were be been being am do does did
 		done have has had not no yes i you he she it we they me him her us them my your his our their its this that these
 		those what where when who how why which there here can could will would should must may might please
 		thank thanks hello goodbye sorry good morning evening night need needs want wants know think go goes going
@@ -43,7 +43,7 @@ var commonWords = map[string]map[string]bool{
 		since until because while between mr mrs per pro plus minus con sin son once den die war hat man tag
 		pour comment car main pain dove dare mine sale note prime sole pod ale bien piano pardon solo mal
 		ciao ok okay super type date table non links bin fare due pan sea cent mai verso par sur`),
-	"es": words(`¿ el la los las un una uno unos unas de del a al en con por para sin sobre entre hasta desde y e o u pero si sí
+	"es": wordSet(`¿ el la los las un una uno unos unas de del a al en con por para sin sobre entre hasta desde y e o u pero si sí
 		no que qué quién quien cómo como cuándo cuando dónde donde cuánto cuánta cuántos cuántas cuál cual porque
 		es son soy eres somos está están estoy estamos estaba era fue ser estar sea he ha han hemos has había hay haber tengo tiene
 		tienes tienen tenemos tener yo tú usted ustedes él ella ellos ellas nosotros me te se lo le les nos mí mi mis tu
@@ -54,7 +54,7 @@ var commonWords = map[string]map[string]bool{
 		buenas buen bueno buena días día noches noche tarde hola perdón disculpe adiós bien hora horas minutos semana
 		mes dos tres cuatro cinco seis siete ocho nueve diez vez veces cada mal otra otro qual sur per plus
 		ok super ciao señor señora años pues así casa come sale son para nota pro par próxima pelo pan estás num minus`),
-	"fr": words(`le la les un une des du de d' l' j' c' n' s' m' t' qu' au aux à en dans sur sous avec sans pour par chez
+	"fr": wordSet(`le la les un une des du de d' l' j' c' n' s' m' t' qu' au aux à en dans sur sous avec sans pour par chez
 		entre vers depuis et ou où mais donc si non oui ne pas plus moins que qui quoi quel quelle quels quelles
 		quand comment combien comme pourquoi parce est sont suis es sommes êtes était être ai as a avons avez ont avoir je tu il
 		elle on nous vous ils elles me te se lui leur leurs y mon ma mes ton ta tes son sa ses notre nos votre vos
@@ -65,7 +65,7 @@ var commonWords = map[string]map[string]bool{
 		jours semaine minutes minute matin soir nuit deux trois quatre cinq six sept huit neuf dix fois chaque
 		une autre an ans per pro minus tu type date six table ok super ciao monsieur madame or car but en main pain son
 		cent six rue quai besoin note mis onde mai verso bons ci`),
-	"it": words(`il lo la i gli le l' un uno una un' di a da in con su per tra fra del dello della dei degli delle dell' al allo
+	"it": wordSet(`il lo la i gli le l' un uno una un' di a da in con su per tra fra del dello della dei degli delle dell' al allo
 		alla ai agli alle all' dal dalla dai dalle dall' nel nella nei nelle nell' sul sullo sulla sulle sull' e ed o ma se
 		che chi cosa dove dov' quando come perché quanto quanta quanti quante quale quali è sono sei siamo siete era
 		erano essere ho hai ha abbiamo avete hanno avere non sì no io tu lui lei noi voi loro mi ti ci vi si ne me te
@@ -77,7 +77,7 @@ var commonWords = map[string]map[string]bool{
 		scusa bene buona buono buon ore giorno giorni minuti settimana due tre quattro cinque sette otto nove dieci
 		volta volte ogni tanto tanta preciso ano quel quelle ok super pro plus sale note prime sole casa vai favore
 		senza bisogno verso nota tag piano par onde minus pan od`),
-	"pt": words(`o a os as um uma uns umas de do da dos das em no na nos nas num numa nesta neste nessa com por pelo pela para pra
+	"pt": wordSet(`o a os as um uma uns umas de do da dos das em no na nos nas num numa nesta neste nessa com por pelo pela para pra
 		sem sobre entre até desde e ou mas se sim não que quê quem como quando onde quanto quanta quantos quantas qual porque é são
 		sou somos está estão estou estamos era foi ser estar seja ter tenho tem têm temos há eu tu você vocês ele ela eles elas nós
 		me te lhe mim meu minha meus minhas teu tua seu sua seus suas dele dela nosso nossa este esta isto esse essa isso aquele
@@ -87,7 +87,7 @@ var commonWords = map[string]map[string]bool{
 		obrigada favor bom boa bons boas dia dias noite tarde manhã olá desculpe tchau bem hora horas minutos semana
 		dois duas três quatro cinco seis sete oito nove dez vez vezes cada mal ao aos à às outra outro ano anos
 		ok super pro sei senhor senhora então assim casa come dos solo tanto ora próxima per nota estas sono tom sul par plus minus`),
-	"ru": words(`и в во не на я он она оно они мы вы ты что как это этот эта эти этой этого то та те тот того тому так но а
+	"ru": wordSet(`и в во не на я он она оно они мы вы ты что как это этот эта эти этой этого то та те тот того тому так но а
 		или если из за по к ко у от до для о об с со без при под над перед же бы ли б ж был была было были быть будет
 		буду будут будете есть нет ни да мне меня мной вам вас вами нас нам его ему её ее ей их им мой моя моё мое мои моего
 		моей ваш ваша ваше ваши вашего свой который которая которые где когда кто почему сколько куда откуда здесь там
@@ -97,7 +97,7 @@ var commonWords = map[string]map[string]bool{
 		вечер хорошо плохо пока идти иду идите говорите говорить скажите сказать пить раз раза два две три четыре
 		пять шесть семь восемь девять десять час часа часов минут минуты дней неделю неделя неделе теперь после чем
 		чтобы потому через тебе тебя себе один одна одну ок й той мною ми собой`),
-	"uk": words(`і й та в у не на я він вона воно вони ми ви ти що як це цей ця ці цю цієї цього то те той того тому так але
+	"uk": wordSet(`і й та в у не на я він вона воно вони ми ви ти що як це цей ця ці цю цієї цього то те той того тому так але
 		а або чи якщо із з зі за по до від для о об при під над перед без же ж б би був була було були бути буде буду
 		будуть будете є немає нема ні мені мене мною вам вас вами нас нам його йому її їй їх їм мій моя моє мої мого
 		моєї ваш ваша ваше ваші вашого свій який яка яке які де коли хто чому скільки куди звідки тут там зараз сьогодні
@@ -106,14 +106,14 @@ var commonWords = map[string]map[string]bool{
 		дякую добрий доброго день дня ранку вечір вітаю привіт вибачте пробачте добре погано поки йти йду ідіть кажете
 		скажіть сказати говорити пити раз рази двічі два дві три чотири п'ять шість сім вісім дев'ять десять година години
 		годин годину хвилин хвилини днів тиждень тижня після ніж щоб бо через тобі тебе собі один одна одну чого всього ок да ага час себе говорить мати має`),
-	"ar": words(`فی من الی عن مع هذا هذه ذلک تلک التی الذی انا انت هو هی نحن هم کان کانت یکون لا ما لم لن لیس
+	"ar": wordSet(`فی من الی عن مع هذا هذه ذلک تلک التی الذی انا انت هو هی نحن هم کان کانت یکون لا ما لم لن لیس
 		نعم هل این متی کیف کم ماذا لماذا او و ثم لکن اذا ان انه انها قد کل بعد قبل عند عندی عندک عندها عنده لدی لدیک
 		لدیکم لدینا یمکن یمکنک یمکننی ارید ترید احتاج تحتاج یجب شکرا عفوا مرحبا صباح مساء الخیر اسف الیوم غدا امس الان هنا هناک
 		جدا کثیرا قلیلا مره مرات مرتین ساعه ساعات دقیقه دقائق یوم ایام اسبوع واحد واحده اثنان ثلاثه ثلاث اربعه
 		اربع خمسه خمس سته ست سبعه سبع ثمانیه تسعه عشره عشر بین حتی فقط غیر ایضا بعض الله فضلک سمحت سلام السلام
 		علیکم لی لک له لها لنا یا ای به بها منذ عندما لان لیست هذان حیث شیء دون بدون کی اما ولی نحو سوف خلال ابنتی
 		ابنی علی ام ظهر شده شد بار کرد لازم مریض لطفا ممنون مرسی برو سال شب همه`),
-	"fa": words(`را به از که این ان با برای در تا یا و است هست هستم هستید هستند نیست نیستم بود بودم بودند شد شده شود
+	"fa": wordSet(`را به از که این ان با برای در تا یا و است هست هستم هستید هستند نیست نیستم بود بودم بودند شد شده شود
 		می نمی هم من تو او ما شما انها ایشان ام اید ای اند هر یک دو سه چهار پنج شش هفت هشت نه ده بار روز روزها
 		روزی شب صبح ظهر فردا دیروز امروز امشب الان حالا اینجا انجا کجا کجاست کی چه چی چیز چیزی چرا چطور چقدر چند خیلی کمی
 		بیشتر کمتر کم همه هیچ اگر اما ولی پس باید نباید خواهم خواهید کنید کنم کند کنیم کرد کردم کردن کرده دارم
@@ -125,25 +125,25 @@ var commonWords = map[string]map[string]bool{
 // clearWords are answers that are never a name or a loan word, so one alone is
 // enough to know the language, unless the other language lists it too.
 var clearWords = map[string]map[string]bool{
-	"cs": words("děkuji děkuju prosím ahoj dobře promiňte zítra dnes včera"),
-	"de": words("danke bitte nein hallo entschuldigung heute gestern"),
-	"en": words("yes hello thanks please goodbye yesterday tomorrow today"),
-	"es": words("gracias hola perdón sí hoy ayer ahora también aquí"),
-	"fr": words("oui merci bonjour bonsoir demain aujourd'hui maintenant"),
-	"it": words("grazie prego buongiorno buonasera sì scusi domani oggi adesso"),
-	"pt": words("obrigado obrigada olá não desculpe amanhã hoje ontem agora"),
-	"ru": words("спасибо пожалуйста здравствуйте привет нет извините сегодня хорошо сейчас"),
-	"uk": words("дякую добре ні привіт вибачте сьогодні зараз"),
-	"ar": words("نعم شکرا مرحبا غدا عفوا الیوم"),
-	"fa": words("بله متشکرم فردا امروز ببخشید"),
+	"cs": wordSet("děkuji děkuju prosím ahoj dobře promiňte zítra dnes včera"),
+	"de": wordSet("danke bitte nein hallo entschuldigung heute gestern"),
+	"en": wordSet("yes hello thanks please goodbye yesterday tomorrow today"),
+	"es": wordSet("gracias hola perdón sí hoy ayer ahora también aquí"),
+	"fr": wordSet("oui merci bonjour bonsoir demain aujourd'hui maintenant"),
+	"it": wordSet("grazie prego buongiorno buonasera sì scusi domani oggi adesso"),
+	"pt": wordSet("obrigado obrigada olá não desculpe amanhã hoje ontem agora"),
+	"ru": wordSet("спасибо пожалуйста здравствуйте привет нет извините сегодня хорошо сейчас"),
+	"uk": wordSet("дякую добре ні привіт вибачте сьогодні зараз"),
+	"ar": wordSet("نعم شکرا مرحبا غدا عفوا الیوم"),
+	"fa": wordSet("بله متشکرم فردا امروز ببخشید"),
 }
 
 // nameParts are common words that are also part of names, such as "El Paso",
 // "Rio de Janeiro" and "The New York Times".
-var nameParts = words(`a al am and at da das de dei del della delle den der des di die do dos du e el en et for i il im in
+var nameParts = wordSet(`a al am and at da das de dei del della delle den der des di die do dos du e el en et for i il im in
 	la las le les lo los of on san the to und van von y zum l' d' dell' all' aux au`)
 
-func words(s string) map[string]bool {
+func wordSet(s string) map[string]bool {
 	m := map[string]bool{}
 	for _, w := range strings.Fields(s) {
 		m[w] = true
