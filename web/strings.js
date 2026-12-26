@@ -3,7 +3,8 @@
 //
 // These three languages are stand-ins until the first pair is chosen (0005).
 // checked: whether somebody who speaks the language has read its text. So far
-// nobody has. To add a language, add it here with every message.
+// nobody has. To add a language, add it here with every message. The sentences
+// from notSaved on are the notice; keep them short enough to be spoken too.
 
 const written = {
   en: {
@@ -13,6 +14,13 @@ const written = {
       choose: "Choose your language", other: "The other person chooses their language", loses: "This clears the conversation",
       back: "Back", retry: "Try again", failed: "The languages did not load",
       wait: "Wait…", speakNow: "Speak now", finish: "Finish",
+      about: "About Hearsay", understood: "OK",
+      notSaved: "Hearsay does not save what you say.",
+      sentToAnthropic: "Your words are sent to a company, Anthropic, to be translated. It may keep them for a time.",
+      sentToCompany: "Your words are sent to a company to be translated. It may keep them.",
+      maybeSent: "Your words may be sent to a company to be translated. It may keep them.",
+      mistakes: "It makes mistakes. Check numbers, and do not rely on it in an emergency.",
+      computerVoice: "The voice is a computer, not a person.",
     },
   },
   es: {
@@ -22,6 +30,13 @@ const written = {
       choose: "Elija su idioma", other: "La otra persona elige su idioma", loses: "Se borrará la conversación",
       back: "Volver", retry: "Intentar de nuevo", failed: "No se pudieron cargar los idiomas",
       wait: "Espere…", speakNow: "Hable ahora", finish: "Terminar",
+      about: "Acerca de Hearsay", understood: "Entendido",
+      notSaved: "Hearsay no guarda lo que usted dice.",
+      sentToAnthropic: "Sus palabras se envían a una empresa, Anthropic, para traducirlas. Puede guardarlas por un tiempo.",
+      sentToCompany: "Sus palabras se envían a una empresa para traducirlas. Puede guardarlas.",
+      maybeSent: "Sus palabras pueden enviarse a una empresa para traducirlas. Puede guardarlas.",
+      mistakes: "Comete errores. Compruebe los números y no dependa de Hearsay en una emergencia.",
+      computerVoice: "La voz es de una computadora, no de una persona.",
     },
   },
   ar: {
@@ -31,6 +46,13 @@ const written = {
       choose: "اختر لغتك", other: "يختار الشخص الآخر لغته", loses: "سيتم مسح المحادثة",
       back: "رجوع", retry: "حاول مرة أخرى", failed: "تعذّر تحميل اللغات",
       wait: "انتظر…", speakNow: "تكلّم الآن", finish: "إنهاء",
+      about: "حول Hearsay", understood: "حسنًا",
+      notSaved: "لا يحفظ Hearsay ما تقوله.",
+      sentToAnthropic: "تُرسَل كلماتك إلى شركة Anthropic لترجمتها. وقد تحتفظ بها لفترة.",
+      sentToCompany: "تُرسَل كلماتك إلى شركة لترجمتها. وقد تحتفظ بها.",
+      maybeSent: "قد تُرسَل كلماتك إلى شركة لترجمتها. وقد تحتفظ بها.",
+      mistakes: "يرتكب أخطاء. تحقّق من الأرقام، ولا تعتمد عليه في حالات الطوارئ.",
+      computerVoice: "الصوت صوت حاسوب، وليس صوت إنسان.",
     },
   },
 };

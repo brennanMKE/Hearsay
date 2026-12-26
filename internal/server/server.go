@@ -39,6 +39,9 @@ type Config struct {
 	// with a port unless it is 443. This computer's own names always work.
 	Hosts []string
 	Log   *slog.Logger
+	// Hosted is who else gets the words, from settings.Settings.Hosted. The
+	// page says that it isn't known if this is empty.
+	Hosted string
 }
 
 const (

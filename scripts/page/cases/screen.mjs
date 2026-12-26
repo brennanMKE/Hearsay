@@ -191,13 +191,13 @@ Object.assign(cases, {
     }
   },
 
-  async "only the pair is stored"({open, say}) {
+  async "only the pair and the accepted notice are stored"({open, say}) {
     const page = await open();
     await say(page, "top", said.es.long, said.en.long);
     await say(page, "bottom", said.en.answer, said.es.short);
     await page.locator(".talk").first().click();
     await page.locator(".clear").click();
-    assert.deepEqual(await stored(page), {local: {"hearsay.languages": "es-en"}, session: {}, cookies: "", databases: [], caches: []});
+    assert.deepEqual(await stored(page), {local: {"hearsay.languages": "es-en", "hearsay.notice": "hosted"}, session: {}, cookies: "", databases: [], caches: []});
   },
 
   async "every language has every message"({open}) {

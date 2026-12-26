@@ -6,6 +6,8 @@ import {createChooser} from "./choose.js";
 import {createConversation, sides} from "./conversation.js";
 import {createIdle} from "./idle.js";
 import {createListening} from "./listening.js";
+import {createNotice} from "./notice.js";
+import {translatedBy} from "./offers.js";
 import {firstPair, keepPair} from "./pair.js";
 import {createTalkButtons, promptFor} from "./talk.js";
 import {createView} from "./view.js";
@@ -47,6 +49,20 @@ function talk(side) {
   listening.press(side);
 }
 
+const notice = createNotice(document, conversation, {
+  translatedBy,
+  // Inside the tap that accepts the notice: 0018 can unlock sound here. A phone
+  // that accepted it on an earlier visit does not come by, so talk() has to
+  // unlock it too.
+  onAccept: () => {},
+  // The notice covers the stop buttons, so nothing may go on listening. If it
+  // comes by itself, people have to agree again before any words are sent.
+  onOpen: ({asked}) => {
+    if (!asked) return conversation.empty();
+    for (const side of sides) if (["starting", "listening"].includes(listening.of(side).state)) listening.press(side);
+  },
+});
+
 // A turn is over: {id, side, text, ended}. Translating starts here (0018).
 function finished(turn) {}
 
@@ -60,8 +76,10 @@ conversation.subscribe(draw);
 conversation.subscribe(idle.used);
 conversation.subscribe(chooser.draw);
 conversation.subscribe(() => keepPair(conversation.languages));
+conversation.subscribe(notice.draw);
 draw();
-chooser.start();
+chooser.start().then(notice.draw);
+notice.draw();
 keepPair(conversation.languages);
 
 for (const use of ["pointerdown", "keydown", "scroll"]) {

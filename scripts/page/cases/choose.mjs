@@ -16,7 +16,11 @@ const words = (page, side) => half(page, side).locator(".words").textContent();
 const listed = (page, side) => panel(page, side).locator(".choices button");
 const option = (page, side, text) => panel(page, side).getByRole("button", {name: text, exact: true});
 const pair = (page) => page.evaluate(async () => (await import("/app.js")).conversation.languages);
-const remembered = async (page) => (await stored(page)).local;
+/** Without the notice, which the runner accepts. */
+const remembered = async (page) => {
+  const {"hearsay.notice": _, ...local} = (await stored(page)).local;
+  return local;
+};
 const focused = (page) => page.evaluate(() => document.activeElement.textContent.trim());
 
 /** Longer than a second tap by accident would take. */

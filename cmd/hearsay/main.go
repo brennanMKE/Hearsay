@@ -55,7 +55,7 @@ func run(ctx context.Context, address string, hosts []string, log *slog.Logger) 
 		return err
 	}
 	i := turn.New(s)
-	handler, err := server.New(server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log})
+	handler, err := server.New(server.Config{Interpreter: i, Files: web.Files, Hosts: hosts, Log: log, Hosted: s.Hosted()})
 	if err != nil {
 		return err
 	}
