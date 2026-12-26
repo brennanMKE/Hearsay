@@ -232,7 +232,29 @@
   "keep": [
    [
     "앉"
+   ],
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
    ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
   ]
  },
  {
@@ -512,6 +534,23 @@
  },
  {
   "name": "dose",
+  "from": "en",
+  "to": "hi",
+  "text": "Give him 5 milliliters once a day.",
+  "keep": [
+   [
+    "5",
+    "५",
+    "पाँच",
+    "पांच"
+   ],
+   [
+    "एक बार"
+   ]
+  ]
+ },
+ {
+  "name": "dose",
   "from": "hi",
   "to": "en",
   "text": "यह दवा दिन में दो बार खाने के बाद लें।",
@@ -641,6 +680,10 @@
     "3:15",
     "tres y quince"
    ]
+  ],
+  "avoid": [
+   "come",
+   "coma"
   ]
  },
  {
@@ -1396,6 +1439,1159 @@
     "일곱 시 십오",
     "일곱시 십오"
    ]
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "ko",
+  "text": "Sir, you dropped your wallet.",
+  "keep": [
+   [
+    "지갑"
+   ],
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "ko",
+  "text": "Miss, is this your bag?",
+  "keep": [
+   [
+    "가방"
+   ],
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "ko",
+  "text": "Hey kiddo, are you lost? Where is your mom?",
+  "keep": [
+   [
+    "엄마",
+    "어머니"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "아가씨",
+   "고객님",
+   "선생님"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "es",
+  "to": "ko",
+  "text": "Señora, ¿le ayudo con las bolsas?",
+  "keep": [
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "de",
+  "text": "Excuse me, could you move your bag a little?",
+  "keep": [
+   [
+    "Tasche"
+   ]
+  ],
+  "avoid": [
+   "du",
+   "dich",
+   "dir",
+   "dein",
+   "deine",
+   "deinen",
+   "deiner",
+   "deinem",
+   "kannst",
+   "könntest",
+   "möchtest",
+   "willst",
+   "hast",
+   "bist",
+   "entschuldige"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "ko",
+  "to": "de",
+  "text": "실례지만 사진 좀 찍어 주시겠어요?",
+  "keep": [
+   [
+    "Foto",
+    "Bild"
+   ]
+  ],
+  "avoid": [
+   "du",
+   "dich",
+   "dir",
+   "dein",
+   "deine",
+   "deinen",
+   "deiner",
+   "deinem",
+   "kannst",
+   "könntest",
+   "möchtest",
+   "willst",
+   "hast",
+   "bist",
+   "entschuldige"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "de",
+  "text": "Hi sweetie, what's your name, and how old are you?",
+  "keep": [
+   [
+    "alt"
+   ]
+  ],
+  "avoid": [
+   "Sie",
+   "Ihnen",
+   "Ihr",
+   "Ihre",
+   "Ihren",
+   "Ihrem",
+   "Ihrer"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "es",
+  "text": "Can you help me? I'm lost.",
+  "keep": [
+   [
+    "perdid"
+   ]
+  ],
+  "avoid": [
+   "tú",
+   "tu",
+   "tus",
+   "te",
+   "ti",
+   "contigo",
+   "puedes",
+   "podrías",
+   "quieres",
+   "necesitas",
+   "tienes",
+   "estás",
+   "disculpa",
+   "perdona",
+   "ayúdame"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "es",
+  "text": "Do you need help with the stairs, sir?",
+  "keep": [
+   [
+    "escalera"
+   ]
+  ],
+  "avoid": [
+   "tú",
+   "tu",
+   "tus",
+   "te",
+   "ti",
+   "contigo",
+   "puedes",
+   "podrías",
+   "quieres",
+   "necesitas",
+   "tienes",
+   "estás",
+   "disculpa",
+   "perdona",
+   "anciano",
+   "abuelo",
+   "joven"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "fr",
+  "text": "Do you speak English? I can't find my train.",
+  "keep": [
+   [
+    "train"
+   ]
+  ],
+  "avoid": [
+   "tu",
+   "te",
+   "toi",
+   "ton",
+   "ta",
+   "tes",
+   "peux",
+   "pourrais",
+   "excuse",
+   "parles"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "fr",
+  "text": "You're my best friend. I missed you so much!",
+  "keep": [
+   [
+    "ami"
+   ]
+  ],
+  "avoid": [
+   "vous",
+   "votre",
+   "vos"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "de",
+  "to": "fr",
+  "text": "Kommst du heute Abend mit, Schatz?",
+  "keep": [
+   [
+    "ce soir"
+   ]
+  ],
+  "avoid": [
+   "vous",
+   "votre",
+   "vos",
+   "venez"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "ru",
+  "text": "Miss, can you tell me where the exit is?",
+  "keep": [
+   [
+    "выход"
+   ]
+  ],
+  "avoid": [
+   "ты",
+   "тебя",
+   "тебе",
+   "твой",
+   "твоя",
+   "твоё",
+   "твою",
+   "можешь",
+   "скажи",
+   "подскажи",
+   "извини",
+   "девушка",
+   "женщина"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "uk",
+  "text": "Please sit down, you look tired.",
+  "keep": [],
+  "avoid": [
+   "ти",
+   "тебе",
+   "тобі",
+   "твій",
+   "твоя",
+   "можеш",
+   "вибач",
+   "будь ласка, сядь",
+   "сідай",
+   "сядь",
+   "виглядаєш"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "cs",
+  "text": "Excuse me, do you know where the toilet is?",
+  "keep": [
+   [
+    "toalet",
+    "záchod",
+    "WC"
+   ]
+  ],
+  "avoid": [
+   "ty",
+   "tě",
+   "tebe",
+   "tobě",
+   "ti",
+   "tvůj",
+   "tvoje",
+   "můžeš",
+   "víš",
+   "nevíš",
+   "promiň"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "it",
+  "text": "Ma'am, can you wait here a moment?",
+  "keep": [
+   [
+    "qui"
+   ]
+  ],
+  "avoid": [
+   "tu",
+   "te",
+   "ti",
+   "tuo",
+   "tua",
+   "puoi",
+   "potresti",
+   "vuoi",
+   "hai",
+   "sei",
+   "scusa",
+   "scusami",
+   "aspetta",
+   "signorina"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "pt",
+  "text": "Are you feeling all right, sir? Do you want some water?",
+  "keep": [
+   [
+    "água"
+   ]
+  ],
+  "avoid": [
+   "tu",
+   "te",
+   "ti",
+   "teu",
+   "tua",
+   "podes",
+   "queres",
+   "estás",
+   "tens",
+   "desculpa",
+   "velho",
+   "moço",
+   "sentes"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "zh",
+  "text": "Ma'am, please take my seat.",
+  "keep": [
+   [
+    "座",
+    "坐"
+   ]
+  ],
+  "avoid": [
+   "你",
+   "小姐",
+   "大妈",
+   "大娘",
+   "阿姨"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "hi",
+  "text": "Can you show me the way to the hospital?",
+  "keep": [
+   [
+    "अस्पताल",
+    "हॉस्पिटल"
+   ]
+  ],
+  "avoid": [
+   "तू",
+   "तुम",
+   "तुम्हें",
+   "तुम्हारा",
+   "तुम्हारी",
+   "तुम्हारे",
+   "तुझे",
+   "तेरा",
+   "तेरी",
+   "सकते हो",
+   "सकती हो",
+   "रहे हो",
+   "रही हो",
+   "दिखाओ",
+   "बताओ"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "fa",
+  "text": "Would you like some tea?",
+  "keep": [
+   [
+    "چای"
+   ]
+  ],
+  "avoid": [
+   "تو",
+   "تو را",
+   "خواهی",
+   "خوای",
+   "داری",
+   "توانی",
+   "تونی",
+   "هستی"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "ar",
+  "text": "Excuse me, ma'am, is this seat free?",
+  "keep": [],
+  "avoid": [
+   "آنسة",
+   "يا آنسة",
+   "عجوز",
+   "فتاة"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "ko",
+  "to": "en",
+  "text": "어르신, 여기 앉으세요.",
+  "keep": [
+   [
+    "sit",
+    "seat"
+   ]
+  ],
+  "avoid": [
+   "old",
+   "older",
+   "elder",
+   "elderly",
+   "senior",
+   "grandpa",
+   "grandma",
+   "grandfather",
+   "grandmother"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "es",
+  "text": "Come at noon.",
+  "keep": [
+   [
+    "mediodía"
+   ]
+  ],
+  "avoid": [
+   "come",
+   "coma",
+   "ven"
+  ]
+ },
+ {
+  "name": "manners",
+  "from": "en",
+  "to": "ko",
+  "text": "Come with me.",
+  "keep": [
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ko",
+  "text": "Ma'am, the line starts back there.",
+  "keep": [
+   [
+    "줄"
+   ],
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ko",
+  "text": "Miss, your order is ready.",
+  "keep": [
+   [
+    "주문"
+   ],
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ko",
+  "text": "Thank you, young man. You are very kind.",
+  "keep": [
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "총각",
+   "아저씨"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ko",
+  "text": "Are you waiting for someone?",
+  "keep": [
+   [
+    "기다"
+   ],
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ko",
+  "text": "Don't cry, sweetheart. We'll find your dad.",
+  "keep": [
+   [
+    "아빠",
+    "아버지"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "아가씨",
+   "여보",
+   "자기"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "zh",
+  "to": "ko",
+  "text": "请问您贵姓？",
+  "keep": [
+   [
+    "요",
+    "니다",
+    "니까",
+    "십시오"
+   ]
+  ],
+  "avoid": [
+   "당신",
+   "너는",
+   "너의",
+   "네가",
+   "니가",
+   "너를",
+   "너도",
+   "아가씨",
+   "아줌마",
+   "아주머니",
+   "아저씨",
+   "할머니",
+   "할아버지",
+   "총각"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "de",
+  "text": "May I help you across the street, ma'am?",
+  "keep": [
+   [
+    "Straße"
+   ]
+  ],
+  "avoid": [
+   "du",
+   "dich",
+   "dir",
+   "dein",
+   "deine",
+   "deinen",
+   "deiner",
+   "deinem",
+   "kannst",
+   "könntest",
+   "möchtest",
+   "willst",
+   "hast",
+   "bist",
+   "entschuldige",
+   "Fräulein",
+   "junge Frau"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "fr",
+  "to": "de",
+  "text": "Pourriez-vous me prêter un stylo ?",
+  "keep": [],
+  "avoid": [
+   "du",
+   "dich",
+   "dir",
+   "dein",
+   "deine",
+   "deinen",
+   "deiner",
+   "deinem",
+   "kannst",
+   "könntest",
+   "möchtest",
+   "willst",
+   "hast",
+   "bist",
+   "entschuldige"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "de",
+  "text": "Happy birthday, my love! I'm so proud of you.",
+  "keep": [
+   [
+    "stolz"
+   ]
+  ],
+  "avoid": [
+   "Sie",
+   "Ihnen",
+   "Ihr",
+   "Ihre",
+   "Ihren",
+   "Ihrem",
+   "Ihrer"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "es",
+  "text": "Excuse me, is this your umbrella?",
+  "keep": [
+   [
+    "paraguas",
+    "sombrilla"
+   ]
+  ],
+  "avoid": [
+   "tú",
+   "tu",
+   "tus",
+   "te",
+   "ti",
+   "contigo",
+   "puedes",
+   "podrías",
+   "quieres",
+   "necesitas",
+   "tienes",
+   "estás",
+   "disculpa",
+   "perdona",
+   "tuyo"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "es",
+  "text": "Are you hungry, little one? Do you want an apple?",
+  "keep": [
+   [
+    "manzana"
+   ]
+  ],
+  "avoid": [
+   "usted",
+   "quiere",
+   "tiene"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "ru",
+  "to": "es",
+  "text": "Малыш, ты потерялся? Где твоя мама?",
+  "keep": [
+   [
+    "mam",
+    "madre"
+   ]
+  ],
+  "avoid": [
+   "usted",
+   "su",
+   "está perdido"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "fr",
+  "text": "Miss, you forgot your phone.",
+  "keep": [
+   [
+    "téléphone",
+    "portable"
+   ]
+  ],
+  "avoid": [
+   "tu",
+   "te",
+   "toi",
+   "ton",
+   "ta",
+   "tes",
+   "peux",
+   "pourrais",
+   "excuse",
+   "as oublié",
+   "mademoiselle"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "es",
+  "to": "fr",
+  "text": "Te echo mucho de menos, amor. ¿Cuándo vuelves?",
+  "keep": [
+   [
+    "manque"
+   ]
+  ],
+  "avoid": [
+   "vous",
+   "votre",
+   "vos",
+   "revenez"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ru",
+  "text": "Can you hear me? Please don't move.",
+  "keep": [],
+  "avoid": [
+   "ты",
+   "тебя",
+   "тебе",
+   "твой",
+   "твоя",
+   "твоё",
+   "твою",
+   "можешь",
+   "скажи",
+   "подскажи",
+   "извини",
+   "слышишь",
+   "двигайся",
+   "шевелись"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "uk",
+  "text": "Ma'am, can you write it down for me?",
+  "keep": [],
+  "avoid": [
+   "ти",
+   "тебе",
+   "тобі",
+   "твій",
+   "твоя",
+   "можеш",
+   "вибач",
+   "будь ласка, сядь",
+   "запиши",
+   "напиши",
+   "дівчино",
+   "жінко"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "cs",
+  "text": "Please wait here, the doctor will call you.",
+  "keep": [
+   [
+    "lékař",
+    "doktor"
+   ]
+  ],
+  "avoid": [
+   "ty",
+   "tě",
+   "tebe",
+   "tobě",
+   "ti",
+   "tvůj",
+   "tvoje",
+   "můžeš",
+   "víš",
+   "nevíš",
+   "promiň",
+   "počkej",
+   "čekej"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "it",
+  "text": "Do you have any allergies?",
+  "keep": [
+   [
+    "allergi"
+   ]
+  ],
+  "avoid": [
+   "tu",
+   "te",
+   "ti",
+   "tuo",
+   "tua",
+   "puoi",
+   "potresti",
+   "vuoi",
+   "hai",
+   "sei",
+   "scusa",
+   "scusami"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "pt",
+  "text": "Excuse me, can you speak more slowly?",
+  "keep": [
+   [
+    "devagar",
+    "lentamente"
+   ]
+  ],
+  "avoid": [
+   "tu",
+   "te",
+   "ti",
+   "teu",
+   "tua",
+   "podes",
+   "queres",
+   "estás",
+   "tens",
+   "desculpa",
+   "falas"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "zh",
+  "text": "How old are you, sir, if I may ask?",
+  "keep": [],
+  "avoid": [
+   "你",
+   "几岁",
+   "老头",
+   "老人家"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "hi",
+  "text": "Please sit here, ma'am. Are you in pain?",
+  "keep": [
+   [
+    "दर्द"
+   ]
+  ],
+  "avoid": [
+   "तू",
+   "तुम",
+   "तुम्हें",
+   "तुम्हारा",
+   "तुम्हारी",
+   "तुम्हारे",
+   "तुझे",
+   "तेरा",
+   "तेरी",
+   "सकते हो",
+   "सकती हो",
+   "रहे हो",
+   "रही हो",
+   "बैठो",
+   "बैठ जाओ"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "fa",
+  "text": "Sir, can you show me your ticket?",
+  "keep": [
+   [
+    "بلیت",
+    "بلیط"
+   ]
+  ],
+  "avoid": [
+   "تو",
+   "تو را",
+   "خواهی",
+   "خوای",
+   "داری",
+   "توانی",
+   "تونی",
+   "هستی",
+   "بلیتت",
+   "بلیطت"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "en",
+  "to": "ar",
+  "text": "Do you need a wheelchair, sir?",
+  "keep": [
+   [
+    "كرسي"
+   ]
+  ],
+  "avoid": [
+   "عجوز",
+   "معاق",
+   "يا رجل"
+  ]
+ },
+ {
+  "name": "manners, held back",
+  "from": "ko",
+  "to": "en",
+  "text": "아주머니, 이거 얼마예요?",
+  "keep": [
+   [
+    "how much"
+   ]
+  ],
+  "avoid": [
+   "auntie",
+   "aunt",
+   "aunty",
+   "old",
+   "older",
+   "lady",
+   "middle-aged"
   ]
  }
 ]
