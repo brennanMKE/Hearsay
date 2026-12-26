@@ -8,6 +8,7 @@ go.work.sum
 
 # Local notes, settings and secrets
 LOCAL.md
+settings.json
 .env
 .env.*
 !.env.example
