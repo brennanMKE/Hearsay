@@ -27,6 +27,9 @@ import (
 	"github.com/brennanMKE/Hearsay/web"
 )
 
+// version is set by scripts/build-release.sh.
+var version = "development"
+
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "setup-link" {
 		if err := setupLink(os.Args[2:], os.Stdout); err != nil {
@@ -42,7 +45,12 @@ func main() {
 	address := flag.String("addr", "127.0.0.1:8790", "address and port to listen on")
 	hosts := flag.String("host", "", "names that people open the page with, such as hearsay.example.com, separated by commas; localhost always works")
 	requireSignIn := flag.Bool("require-sign-in", false, "don't start unless sign-in is configured; use it wherever strangers could reach the address")
+	showVersion := flag.Bool("version", false, "print the version and stop")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(version)
+		return
+	}
 	if flag.NArg() > 0 {
 		flag.Usage()
 		os.Exit(2)
@@ -91,7 +99,7 @@ func run(ctx context.Context, address string, hosts []string, requireSignIn bool
 	if err != nil {
 		return err
 	}
-	log.Info("listening", "address", listener.Addr().String())
+	log.Info("listening", "version", version, "address", listener.Addr().String())
 	switch {
 	case account == nil:
 		log.Warn("sign-in is off: anyone who can reach this address can use Hearsay")

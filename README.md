@@ -19,6 +19,7 @@ Before the first conversation, a notice says in both languages that Hearsay save
 - **Sign-in is off unless you [configure it](#sign-in).** Without it, whoever can reach the address can use Hearsay, so keep it on a private network.
 - `-require-sign-in` stops it from starting without sign-in. Use it wherever strangers could reach the address.
 - It never logs or stores what people say, the translations or the sound.
+- [Put Hearsay on a server](docs/deploy.md) has the files, the service and the proxy.
 
 ### Sign-in
 
