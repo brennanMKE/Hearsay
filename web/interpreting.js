@@ -76,7 +76,7 @@ export function createInterpreting({conversation, listening, voice, onChange = (
     }
     if (signal.aborted) return;
     const {translation, pieces, missing_times: missingTimes, reasoned} = answer;
-    Object.assign(job, {state: "idle", late: false, pieces, missingTimes: missingTimes ?? [], reasoned: Boolean(reasoned)});
+    Object.assign(job, {state: "idle", late: false, pieces, missingTimes: [...(missingTimes ?? []), ...(answer.missing_amounts ?? [])], reasoned: Boolean(reasoned)});
     conversation.update(id, {translation});
     if (!job.silent && job === latest() && !talking() && !document.hidden) say(job);
   }

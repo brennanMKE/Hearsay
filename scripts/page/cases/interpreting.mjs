@@ -399,7 +399,7 @@ const withoutClip = {
   },
 
   async "a warning is visible on both halves"({open, shot}) {
-    for (const [name, more] of [["times", {missing_times: ["8:45"]}], ["reasoned", {reasoned: true}]]) {
+    for (const [name, more] of [["times", {missing_times: ["8:45"]}], ["amounts", {missing_amounts: ["15000"]}], ["reasoned", {reasoned: true}]]) {
       const page = await open({width: 320, height: 568, before: watchVoice});
       await page.route("**/api/translate", (route) => route.fulfill(translated(more)));
       await finish(page, "top", said.es.short);
@@ -407,7 +407,7 @@ const withoutClip = {
       for (const side of ["top", "bottom"]) assert.equal(await sign(page, side).isVisible(), true, `${name} ${side}`);
       assert.equal(await words(page, "top").textContent(), said.es.short);
       assert.equal(await sign(page, "bottom").getAttribute("aria-label"), "This may be wrong");
-      assert.deepEqual((await states(page, "bottom")).missingTimes, more.missing_times ?? []);
+      assert.deepEqual((await states(page, "bottom")).missingTimes, more.missing_times ?? more.missing_amounts ?? []);
       // The most that the bar has to hold, on the smallest phone.
       const {right, left, talk} = await page.evaluate(() => {
         const button = document.querySelector(".half[data-side=bottom] .again");
