@@ -21,6 +21,7 @@ const setPair = (page, pair) => page.evaluate(async (pair) => {
   const {conversation} = await import("/app.js");
   conversation.empty();
   conversation.setLanguages(pair);
+  conversation.setMain(pair.top); // so that each language has its turn
 }, pair);
 /** Until the page has fitted its text to the room. */
 const frames = (page, count) => page.evaluate(async (count) => { while (count--) await new Promise(requestAnimationFrame); }, count);

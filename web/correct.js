@@ -5,6 +5,7 @@
 // can't turn, so whoever types has to hold the phone their way anyway.
 
 import {sides} from "./conversation.js";
+import {label} from "./names.js";
 import {direction, say} from "./strings.js";
 
 const longest = 4000; // characters that the server takes in a turn
@@ -60,14 +61,16 @@ export function createCorrecting(page, conversation, {onOpen, onDone}) {
   function show(event) {
     if (!turn || open) return;
     open = turn;
-    const {side} = open, language = conversation.languages[side];
+    const {side} = open, language = conversation.languages[side], {main} = conversation;
     sheet.dataset.side = side;
-    sheet.lang = language;
-    sheet.dir = direction(language);
-    sheet.setAttribute("aria-label", say(language, "correct"));
-    field.setAttribute("aria-label", say(language, "correct"));
-    cancel.lastChild.textContent = say(language, "cancel");
-    done.lastChild.textContent = say(language, "done");
+    sheet.lang = main;
+    sheet.dir = direction(main);
+    field.lang = language;
+    field.dir = direction(language);
+    sheet.setAttribute("aria-label", say(main, "correct"));
+    field.setAttribute("aria-label", say(main, "correct"));
+    cancel.lastChild.textContent = say(main, "cancel");
+    done.lastChild.textContent = say(main, "done");
     sheet.style.setProperty("--larger", pencils[side].half.style.getPropertyValue("--larger") || 1);
     sheet.dataset.tapped = event.detail > 0 ? "yes" : "";
     field.value = open.original;
@@ -153,7 +156,7 @@ export function createCorrecting(page, conversation, {onOpen, onDone}) {
         if (!mine && page.activeElement === pencil) half.querySelector(".talk").focus();
         pencil.hidden = !mine;
         words.toggleAttribute("data-correct", mine);
-        if (mine) pencil.setAttribute("aria-label", say(half.lang, "correct"));
+        if (mine) label(pencil, say(half.lang, "correct"));
       }
     },
   };

@@ -8,6 +8,7 @@ export default {
     speak: "말하기",
     clear: "지우기",
     choose: "사용하실 언어를 선택하세요",
+    main: "버튼과 안내 문구 언어",
     other: "상대방이 언어를 선택하고 있어요",
     loses: "대화 내용이 지워져요",
     back: "뒤로",

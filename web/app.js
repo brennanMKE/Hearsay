@@ -10,6 +10,7 @@ import {createIdle} from "./idle.js";
 import {createIntroduction} from "./introduce.js";
 import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
+import {createMainLanguage, firstMain} from "./main.js";
 import {createMarks} from "./marks.js";
 import {createNotice} from "./notice.js";
 import {accountsPage, translatedBy} from "./offers.js";
@@ -32,7 +33,7 @@ const keepMicrophoneOpen = false;
 
 // Exported for the page tests, which import this same module. A side without a
 // language yet has "", and then nobody can talk.
-export const conversation = createConversation(firstPair());
+export const conversation = createConversation(firstPair(), firstMain());
 
 const view = createView(document, {
   onTalk: talk,
@@ -95,15 +96,22 @@ const notice = createNotice(document, conversation, {
   // The notice covers the stop buttons, so nothing may go on listening. If it
   // comes by itself, people have to agree again before any words are sent.
   onOpen: ({asked}) => {
-    if (!asked) return conversation.empty();
-    interpreting.stop();
-    for (const side of sides) if (["starting", "listening"].includes(listening.of(side).state)) listening.press(side);
+    if (asked) quiet();
+    else conversation.empty();
   },
 });
+createMainLanguage(document, conversation, {onOpen: quiet});
+
+// Something covers the stop buttons.
+function quiet() {
+  interpreting.stop();
+  for (const side of sides) if (["starting", "listening"].includes(listening.of(side).state)) listening.press(side);
+}
 
 function draw() {
+  const {main} = conversation;
   const states = Object.fromEntries(sides.map((side) => [side, listening.of(side)]));
-  for (const side of sides) if (conversation.languages[side]) buttons.draw(side, conversation.languages[side], states[side]);
+  for (const side of sides) if (conversation.languages[side]) buttons.draw(side, main, states[side]);
   const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
   // First, as it may stop the voice, and a message gives way to it.
   introduction.draw(!busy && sides.every((side) => states[side].state !== "finishing"));
@@ -117,12 +125,11 @@ function draw() {
   const problems = problemsFor(states, translations);
   const going = sides.some((side) => states[side].state === "finishing" || translations[side].state === "translating");
   for (const side of sides) {
-    const language = conversation.languages[side];
-    if (!language) continue;
+    if (!conversation.languages[side]) continue;
     const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle" || (side !== latest.side && before.some(({translation}) => translation)));
     const introducing = side === "top" && introduction.isOpen;
-    trouble.draw(side, language, introducing ? null : problems[side], {alone: !hasWords, going: going || introducing, hasConversation: Boolean(latest) || states[side].canRetry});
-    marks.draw(side, language, translations[side], {busy, covered: Boolean(prompts[side])});
+    trouble.draw(side, main, introducing ? null : problems[side], {alone: !hasWords, going: going || introducing, hasConversation: Boolean(latest) || states[side].canRetry});
+    marks.draw(side, main, translations[side], {busy, covered: Boolean(prompts[side])});
   }
   // Only once all its words are here, or they would come back by themselves.
   const settled = sides.every((side) => ["idle", "failed"].includes(states[side].state));

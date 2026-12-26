@@ -29,7 +29,7 @@ What people have checked, and how somebody can check a language. Last changed 20
 
 You need to speak it well, and to read English. It takes no programming.
 
-1. Open the page with the language on the bottom half, such as `/?languages=en-fr`. Read the notice, and then talk a little.
+1. Open the page with the language on the bottom half, such as `/?languages=en-fr`. Choose it with the globe button too, for the buttons and messages. Read the notice, and then talk a little.
 2. Open the file of the language in [`web/strings/`](../web/strings) next to [`en.js`](../web/strings/en.js). Both have the same messages in the same order. The first lines say which form of address and which country were chosen.
 3. Do the same with `internal/signin/words_<code>.go` and `words_en.go`, if somebody will sign in in that language.
 4. Tap the wave button on the top half, with the language there, and listen to the voice.

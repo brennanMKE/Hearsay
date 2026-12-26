@@ -5,6 +5,7 @@
 // person may be somebody else, and the phone's owner has the phone's setting.
 
 import {sides} from "./conversation.js";
+import {label} from "./names.js";
 import {say} from "./strings.js";
 
 const steps = [1, 1.35, 1.8]; // times the usual size
@@ -41,12 +42,11 @@ export function createTextSize(page, conversation, onChange) {
 
   function draw() {
     for (const side of sides) {
-      const language = conversation.languages[side];
-      if (!language) continue;
+      const {main} = conversation;
       const {button, letters, dots, step} = halves[side];
-      for (const letter of letters.children) letter.textContent = say(language, "letter");
+      for (const letter of letters.children) letter.textContent = say(main, "letter");
       [...dots.children].forEach((dot, at) => dot.toggleAttribute("data-on", at <= step));
-      button.setAttribute("aria-label", `${say(language, "size")} ${step + 1}/${steps.length}`);
+      label(button, `${say(main, "size")} ${step + 1}/${steps.length}`);
     }
   }
 

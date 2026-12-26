@@ -7,6 +7,7 @@
 
 import {otherSide, sides} from "./conversation.js";
 import {showEnds} from "./fit.js";
+import {label, writeName} from "./names.js";
 import {offeredLanguages} from "./offers.js";
 import {patience, patiently} from "./patience.js";
 import {listProblem, waitsForAccount} from "./problems.js";
@@ -87,13 +88,13 @@ export function createChooser(page, conversation) {
   }
 
   function draw() {
-    const {languages} = conversation;
+    const {languages, main: reader} = conversation;
     const open = sides.filter((side) => changing === side || !languages[side]);
     let focus;
     for (const side of sides) {
       const {panel, shown} = panels[side];
       const isOpen = open.includes(side);
-      const next = isOpen ? JSON.stringify([languages[side], languages[otherSide(side)] !== "", changing === side, picked, codes, failed]) : "";
+      const next = isOpen ? JSON.stringify([reader, languages[side], languages[otherSide(side)] !== "", changing === side, picked, codes, failed]) : "";
       if (next === shown) continue;
       panels[side].shown = next;
       changedAt = performance.now();
@@ -113,7 +114,8 @@ export function createChooser(page, conversation) {
       panels[side].panel.inert = changing !== "" && changing !== side;
       main.querySelector(`.half[data-side=${side}]`).inert = changing !== "" || open.includes(side);
     }
-    main.querySelector(".seam").inert = open.length > 0;
+    // Between two lists the middle is in sight, and has the main language.
+    main.querySelector(".seam").inert = open.length === 1 || changing !== "";
     focus?.focus({preventScroll: true});
     // The chosen name may be further down a long list.
     if (focus?.matches(".choices *")) focus.scrollIntoView({block: "nearest"});
@@ -121,9 +123,7 @@ export function createChooser(page, conversation) {
 
   function contents(side) {
     const {panel} = panels[side];
-    const {languages} = conversation;
-    // Before somebody chose, the only language to guess is the other person's.
-    const reader = picked || languages[side] || languages[otherSide(side)] || "en";
+    const reader = conversation.main;
     panel.lang = reader;
     panel.dir = direction(reader);
     panel.setAttribute("aria-label", say(reader, "choose"));
@@ -133,7 +133,7 @@ export function createChooser(page, conversation) {
     bar.append(symbol("globe"));
     if (changing === side && !picked) {
       const cross = button("round", () => close());
-      cross.setAttribute("aria-label", say(reader, "back"));
+      label(cross, say(reader, "back"));
       cross.append(symbol("cross"));
       bar.append(cross);
     }
@@ -149,9 +149,7 @@ export function createChooser(page, conversation) {
     all.toggleAttribute("data-few", codes.length <= 4);
     for (const code of codes) {
       const name = button("", () => pick(side, code));
-      name.lang = code;
-      name.dir = direction(code);
-      name.textContent = say(code, "name");
+      writeName(name, code, conversation.main);
       if (code === languages[side]) name.setAttribute("aria-current", "true");
       const item = make("li");
       item.append(name);
@@ -164,13 +162,14 @@ export function createChooser(page, conversation) {
 
   function question(side, reader) {
     const box = make("div", {className: "choice-question"});
-    const name = make("p", {className: "choice-name", textContent: say(reader, "name")});
+    const name = make("p", {className: "choice-name"});
+    writeName(name, picked, reader);
     const loses = make("p", {id: "choice-loses", textContent: say(reader, "loses")});
     const back = button("pill", () => { picked = ""; draw(); });
     back.dataset.first = "";
     back.setAttribute("aria-describedby", loses.id);
     back.append(symbol("cross"), say(reader, "back"));
-    const yes = button("pill", () => pick(side, reader));
+    const yes = button("pill", () => pick(side, picked));
     yes.append(symbol("bin"), say(reader, "clear"));
     const answers = make("div", {className: "choice-answers"});
     answers.append(back, yes);

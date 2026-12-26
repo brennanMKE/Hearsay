@@ -8,6 +8,7 @@ export default {
     speak: "Mluvit",
     clear: "Smazat",
     choose: "Vyberte svůj jazyk",
+    main: "Jazyk tlačítek a zpráv",
     other: "Druhá osoba si vybírá jazyk",
     loses: "Rozhovor se smaže",
     back: "Zpět",

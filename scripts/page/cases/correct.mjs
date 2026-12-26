@@ -20,18 +20,19 @@ const cases = {
       assert.equal(await pencil(page, "bottom").isVisible(), false, "the listener can't correct it");
       await words(page, "bottom").click();
       assert.equal(await sheet(page).isVisible(), false);
-      assert.equal(await pencil(page, "top").getAttribute("aria-label"), "Corregir las palabras");
+      assert.equal(await pencil(page, "top").getAttribute("aria-label"), "Correct the words");
       await (way === "words" ? words : pencil)(page, "top").click();
       assert.equal((await states(page, "bottom")).state, "idle", "the voice goes on");
       assert.equal(await field(page).inputValue(), said.es.misheard);
       assert.equal(await field(page).evaluate((e) => e === document.activeElement), true);
-      assert.deepEqual(await sheet(page).evaluate((e) => [e.lang, e.dir, e.dataset.side]), ["es", "ltr", "top"]);
+      assert.deepEqual(await sheet(page).evaluate((e) => [e.lang, e.dir, e.dataset.side]), ["en", "ltr", "top"]);
+      assert.deepEqual(await field(page).evaluate((e) => [e.lang, e.dir]), ["es", "ltr"]);
       assert.deepEqual(await field(page).evaluate((e) => [e.spellcheck, e.maxLength, ...["autocomplete", "autocorrect", "writingsuggestions", "data-gramm"].map((name) => e.getAttribute(name))]),
         [false, 4000, "off", "off", "false", "false"]);
       await shot(page, `correct-${way}`);
       await field(page).fill(`  ${said.es.short}\n`);
       await calmly(page);
-      await page.getByRole("button", {name: "Listo"}).click();
+      await page.getByRole("button", {name: "Done"}).click();
       assert.equal(await sheet(page).isVisible(), false);
       assert.equal(await words(page, "top").textContent(), said.es.short);
       assert.deepEqual(await crossed(page, "bottom"), [said.en.misheard]);
@@ -93,7 +94,8 @@ const cases = {
       assert.deepEqual(await page.locator(".correct-bar button").evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth).length), 0, "a word is cut off");
       // Not upside down, also for the turned half: the keyboard is upright too.
       assert.equal(await sheet(page).evaluate((e) => getComputedStyle(e).transform), "none");
-      assert.equal(await sheet(page).evaluate((e) => e.dir), language === "ar" ? "rtl" : "ltr");
+      assert.equal(await sheet(page).evaluate((e) => e.dir), "ltr");
+      assert.equal(await field(page).evaluate((e) => e.dir), language === "ar" ? "rtl" : "ltr");
       await shot(page, `correct-keyboard-${side}-${room.height}`);
     }
   },

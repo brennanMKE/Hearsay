@@ -2,6 +2,7 @@
 // what a case gets and what is checked after every one.
 
 import assert from "node:assert/strict";
+import {prompt} from "../prompt.mjs";
 import {said} from "../said.mjs";
 import {stored} from "../stored.mjs";
 
@@ -18,6 +19,9 @@ export async function checkLayout(page) {
       for (const part of ["talk", "name", "size", "speech"]) all[`${half.dataset.side} ${part}`] = box(half.querySelector(`.${part}`));
     }
     all.turn = box(document.querySelector(".turn"));
+    all.globe = box(document.querySelector(".globe"));
+    const about = document.querySelector(".about");
+    if (!about.hidden) all.about = box(about);
     const clear = document.querySelector(".clear");
     if (!clear.hidden) all.clear = box(clear);
     const root = document.scrollingElement;
@@ -34,7 +38,7 @@ export async function checkLayout(page) {
   const parts = Object.entries(found.all);
   for (const [name, a] of parts) {
     assert.ok(a.left >= 0 && a.top >= 0 && a.right <= found.width && a.bottom <= found.height, `${name} is off the screen`);
-    if (/talk|size|turn|clear/.test(name)) assert.ok(a.right - a.left >= 44 && a.bottom - a.top >= 44, `${name} is too small to tap`);
+    if (/talk|size|turn|clear|globe|about/.test(name)) assert.ok(a.right - a.left >= 44 && a.bottom - a.top >= 44, `${name} is too small to tap`);
     for (const [other, b] of parts) {
       if (name < other) assert.ok(a.right <= b.left + .5 || b.right <= a.left + .5 || a.bottom <= b.top + .5 || b.bottom <= a.top + .5, `${name} and ${other} overlap`);
     }
@@ -81,7 +85,7 @@ Object.assign(cases, {
     assert.ok((await speech(page, "bottom").boundingBox()).height >= 120, "large text leaves no room for the sentence");
     assert.equal(await page.locator(".name button").last().evaluate((e) => {
       const range = document.createRange();
-      range.selectNodeContents(e);
+      range.selectNodeContents(e.querySelector(".own"));
       return range.getClientRects().length;
     }), 1, "the language's name is broken over two lines");
     await shot(page, "larger-text");
@@ -122,22 +126,23 @@ Object.assign(cases, {
     assert.ok(await size(page, "bottom") >= 24);
   },
 
-  async "each half has its language and direction"({open, say}) {
+  async "the words have their language and direction, and the rest the main one"({open, say}) {
     const page = await open({pair: pairs["ar-en"]});
     await say(page, "bottom", said.en.answer, said.ar.answer);
     const top = page.locator(".half[data-side=top]"), bottom = page.locator(".half[data-side=bottom]");
-    assert.deepEqual([await top.getAttribute("lang"), await top.getAttribute("dir")], ["ar", "rtl"]);
+    assert.deepEqual([await words(page, "top").getAttribute("lang"), await words(page, "top").getAttribute("dir")], ["ar", "rtl"]);
+    assert.deepEqual([await top.getAttribute("lang"), await top.getAttribute("dir")], ["en", "ltr"]);
     assert.deepEqual([await bottom.getAttribute("lang"), await bottom.getAttribute("dir")], ["en", "ltr"]);
-    assert.equal(await top.locator(".name").textContent(), "العربية");
+    assert.equal(await top.locator(".name").textContent(), "العربية Arabic");
     assert.equal(await words(page, "top").textContent(), said.ar.answer);
     assert.equal(await words(page, "bottom").textContent(), said.en.answer);
-    // The name starts at the right in Arabic, and at the left in English.
+    // Buttons are where the reader of the main language looks for them.
     const middle = 390 / 2;
-    assert.ok((await top.locator(".name").boundingBox()).x > middle);
+    assert.ok((await top.locator(".name").boundingBox()).x < middle);
     assert.ok((await bottom.locator(".name").boundingBox()).x < middle);
-    // Spoken labels are in the half's language.
-    await page.getByRole("button", {name: "تكلّم", exact: true}).click();
-    await page.getByRole("button", {name: "Speak", exact: true}).click();
+    await page.evaluate(async () => (await import("/app.js")).conversation.setMain("ar"));
+    assert.ok((await bottom.locator(".name").boundingBox()).x > middle);
+    assert.equal(await page.getByRole("button", {name: "تكلّم", exact: true}).count(), 2);
   },
 
   async "clear empties the screen"({open, say, shot}) {
@@ -216,7 +221,7 @@ Object.assign(cases, {
 async function checkEmpty(page) {
   const text = await page.locator("body").innerText();
   for (const sentence of [said.es.short, said.en.short]) assert.ok(!text.includes(sentence), "it still shows what was said");
-  assert.equal(await words(page, "top").textContent(), "Toque y hable");
+  assert.equal(await words(page, "top").textContent(), prompt("es"));
   assert.equal(await words(page, "bottom").textContent(), "Tap and speak");
   assert.equal(await page.evaluate(async () => (await import("/app.js")).conversation.turns.length), 0);
 }

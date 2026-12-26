@@ -7,9 +7,10 @@
 
 import {sides} from "./conversation.js";
 import {showEnds} from "./fit.js";
+import {label} from "./names.js";
 import {noticeMessages, symbols} from "./notice.js";
 import {translatedBy} from "./offers.js";
-import {say} from "./strings.js";
+import {direction, say} from "./strings.js";
 
 const side = "top";
 // A second tap this soon was meant for the first one, in ms.
@@ -50,6 +51,8 @@ export function createIntroduction(page, conversation, interpreting) {
     open = conversation.signal;
     startedAt = performance.now();
     at = undefined;
+    list.lang = to;
+    list.dir = direction(to);
     list.replaceChildren(...messages.map((message, i) => {
       const item = make("li"), words = make("span");
       words.textContent = told.pieces[i];
@@ -75,7 +78,7 @@ export function createIntroduction(page, conversation, interpreting) {
     list.hidden = !open;
     speech.toggleAttribute("data-introducing", Boolean(open));
     if (!possible) return;
-    button.setAttribute("aria-label", say(languages[side], open ? "finish" : "introduce"));
+    label(button, say(conversation.main, open ? "finish" : "introduce"));
     button.querySelector("use").setAttribute("href", open ? "#cross" : "#wave");
     if (speaking && told.at !== at) follow(at = told.at);
   }

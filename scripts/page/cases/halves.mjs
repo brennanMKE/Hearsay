@@ -45,13 +45,12 @@ for (const [pairName, pair] of Object.entries(pairs)) {
       await checkLayout(page);
       await shot(page, `${file}-short`);
 
-      // All of it turned, and only it. Its own word on the strip turns too.
+      // All of it turned, and only it.
       for (const name of ["name", "size", "talk", "words"]) {
         assert.equal(await upsideDown(part(page, "top", name)), true, `${name} did not turn`);
         assert.equal(await upsideDown(part(page, "bottom", name)), false, `the bottom ${name} turned`);
       }
-      assert.equal(await upsideDown(page.locator(".clear [data-side=top]")), true);
-      assert.equal(await upsideDown(page.locator(".clear [data-side=bottom]")), false);
+      assert.equal(await upsideDown(page.locator(".clear")), false);
 
       // The person opposite has the same picture as the other one, turned.
       const {width, height} = viewport;
@@ -146,7 +145,7 @@ Object.assign(cases, {
     });
     const focused = () => page.evaluate(() => document.activeElement.textContent);
     assert.equal(await list(page, "top").evaluate((e) => e.scrollHeight > e.clientHeight), true);
-    assert.equal(await focused(), "Español");
+    assert.equal(await focused(), "Español Spanish");
     assert.equal(await inSight(), true, "the language in use is out of sight");
     await shot(page, "turned-list-largest");
     await list(page, "top").locator("button").last().focus();
@@ -167,7 +166,7 @@ Object.assign(cases, {
     await shot(page, "turned-question");
     await calmly(page);
     await page.locator(".choice[data-side=top] .pill").last().click();
-    assert.equal(await part(page, "top", "name").textContent(), "العربية");
+    assert.equal(await part(page, "top", "name").textContent(), "العربية Arabic");
   },
 
   async "a finger scrolls a turned half the way it moves"({open, say, browserName}) {
@@ -190,8 +189,8 @@ Object.assign(cases, {
     const page = await open({...small, pair: pairs["ar-en"]});
     const label = (side) => part(page, side, "size").getAttribute("aria-label");
     const dots = (side) => part(page, side, "size").locator("[data-on]").count();
-    assert.deepEqual([await label("top"), await label("bottom")], ["حجم النص 1/3", "Text size 1/3"]);
-    assert.equal(await part(page, "top", "size").textContent(), "عع");
+    assert.deepEqual([await label("top"), await label("bottom")], ["Text size 1/3", "Text size 1/3"]);
+    assert.equal(await part(page, "top", "size").textContent(), "AA");
     for (const sentence of ["short", "long"]) {
       await say(page, "top", said.ar[sentence], said.en[sentence]);
       const top = await words(page, "top"), first = await words(page, "bottom");
@@ -202,7 +201,7 @@ Object.assign(cases, {
       // A short sentence can reach the size at which its longest word is as wide as the half.
       assert.ok(first < second && (second < third || (sentence === "short" && second === third)), `${sentence}: ${first}, ${second}, ${third}`);
       assert.equal(await words(page, "top"), top, "the other half changed");
-      assert.deepEqual([await label("top"), await label("bottom")], ["حجم النص 1/3", "Text size 3/3"]);
+      assert.deepEqual([await label("top"), await label("bottom")], ["Text size 1/3", "Text size 3/3"]);
       assert.deepEqual([await dots("top"), await dots("bottom")], [1, 3]);
       await shot(page, `one-half-larger-${sentence}`);
       await part(page, "bottom", "size").click();

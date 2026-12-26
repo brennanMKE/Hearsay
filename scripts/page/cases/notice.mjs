@@ -251,7 +251,7 @@ export default {
     assert.equal(await dialog(page).isVisible(), false);
     assert.equal(await accepted(page), "local");
 
-    const symbol = page.getByRole("button", {name: `${text("es", "about")} ${text("en", "about")}`});
+    const symbol = page.getByRole("button", {name: text("en", "about")});
     await symbol.focus();
     await page.keyboard.press("Enter");
     assert.equal(await dialog(page).isVisible(), true);

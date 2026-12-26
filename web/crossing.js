@@ -2,6 +2,7 @@
 // back. Either person can do it: the listener may be the one who notices.
 
 import {sides} from "./conversation.js";
+import {label} from "./names.js";
 import {say} from "./strings.js";
 
 /**
@@ -33,7 +34,7 @@ export function createCrossing(page, onCross) {
     draw(latest) {
       turn = latest;
       for (const {half, button, use, status} of halves) {
-        const language = half.lang;
+        const language = half.lang; // the main one, from view.js
         const crossed = Boolean(turn?.crossedOut);
         const text = crossed ? say(language, "crossedOut") : "";
         if (status.textContent !== text) status.textContent = text;
@@ -42,7 +43,7 @@ export function createCrossing(page, onCross) {
         button.hidden = !turn;
         if (!turn) continue;
         button.toggleAttribute("data-crossed", crossed);
-        button.setAttribute("aria-label", say(language, crossed ? "undo" : "crossOut"));
+        label(button, say(language, crossed ? "undo" : "crossOut"));
         use.setAttribute("href", crossed ? "#undo" : "#cross");
       }
     },

@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- No words here: they come from strings.js, in the languages of the two
-     people. translate="no" keeps a browser from sending what was said away to
+<!-- No words here: they come from strings.js, in the main language and those of
+     the two people. translate="no" keeps a browser from sending what was said away to
      be translated. The server allows no inline script or style. -->
 <html lang="en" translate="no">
 <head>
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="correct.css">
 <link rel="stylesheet" href="problems.css">
 <link rel="stylesheet" href="introduce.css">
+<link rel="stylesheet" href="main.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -132,8 +133,9 @@
     <div class="speech"><p class="words" aria-live="polite"></p></div>
   </section>
   <div class="seam">
-    <button class="clear" type="button"><span data-side="top"></span> <svg aria-hidden="true"><use href="#bin"/></svg> <span data-side="bottom"></span></button>
-    <button class="about" type="button" aria-haspopup="dialog" hidden><span data-side="top"></span> <span data-side="bottom"></span><svg aria-hidden="true"><use href="#info"/></svg></button>
+    <button class="clear" type="button"><svg aria-hidden="true"><use href="#bin"/></svg> <span></span></button>
+    <button class="about" type="button" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#info"/></svg></button>
+    <button class="globe" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#globe"/></svg><span></span></button>
     <button class="turn" type="button"><svg aria-hidden="true"><use href="#facing"/></svg></button>
   </div>
   <section class="half" data-side="bottom" aria-labelledby="bottom-name">
@@ -150,7 +152,7 @@
 <dialog class="notice" tabindex="-1" aria-labelledby="notice-top notice-bottom">
   <section data-side="top"><h2 id="notice-top"></h2><ul role="list"></ul></section>
   <div class="notice-seam">
-    <button class="accept" type="button"><span data-side="top"></span> <svg aria-hidden="true"><use href="#check"/></svg> <span data-side="bottom"></span></button>
+    <button class="accept" type="button"><svg aria-hidden="true"><use href="#check"/></svg> <span></span></button>
   </div>
   <section data-side="bottom"><h2 id="notice-bottom"></h2><ul role="list"></ul><a class="people" rel="noopener" hidden></a></section>
 </dialog>

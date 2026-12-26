@@ -49,13 +49,14 @@ export function createTrouble(page, {onRetry}) {
     // Between the words and the button that people tap next.
     half.querySelector(".speech")[side === "top" ? "before" : "after"](box);
     half.append(spoken);
-    return {half, box, spoken, shown: "", read: new Set(), last: "", text: null};
+    return {half, box, spoken, shown: "", read: new Set(), last: "", language: "", text: null};
   }
 
   const sizes = new ResizeObserver(() => { for (const {text} of Object.values(halves)) if (text) showEnds(text); });
 
   function announce(half, language, {message, more}, going) {
-    if (!going && message !== half.last) half.read.clear();
+    if ((!going && message !== half.last) || language !== half.language) half.read.clear();
+    half.language = language;
     half.last = message;
     if (half.read.has(message)) return;
     half.read.add(message);
