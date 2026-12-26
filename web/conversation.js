@@ -6,9 +6,9 @@ export const otherSide = (side) => (side === "top" ? "bottom" : "top");
 
 /**
  * A turn is one thing that somebody said:
- * {id, side, original, translation, crossedOut}. side is who spoke, and "" is
- * text that is not known yet. A turn never changes: update makes a new one with
- * the same id.
+ * {id, side, original, translation, crossedOut}. side is who spoke,
+ * and "" is text that is not known yet. A turn never changes: update makes a new one with the
+ * same id.
  *
  * @param {{top: string, bottom: string}} pair language codes, or "" for a side
  *   that has not chosen yet
@@ -56,8 +56,8 @@ export function createConversation(pair) {
       if (translation !== undefined) values.translation = translation;
       return change(id, values);
     },
-    /** False if the turn is gone. */
-    crossOut: (id) => change(id, {crossedOut: true}),
+    /** Or takes it back, with false. False if the turn is gone. */
+    crossOut: (id, crossedOut = true) => change(id, {crossedOut}),
 
     /** Forgets everything that was said, and ends the work on it. */
     empty() {

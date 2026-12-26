@@ -2,6 +2,7 @@
 
 import {sides, wordsFor} from "./conversation.js";
 import {fit, showEnds} from "./fit.js";
+import {crossSentences, drawSentences} from "./sentences.js";
 import {direction, say} from "./strings.js";
 
 const promptSize = 2.25; // rem
@@ -10,9 +11,10 @@ const promptSize = 2.25; // rem
  * @param {Document} page
  * @param {{onTalk: (side: string) => void, onClear: () => void,
  *   onName: (side: string) => void}} taps
- * @returns {{draw: (conversation: object, prompts?: object) => void,
+ * @returns {{draw: (conversation: object, prompts?: object, before?: object[]) => void,
  *   enlarge: (side: string, larger: number) => void}} prompts has a side's
- *   message from strings.js, if it is shown instead of the latest turn. larger
+ *   message from strings.js, if it is shown instead of the latest turn. before
+ *   is a list of earlier turns that the listener still needs to see. larger
  *   is how many times larger than usual a side's words are.
  */
 export function createView(page, {onTalk, onClear, onName}) {
@@ -36,10 +38,10 @@ export function createView(page, {onTalk, onClear, onName}) {
   }
 
   return {
-    draw(conversation, prompts = {}) {
+    draw(conversation, prompts = {}, before = []) {
       const {languages} = conversation;
       const ready = sides.every((side) => languages[side]);
-      for (const side of sides) halves[side].draw(languages[side], conversation.latest, ready ? prompts[side] : "other", ready);
+      for (const side of sides) halves[side].draw(languages[side], conversation.latest, ready ? prompts[side] : "other", ready, before);
       drawClear(conversation);
     },
     enlarge: (side, larger) => halves[side].enlarge(larger),
@@ -62,7 +64,8 @@ function createHalf(page, side, onTalk, onName) {
   talk.addEventListener("click", () => onTalk(side));
   name.addEventListener("click", () => onName(side));
   box.addEventListener("scroll", () => showEnds(box), {passive: true});
-  new ResizeObserver(resize).observe(box);
+  const sizes = new ResizeObserver(resize);
+  sizes.observe(box);
 
   return {
     talk,
@@ -74,23 +77,34 @@ function createHalf(page, side, onTalk, onName) {
       box.scrollTop = read * box.scrollHeight;
     },
     /** ready: both sides have a language, so that people can talk. */
-    draw(language, latest, prompt = latest ? undefined : "prompt", ready) {
+    draw(language, latest, prompt = latest ? undefined : "prompt", ready, before) {
       talk.hidden = !ready;
+      // Dots or a sign below earlier sentences take room from them.
+      const note = box.querySelector(".note");
+      if (note) sizes.observe(note);
       if (!language) return; // choose.js covers this half
+      // Crossed out before there was a translation: nothing is left to show.
+      if (latest?.crossedOut && !wordsFor(side, latest)) prompt ??= "prompt";
       const turn = prompt ? undefined : latest;
-      const text = turn ? wordsFor(side, turn) : say(language, prompt);
+      const turns = turn ? [...(side === turn.side ? [] : before), turn].filter((turn) => wordsFor(side, turn)) : [];
+      const text = turn ? turns.map((turn) => wordsFor(side, turn)).join("\n") : say(language, prompt);
       const next = JSON.stringify([language, turn?.id, text]);
-      if (next === shown) return;
+      if (next === shown) {
+        if (turn) crossSentences(words, turns, turn);
+        return;
+      }
       shown = next;
       // Someone is still speaking: show their newest words.
-      const grew = turn && last.id === turn.id && last.text && text.startsWith(last.text);
+      const grew = turn?.side === side && last.id === turn.id && last.text && text.startsWith(last.text);
       last = {id: turn?.id, text};
       half.lang = language;
       half.dir = direction(language);
       name.textContent = say(language, "name");
       name.setAttribute("aria-description", say(language, "choose"));
       words.toggleAttribute("data-prompt", !turn);
-      words.textContent = text;
+      if (turn) drawSentences(words, turns.map((turn) => wordsFor(side, turn)), language);
+      else words.textContent = text;
+      if (turn) crossSentences(words, turns, turn);
       box.scrollTop = 0;
       resize();
       if (grew) box.scrollTop = box.scrollHeight;

@@ -4,6 +4,7 @@
 import {createAwake} from "./awake.js";
 import {createChooser} from "./choose.js";
 import {createConversation, sides} from "./conversation.js";
+import {createCrossing} from "./crossing.js";
 import {createIdle} from "./idle.js";
 import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
@@ -53,6 +54,11 @@ export const voice = createVoice();
 export const interpreting = createInterpreting({conversation, listening, voice, onChange: draw});
 const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side), onRetry: (side) => interpreting.retry(side)});
 
+const crossing = createCrossing(document, (turn) => {
+  conversation.crossOut(turn.id, !turn.crossedOut);
+  if (turn.crossedOut) voice.unlock(); // its translation may go on, and is then spoken
+});
+
 // Called when a side's talk button is pressed.
 function talk(side) {
   awake.hold(conversation.signal);
@@ -79,11 +85,16 @@ function draw() {
   const states = Object.fromEntries(sides.map((side) => [side, listening.of(side)]));
   for (const side of sides) if (conversation.languages[side]) buttons.draw(side, conversation.languages[side], states[side]);
   const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
-  view.draw(conversation, prompts);
+  const {latest, turns} = conversation;
+  const before = interpreting.unheard;
+  view.draw(conversation, prompts, turns.filter(({id}) => before.includes(id)));
   const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
   for (const side of sides) {
     if (conversation.languages[side]) marks.draw(side, conversation.languages[side], interpreting.of(side), {busy, covered: Boolean(prompts[side])});
   }
+  // Only once all its words are here, or they would come back by themselves.
+  const settled = sides.every((side) => ["idle", "failed"].includes(states[side].state));
+  crossing.draw(settled ? latest : undefined);
 }
 
 conversation.subscribe(draw);
