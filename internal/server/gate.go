@@ -67,6 +67,12 @@ func (s *server) gate(next http.Handler) http.Handler {
 			refuse(w, r, limited)
 			return
 		}
+		leave, ok := s.limits.enter(account)
+		if !ok {
+			refuse(w, r, busy)
+			return
+		}
+		defer leave()
 		next.ServeHTTP(w, r)
 	})
 }

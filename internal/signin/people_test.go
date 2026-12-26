@@ -421,9 +421,14 @@ func TestGuessing(t *testing.T) {
 		t.Errorf("it was logged %d times", n)
 	}
 	guest := h.as(p, friend)
-	guest.follow(link)
-	guest.wantPage("/auth/link", 429, "Please wait a minute")
-	b.wantAPI(200, "") // people with access notice nothing
+	guesser.follow("/join/" + strings.Repeat("A", 26))
+	guesser.wantPage("/auth/link", 429, "Please wait a minute")
+	// Nobody else notices, or a stranger could keep every invited person out.
+	b.wantAPI(200, "")
+	if status, to := guest.accept(guest.open(link)); status != 303 || to != "/" {
+		t.Errorf("during the guesses an invited person got %d, %s", status, to)
+	}
+	guest.wantAPI(200, "")
 }
 
 func TestLinksOpenedWithAnotherName(t *testing.T) {

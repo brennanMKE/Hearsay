@@ -5,12 +5,14 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"github.com/brennanMKE/Hearsay/internal/signin"
+	"github.com/brennanMKE/Hearsay/internal/speech"
 	"github.com/brennanMKE/Hearsay/web"
 )
 
@@ -156,5 +158,60 @@ func TestLimits(t *testing.T) {
 	d.state = signin.Allowed
 	if status, _ := ask(h, "usr_one"); status != 200 {
 		t.Errorf("after many strangers, an account got %d", status)
+	}
+}
+
+func TestOneAccountCannotTakeEverySlot(t *testing.T) {
+	started, finish := make(chan struct{}), make(chan struct{})
+	f := &fake{listen: func(context.Context, []byte, string) (speech.Heard, error) {
+		started <- struct{}{}
+		<-finish
+		return speech.Heard{Nothing: true}, nil
+	}}
+	h, err := New(Config{Interpreter: f, Files: web.Files, Hosts: []string{"hearsay.example.com"}, SignIn: door{signin.Allowed}, Log: slog.New(slog.DiscardHandler)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	listen := func(account string) *httptest.ResponseRecorder {
+		r := request("POST", "/api/listen?language=es", wav, "x")
+		r.Header.Set("Account", account)
+		return do(h, r)
+	}
+	answers := make(chan int, maxAtOnce)
+	fill := func(account string) {
+		for range maxForOne {
+			go func() { answers <- listen(account).Code }()
+		}
+		for range maxForOne {
+			select {
+			case <-started:
+			case status := <-answers:
+				t.Fatalf("%s got %d", account, status)
+			}
+		}
+	}
+	fill("usr_one")
+	go func() { answers <- listen("usr_one").Code }()
+	select {
+	case <-started:
+		t.Fatal("one account got more than its part")
+	case status := <-answers:
+		if status != 503 {
+			t.Errorf("one too many got %d", status)
+		}
+	}
+	fill("usr_two") // there is room for another account
+	close(finish)
+	for range 2 * maxForOne {
+		if status := <-answers; status != 200 {
+			t.Errorf("got %d", status)
+		}
+	}
+	go func() { answers <- listen("usr_one").Code }()
+	select {
+	case <-started: // the places are free again
+		<-answers
+	case status := <-answers:
+		t.Errorf("afterwards the account got %d", status)
 	}
 }

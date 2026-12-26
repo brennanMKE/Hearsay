@@ -65,15 +65,15 @@ func (g *Guard) given(w http.ResponseWriter, r *http.Request, p person) (code st
 		g.dead(w, r, p)
 		return "", l, false
 	}
-	if !g.wrong.allow() {
-		w.Header().Set("Retry-After", "60")
-		g.show(w, r, tooMany, view{})
-		return "", l, false
-	}
 	switch l, err = g.people.Find(cookie.Value); {
 	case errors.Is(err, accounts.ErrNoLink):
+		if !g.wrong.allow() {
+			w.Header().Set("Retry-After", "60")
+			g.show(w, r, tooMany, view{})
+			return "", l, false
+		}
 		if g.wrong.count() && seldom(&g.saidWrong) {
-			g.log.Warn("too many wrong codes for setup links and invites: all of them wait")
+			g.log.Warn("too many wrong codes for setup links and invites: more of them have to wait")
 		}
 		g.dead(w, r, p)
 		return "", l, false
@@ -176,9 +176,9 @@ func (g *Guard) accept(w http.ResponseWriter, r *http.Request) {
 }
 
 // guesses limits wrong codes, from everybody together: behind a proxy, all
-// requests come from the same address. Nobody could guess one of 130 bits
-// anyway. While too many wrong ones arrive, the right ones wait too, but people
-// who have access notice nothing.
+// requests come from the same address. The right ones never wait, or a stranger
+// could keep every invited person out. That helps nobody to guess: a code has
+// 130 random bits.
 type guesses struct {
 	mu   sync.Mutex
 	used float64 // of maxWrong

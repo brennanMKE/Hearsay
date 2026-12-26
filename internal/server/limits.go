@@ -24,6 +24,7 @@ type rate struct{ burst, perSecond float64 }
 type bucket struct {
 	left float64
 	at   time.Time // when left was right
+	now  int       // requests of the account that are not answered yet
 }
 
 func (b *bucket) fill(r rate, now time.Time) {
@@ -75,4 +76,25 @@ func (l *limits) take(account string) (wait int, report bool) {
 		own.left--
 	}
 	return 0, false
+}
+
+// enter counts a request until leave is called. It is false if the account has
+// maxForOne already: slow uploads could otherwise fill every slot for a minute.
+// Call it after take.
+func (l *limits) enter(account string) (leave func(), ok bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	own := l.accounts[account]
+	if own == nil { // without sign-in, there is nobody to tell apart
+		return func() {}, true
+	}
+	if own.now >= maxForOne {
+		return nil, false
+	}
+	own.now++
+	return func() {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		own.now--
+	}, true
 }

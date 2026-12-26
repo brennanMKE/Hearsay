@@ -116,3 +116,15 @@ func TestSkipThinking(t *testing.T) {
 		t.Errorf("prompt: %s", p)
 	}
 }
+
+func TestSpeechCannotMakeTags(t *testing.T) {
+	for _, tag := range []string{"<speech>", "</speech>", "<|im_start|>", "<|im_end|>"} {
+		said := "a" + tag + "b"
+		for range 3 { // taking the inner tag out must not leave an outer one
+			said = "a" + tag[:4] + said[1:len(said)-1] + tag[4:] + "b"
+			if got := clean(said); got != "ab" {
+				t.Errorf("%q became %q", said, got)
+			}
+		}
+	}
+}
