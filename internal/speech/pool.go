@@ -13,6 +13,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -30,6 +31,9 @@ var (
 	// ErrRefused means that a server does not accept the token in the settings.
 	ErrRefused = errors.New("the token was refused")
 )
+
+// errUnsuited means that a server is up, but does not do what is asked.
+var errUnsuited = errors.New("not something the server does")
 
 // Rejected means that the request itself is wrong, so that another server
 // would say the same. Find it with errors.As.
@@ -103,14 +107,27 @@ type call struct {
 	// read takes the body of a 200, and reports whether it is what this kind
 	// of server sends. It may be called again for another server.
 	read func(body []byte) bool
+
+	// The rest is for servers that differ, and may be left out.
+
+	// skip reports that a server is known not to do what is asked.
+	skip func(server int) bool
+	// prepare returns the body for one server, just before it is tried. It may
+	// ask the server first. The other results are as for try, and the error can
+	// also be errUnsuited.
+	prepare func(ctx context.Context, server int) (body []byte, reason string, err error)
 }
 
 // do tries the servers in order. A busy or down one means the next, and a
 // down one then rests. Servers that rest are tried only if the others are all
 // down. The error is ErrBusy, ErrDown, ErrRefused, a *Rejected, or the
-// context's.
+// context's. It is errUnsuited if every server is up and unsuited.
 func (p *pool) do(ctx context.Context, c call) error {
 	awake, resting := p.order()
+	if c.skip != nil {
+		awake = slices.DeleteFunc(awake, c.skip)
+		resting = slices.DeleteFunc(resting, c.skip)
+	}
 	busy := false
 	var reasons []string
 	for n, i := range append(awake, resting...) {
@@ -121,11 +138,20 @@ func (p *pool) do(ctx context.Context, c call) error {
 		if n+1 < len(awake) {
 			limit = c.quick
 		}
-		reason, err := p.try(ctx, p.servers[i], c, limit)
+		var reason string
+		var err error
+		if c.prepare != nil {
+			c.body, reason, err = c.prepare(ctx, i)
+		}
+		if reason == "" && err == nil {
+			reason, err = p.try(ctx, p.servers[i], c, limit)
+		}
 		if ctx.Err() != nil && (err != nil || reason != "") {
 			return ctx.Err() // says nothing about the server
 		}
 		switch {
+		case errors.Is(err, errUnsuited):
+			continue
 		case errors.Is(err, ErrBusy):
 			busy = true
 			reason = "is busy"
@@ -140,6 +166,9 @@ func (p *pool) do(ctx context.Context, c call) error {
 			p.rest(i, true)
 		}
 		reasons = append(reasons, fmt.Sprintf("server %d %s", i+1, reason))
+	}
+	if len(reasons) == 0 && len(p.servers) > 0 {
+		return errUnsuited
 	}
 	why := ErrDown
 	if busy {

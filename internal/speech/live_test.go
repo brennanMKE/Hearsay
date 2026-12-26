@@ -16,17 +16,7 @@ import (
 // TestLiveEarshot asks the servers in the settings, one request at a time. It
 // runs only with HEARSAY_LIVE=1, on a Mac, whose built-in voices make the clips.
 func TestLiveEarshot(t *testing.T) {
-	if os.Getenv("HEARSAY_LIVE") == "" {
-		t.Skip("set HEARSAY_LIVE=1 to ask the real servers")
-	}
-	path, err := settings.Path()
-	if err != nil {
-		t.Skip("there is no place for settings")
-	}
-	s, err := settings.Load(path)
-	if err != nil {
-		t.Skip("the settings can't be loaded")
-	}
+	s := liveSettings(t)
 	if _, err := exec.LookPath("say"); err != nil {
 		t.Skip("there is no say command to make clips with")
 	}
@@ -65,6 +55,83 @@ func TestLiveEarshot(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestLiveMouthpiece speaks made-up sentences, one request at a time, and has
+// Earshot listen to them. It plays no sound, and runs only with HEARSAY_LIVE=1.
+func TestLiveMouthpiece(t *testing.T) {
+	s := liveSettings(t)
+	m := NewMouthpiece(s.Mouthpiece)
+	began := time.Now()
+	languages, err := m.Languages(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%.2f s to learn of %d languages", time.Since(began).Seconds(), len(languages))
+
+	const spanish = "Buenos días. ¿Dónde está la estación de tren?"
+	type liveCase struct {
+		name           string
+		m              *Mouthpiece
+		language, text string
+		word           string // that Earshot must hear
+	}
+	cases := []liveCase{
+		{"Spanish", m, "es", spanish, "estación"},
+		{"Korean", m, "ko", "안녕하세요. 기차역이 어디에 있어요?", "안녕하세요"},
+		{"Arabic", m, "ar", "صباح الخير. أين تقع محطة القطار؟", "محطة"},
+		{"Chinese", m, "zh", "你好。请问火车站在哪里？", "火车站"},
+	}
+	if last := len(s.Mouthpiece) - 1; last > 0 {
+		alone := NewMouthpiece(s.Mouthpiece[last:])
+		long := strings.Repeat("Buenos días, busco la estación de tren, ", 7) + "gracias."
+		cases = append(cases,
+			liveCase{"last server alone", alone, "es", spanish, "estación"},
+			liveCase{"last server alone, long", alone, "es", long, "estación"})
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			pieces := Sentences(c.text, c.language)
+			if len(pieces) != 1 {
+				t.Fatalf("got %d pieces", len(pieces))
+			}
+			began := time.Now()
+			spoken, err := c.m.Speak(t.Context(), pieces[0], c.language, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("%.2f s to speak %d characters: %d bytes of %s", time.Since(began).Seconds(), len([]rune(pieces[0])), len(spoken.Sound), spoken.Type)
+			began = time.Now()
+			heard, err := NewEarshot(s.Earshot).Listen(t.Context(), spoken.Sound, c.language)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("%.2f s to hear it", time.Since(began).Seconds())
+			if !strings.Contains(strings.ToLower(heard.Text), c.word) {
+				t.Errorf("heard %+v", heard) // only ever a made-up sentence
+			}
+		})
+	}
+
+	if got, err := m.Speak(t.Context(), "Hello.", "xx", ""); err != nil || !got.NoVoice {
+		t.Errorf("a language that does not exist: got %+v, %v", got, err)
+	}
+}
+
+func liveSettings(t *testing.T) settings.Settings {
+	t.Helper()
+	if os.Getenv("HEARSAY_LIVE") == "" {
+		t.Skip("set HEARSAY_LIVE=1 to ask the real servers")
+	}
+	path, err := settings.Path()
+	if err != nil {
+		t.Skip("there is no place for settings")
+	}
+	s, err := settings.Load(path)
+	if err != nil {
+		t.Skip("the settings can't be loaded")
+	}
+	return s
 }
 
 // synthetic returns a WAV clip of a voice that comes with macOS. It plays no
