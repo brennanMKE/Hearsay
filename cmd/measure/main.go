@@ -27,6 +27,9 @@ type sentence struct {
 	Earlier              []translate.Turn
 	// Keep lists what must survive; any one spelling in each group will do.
 	Keep [][]string
+	// Avoid lists words that would offend or are too familiar here, or too
+	// stiff when someone talks to a child or a friend.
+	Avoid []string
 }
 
 // heldBack marks sentences that nothing may be tuned on. They are counted
@@ -57,6 +60,43 @@ func contains(text, s string) bool {
 			return true
 		}
 		text = text[i+utf8.RuneLen(first):]
+	}
+}
+
+// offending returns the words from avoid that are in text.
+func offending(text, to string, avoid []string) []string {
+	var out []string
+	for _, w := range avoid {
+		if hasWord(text, w, to) {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// hasWord finds whole words, so German "du" is not found in "durch". Korean
+// and Chinese attach other words directly, so there any match counts.
+func hasWord(text, word, lang string) bool {
+	if lang == "ko" || lang == "zh" {
+		return strings.Contains(text, word)
+	}
+	// A capital matters: German "Sie" is a polite "you", but "sie" is "she".
+	if word == strings.ToLower(word) {
+		text = strings.ToLower(text)
+	}
+	inWord := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsMark(r) }
+	for i := 0; ; {
+		j := strings.Index(text[i:], word)
+		if j < 0 {
+			return false
+		}
+		start, end := i+j, i+j+len(word)
+		before, _ := utf8.DecodeLastRuneInString(text[:start])
+		after, _ := utf8.DecodeRuneInString(text[end:])
+		if !inWord(before) && !inWord(after) {
+			return true
+		}
+		i = end
 	}
 }
 
@@ -124,7 +164,9 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 	fmt.Println("| Sentence | Median s | Said | Translation | Check |\n|---|---|---|---|---|")
 
 	var all []time.Duration
-	flagged, held, heldFlagged := 0, 0, 0
+	flagged := 0
+	var groups []string // names of held-back sentences, in order
+	held, heldFlagged := map[string]int{}, map[string]int{}
 	for _, c := range list {
 		var times []time.Duration
 		var texts, notes []string
@@ -138,6 +180,9 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 			texts = append(texts, out.Text)
 			for _, m := range missing(out.Text, c.Keep) {
 				notes = append(notes, "missing "+m)
+			}
+			for _, w := range offending(out.Text, c.To, c.Avoid) {
+				notes = append(notes, "avoid "+w)
 			}
 			for _, m := range out.MissingTimes {
 				notes = append(notes, "time "+m+" not found")
@@ -154,9 +199,12 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 		slices.Sort(notes)
 		texts, notes = slices.Compact(texts), slices.Compact(notes)
 		if strings.Contains(c.Name, heldBack) {
-			held++
+			if held[c.Name] == 0 {
+				groups = append(groups, c.Name)
+			}
+			held[c.Name]++
 			if len(notes) > 0 {
-				heldFlagged++
+				heldFlagged[c.Name]++
 			}
 		}
 		if len(notes) > 0 {
@@ -167,8 +215,10 @@ func run(url, model, extra string, skip, claude, plain bool, pause time.Duration
 	}
 	fmt.Printf("\n%d requests answered: median %.2f s, 90%% within %.2f s, slowest %.2f s. %d of %d sentences flagged.\n",
 		len(all), at(all, 0.5).Seconds(), at(all, 0.9).Seconds(), at(all, 1).Seconds(), flagged, len(list))
-	fmt.Printf("Of those, %d of %d sentences held back from tuning were flagged.\n", heldFlagged, held)
-	fmt.Println("The checks only catch missing words. A person who speaks the language has to judge the rest.")
+	for _, g := range groups {
+		fmt.Printf("Of those, %d of %d sentences named %q were flagged.\n", heldFlagged[g], held[g], g)
+	}
+	fmt.Println("The checks only catch missing words and words known to be wrong. A person who speaks the language has to judge the rest.")
 	return nil
 }
 
