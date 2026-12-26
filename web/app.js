@@ -8,6 +8,7 @@ import {createIdle} from "./idle.js";
 import {createListening} from "./listening.js";
 import {firstPair, keepPair} from "./pair.js";
 import {createTalkButtons, promptFor} from "./talk.js";
+import {createTextSize} from "./textsize.js";
 import {createTurning} from "./turn.js";
 import {createView} from "./view.js";
 
@@ -29,6 +30,7 @@ const view = createView(document, {
   onName: (side) => chooser.change(side),
 });
 const chooser = createChooser(document, conversation);
+createTextSize(document, conversation, view.enlarge);
 createTurning(document, conversation);
 
 const idle = createIdle(idleTime, () => conversation.empty());

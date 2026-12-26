@@ -1,4 +1,4 @@
-// Turning the top half around (0026).
+// Turning the top half around (0026), and larger text on one half (0032).
 
 import assert from "node:assert/strict";
 import {said} from "../said.mjs";
@@ -13,7 +13,9 @@ const pairs = {"es-en": {top: "es", bottom: "en"}, "ar-en": {top: "ar", bottom: 
 const part = (page, side, name) => page.locator(`.half[data-side=${side}] .${name}`);
 const turn = (page) => page.locator(".turn");
 const list = (page, side) => page.locator(`.choice[data-side=${side}] .choices`);
+const words = (page, side) => part(page, side, "words").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 const calmly = (page) => page.waitForTimeout(450); // as in choose.mjs
+const twice = (page) => page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
 const box = async (locator) => {
   const {x, y, width, height} = await locator.boundingBox();
   return {left: x, top: y, right: x + width, bottom: y + height, x: x + width / 2, y: y + height / 2};
@@ -45,7 +47,7 @@ for (const [pairName, pair] of Object.entries(pairs)) {
       await shot(page, `${file}-short`);
 
       // All of it turned, and only it. Its own word on the strip turns too.
-      for (const name of ["name", "talk", "words"]) {
+      for (const name of ["name", "size", "talk", "words"]) {
         assert.equal(await upsideDown(part(page, "top", name)), true, `${name} did not turn`);
         assert.equal(await upsideDown(part(page, "bottom", name)), false, `the bottom ${name} turned`);
       }
@@ -57,6 +59,29 @@ for (const [pairName, pair] of Object.entries(pairs)) {
       const top = await box(part(page, "top", "talk")), bottom = await box(part(page, "bottom", "talk"));
       assert.ok(Math.abs(top.x - (width - bottom.x)) < 2 && Math.abs(top.y - (height - bottom.y)) < 2, "the talk buttons are not opposite each other");
       assert.ok(top.bottom <= (await box(part(page, "top", "speech"))).top, "the talk button is not at the outer edge");
+    };
+
+    cases[`the largest text, ${pairName}, ${phoneName} phone`] = async ({open, say, shot}) => {
+      const page = await open({...viewport, pair});
+      for (const browserText of ["usual", "twice"]) {
+        if (browserText === "twice") await twice(page);
+        for (const length of ["short", "long"]) {
+          const file = `largest-${pairName}-${phoneName}-${browserText}-${length}`;
+          await say(page, "top", said[pair.top][length], said.en[length]);
+          for (const side of ["top", "bottom"]) for (let i = 0; i < 2; i++) await part(page, side, "size").click();
+          await checkLayout(page);
+          await shot(page, file);
+          for (const side of ["top", "bottom"]) {
+            const lines = await part(page, side, "speech").evaluate((e) => e.scrollHeight <= e.clientHeight ? 2 : e.clientHeight / parseFloat(getComputedStyle(e.firstElementChild).lineHeight));
+            assert.ok(lines >= 1.98, `only ${lines.toFixed(2)} lines show, ${file}`);
+          }
+          await turn(page).click();
+          await checkLayout(page);
+          await shot(page, `${file}-turned`);
+          await turn(page).click();
+          for (const side of ["top", "bottom"]) await part(page, side, "size").click();
+        }
+      }
     };
   }
 }
@@ -108,8 +133,29 @@ Object.assign(cases, {
       return e.hasAttribute("data-above") && !e.hasAttribute("data-below");
     });
 
+    // At the largest text the list scrolls, and still starts at the language in use.
     const name = part(page, "top", "name").locator("button");
-    // The list, and the question before words are lost.
+    for (let i = 0; i < 2; i++) await part(page, "top", "size").click();
+    await name.click();
+    assert.equal(await upsideDown(list(page, "top")), true);
+    const inSight = () => list(page, "top").evaluate((e) => {
+      const outer = e.getBoundingClientRect(), {top, bottom} = document.activeElement.getBoundingClientRect();
+      return top >= outer.top - 1 && bottom <= outer.bottom + 1;
+    });
+    const focused = () => page.evaluate(() => document.activeElement.textContent);
+    assert.equal(await list(page, "top").evaluate((e) => e.scrollHeight > e.clientHeight), true);
+    assert.equal(await focused(), "Español");
+    assert.equal(await inSight(), true, "the language in use is out of sight");
+    await shot(page, "turned-list-largest");
+    await list(page, "top").locator("button").last().focus();
+    assert.equal(await inSight(), true, "the last name in focus is out of sight");
+    await calmly(page);
+    await page.keyboard.press("Escape");
+    assert.equal(await name.evaluate((e) => e === document.activeElement), true);
+    await calmly(page);
+
+    // The usual size, and the question before words are lost.
+    await part(page, "top", "size").click();
     await name.click();
     await shot(page, "turned-list");
     const cross = await box(page.locator(".choice[data-side=top] .round"));
@@ -138,12 +184,71 @@ Object.assign(cases, {
     assert.ok(await at() < first - 10);
   },
 
+  async "larger text on one half only, in steps and back"({open, say, shot}) {
+    const page = await open({...small, pair: pairs["ar-en"]});
+    const label = (side) => part(page, side, "size").getAttribute("aria-label");
+    const dots = (side) => part(page, side, "size").locator("[data-on]").count();
+    assert.deepEqual([await label("top"), await label("bottom")], ["حجم النص 1/3", "Text size 1/3"]);
+    assert.equal(await part(page, "top", "size").textContent(), "عع");
+    for (const sentence of ["short", "long"]) {
+      await say(page, "top", said.ar[sentence], said.en[sentence]);
+      const top = await words(page, "top"), first = await words(page, "bottom");
+      await part(page, "bottom", "size").click();
+      const second = await words(page, "bottom");
+      await part(page, "bottom", "size").click();
+      const third = await words(page, "bottom");
+      // A short sentence can reach the size at which its longest word is as wide as the half.
+      assert.ok(first < second && (second < third || (sentence === "short" && second === third)), `${sentence}: ${first}, ${second}, ${third}`);
+      assert.equal(await words(page, "top"), top, "the other half changed");
+      assert.deepEqual([await label("top"), await label("bottom")], ["حجم النص 1/3", "Text size 3/3"]);
+      assert.deepEqual([await dots("top"), await dots("bottom")], [1, 3]);
+      await shot(page, `one-half-larger-${sentence}`);
+      await part(page, "bottom", "size").click();
+      assert.equal(await words(page, "bottom"), first, "it does not go back");
+    }
+  },
+
+  async "larger text keeps the place, and stays for the next sentence"({open, say}) {
+    const page = await open({...small});
+    await say(page, "top", said.es.long, said.en.long);
+    const speech = part(page, "bottom", "speech");
+    const at = () => speech.evaluate((e) => e.scrollTop / e.scrollHeight);
+    await speech.evaluate((e) => { e.scrollTop = e.scrollHeight / 3; });
+    const before = await at();
+    await part(page, "bottom", "size").click();
+    assert.ok(Math.abs(await at() - before) < .02, "it lost the place");
+    await say(page, "top", said.es.long, `${said.en.long} ${said.en.answer}`);
+    assert.equal(await words(page, "bottom"), Math.floor(24 * 1.35));
+    assert.equal(await at(), 0);
+  },
+
+  async "a long word stays whole in the largest text"({open, say}) {
+    const page = await open({...small});
+    await say(page, "bottom", said.en.longWord, said.es.short);
+    for (let i = 0; i < 2; i++) await part(page, "bottom", "size").click();
+    await checkLayout(page);
+  },
+
+  async "the size of the text is forgotten with the conversation"({open, say}) {
+    const page = await open({...small});
+    const label = () => part(page, "bottom", "size").getAttribute("aria-label");
+    const usual = await words(page, "bottom");
+    await part(page, "bottom", "size").click();
+    await say(page, "top", said.es.short, said.en.short);
+    assert.equal(await label(), "Text size 2/3");
+    await turn(page).click();
+    await page.locator(".clear").click();
+    assert.equal(await label(), "Text size 1/3");
+    assert.equal(await words(page, "bottom"), usual);
+    assert.equal(await upsideDown(part(page, "top", "talk")), true, "clearing also turned it back");
+  },
+
   async "the small symbols stay secondary to the talk button"({open, say, shot}) {
     const page = await open({...small});
     await say(page, "top", said.es.short, said.en.short);
     const area = (locator) => locator.evaluate((e) => e.offsetWidth * e.offsetHeight);
     const talk = await area(part(page, "bottom", "talk"));
-    for (const other of [turn(page)]) assert.ok(await area(other) * 3 < talk);
+    for (const other of [part(page, "bottom", "size"), turn(page)]) assert.ok(await area(other) * 3 < talk);
     // The third column of the bar is free, for two symbols of 44 px.
     const free = await part(page, "bottom", "bar").evaluate((e) => e.getBoundingClientRect().right - e.querySelector(".talk").getBoundingClientRect().right);
     assert.ok(free >= 8 + 2 * 44, `${free} px are free`);

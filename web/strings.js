@@ -3,7 +3,8 @@
 //
 // These three languages are stand-ins until the first pair is chosen (0005).
 // checked: whether somebody who speaks the language has read its text. So far
-// nobody has. To add a language, add it here with every message.
+// nobody has. To add a language, add it here with every message. letter is one
+// that its readers know well: it is the symbol for the size of the text.
 
 const written = {
   en: {
@@ -13,7 +14,7 @@ const written = {
       choose: "Choose your language", other: "The other person chooses their language", loses: "This clears the conversation",
       back: "Back", retry: "Try again", failed: "The languages did not load",
       wait: "Wait…", speakNow: "Speak now", finish: "Finish",
-      turn: "Turn the top half around",
+      letter: "A", size: "Text size", turn: "Turn the top half around",
     },
   },
   es: {
@@ -23,7 +24,7 @@ const written = {
       choose: "Elija su idioma", other: "La otra persona elige su idioma", loses: "Se borrará la conversación",
       back: "Volver", retry: "Intentar de nuevo", failed: "No se pudieron cargar los idiomas",
       wait: "Espere…", speakNow: "Hable ahora", finish: "Terminar",
-      turn: "Girar la mitad de arriba",
+      letter: "A", size: "Tamaño del texto", turn: "Girar la mitad de arriba",
     },
   },
   ar: {
@@ -33,7 +34,7 @@ const written = {
       choose: "اختر لغتك", other: "يختار الشخص الآخر لغته", loses: "سيتم مسح المحادثة",
       back: "رجوع", retry: "حاول مرة أخرى", failed: "تعذّر تحميل اللغات",
       wait: "انتظر…", speakNow: "تكلّم الآن", finish: "إنهاء",
-      turn: "أدر النصف العلوي",
+      letter: "ع", size: "حجم النص", turn: "أدر النصف العلوي",
     },
   },
 };
