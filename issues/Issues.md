@@ -240,7 +240,13 @@ export GOWORK=off   # the parent folder's go.work does not list Hearsay
 gofmt -l . && go vet ./... && go test -race -count=1 ./...
 ```
 
-`gofmt -l` must print nothing. Page issues also need the page tests, once 0023 adds them. A fake microphone or a simulator is not a real phone: say which was used.
+`gofmt -l` must print nothing. Page issues also need the page tests:
+
+```bash
+scripts/test-page.sh                 # -only <words in a name>, -shots <folder> for screenshots
+```
+
+They run in headless Chromium and WebKit, with stand-in servers and no sound or microphone prompt. They use a Playwright that is already installed, such as the one `npx playwright` leaves, or the `playwright-core` folder in `PLAYWRIGHT_CORE`. Read the output: both browsers must be listed. Add a case to a file in `scripts/page/cases/`, or a new file there. A fake microphone or a simulator is not a real phone: say which was used.
 
 ### When the subagent can't finish
 
