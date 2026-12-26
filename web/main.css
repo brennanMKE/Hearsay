@@ -59,7 +59,7 @@
   .seam { grid-template-columns: minmax(88px, 1fr) auto minmax(56px, 1fr); }
   .seam .about { margin-left: 0; }
   .globe { margin-left: 44px; }
-  .seam .clear { gap: 6px; padding-inline: 11px; }
+  .seam .clear, .seam .invite { gap: 6px; padding-inline: 11px; }
 }
 /* A phone on its side. */
 @media (orientation: landscape) and (max-height: 500px) {

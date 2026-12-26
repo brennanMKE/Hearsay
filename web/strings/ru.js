@@ -7,6 +7,7 @@ export default {
     prompt: "Нажмите и говорите",
     speak: "Говорить",
     clear: "Стереть",
+    invite: "Позвать", // the button for an owner, to invite somebody
     choose: "Выберите свой язык",
     main: "Язык кнопок и сообщений",
     other: "Другой человек выбирает свой язык",

@@ -9,6 +9,7 @@ export default {
     prompt: "Tap and speak",
     speak: "Speak",
     clear: "Clear",
+    invite: "Invite", // the button for an owner, to let somebody else use Hearsay
     choose: "Choose your language",
     main: "Language for buttons and messages",
     other: "The other person chooses their language",

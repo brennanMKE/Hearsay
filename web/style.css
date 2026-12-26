@@ -168,7 +168,7 @@ main {
 .again[data-wanted] svg { width: 34px; height: 34px; }
 
 .seam { display: grid; grid-template-columns: minmax(98px, 1fr) auto minmax(56px, 1fr); align-items: center; background: linear-gradient(var(--top) 50%, var(--bottom) 50%); }
-.clear {
+.clear, .invite {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -183,7 +183,9 @@ main {
   font-size: min(1.0625rem, 5vw);
   font-weight: 600;
 }
-.clear svg { flex: none; width: 1.3em; height: 1.3em; }
+.invite { text-decoration: none; }
+.invite[hidden] { display: none; }
+.clear svg, .invite svg { flex: none; width: 1.3em; height: 1.3em; }
 
 /* How a person reads their half: the size of the text, in steps. The letter is
    from their own script. In px, because it is a symbol. */
@@ -303,7 +305,7 @@ button:active { transform: scale(.95); }
 :focus-visible { outline: 4px solid var(--ink, var(--on-pill)); outline-offset: 3px; }
 .size:focus-visible { outline-width: 3px; outline-offset: 0; }
 .speech:focus-visible { outline-offset: -4px; }
-.clear:focus-visible, .turn:focus-visible { outline-color: var(--on-pill); outline-offset: -7px; outline-width: 3px; }
+.clear:focus-visible, .invite:focus-visible, .turn:focus-visible { outline-color: var(--on-pill); outline-offset: -7px; outline-width: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
   button { transition: transform .1s; }
@@ -321,7 +323,7 @@ button:active { transform: scale(.95); }
 }
 @media (forced-colors: active) {
   .half[data-side=bottom] { border-top: 2px solid; }
-  .talk, .clear, .turn { border: 2px solid; }
+  .talk, .clear, .invite, .turn { border: 2px solid; }
   .note i { background: CanvasText; }
   .choices button[aria-current] { border-width: 5px; }
 }
@@ -340,7 +342,7 @@ button:active { transform: scale(.95); }
   .seam { background: linear-gradient(90deg, var(--top) 50%, var(--bottom) 50%); }
   .name { font-size: min(1.25rem, 3vw); }
   .seam { grid-template: minmax(100px, 1fr) auto minmax(56px, 1fr) / auto; justify-items: center; }
-  .clear { grid-area: 2 / 1; flex-direction: column; padding: 12px; }
+  .clear, .invite { grid-area: 2 / 1; flex-direction: column; padding: 12px; }
   .turn { grid-area: 3 / 1; place-self: end center; margin: 0 8px max(8px, env(safe-area-inset-bottom)); }
   [data-turned] .half[data-side=top] { padding: max(12px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)) max(12px, env(safe-area-inset-top)) var(--edge); }
 }

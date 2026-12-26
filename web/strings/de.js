@@ -7,6 +7,7 @@ export default {
     prompt: "Tippen und sprechen",
     speak: "Sprechen",
     clear: "Löschen",
+    invite: "Einladen", // the button for an owner, to invite somebody
     choose: "Wählen Sie Ihre Sprache",
     main: "Sprache der Tasten und Hinweise",
     other: "Die andere Person wählt ihre Sprache",

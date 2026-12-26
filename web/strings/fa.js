@@ -7,6 +7,7 @@ export default {
     prompt: "لمس کنید و صحبت کنید",
     speak: "صحبت کردن",
     clear: "پاک کردن",
+    invite: "دعوت", // the button for an owner, to invite somebody
     choose: "زبان خود را انتخاب کنید",
     main: "زبان دکمه‌ها و پیام‌ها",
     other: "نفر مقابل زبان خود را انتخاب می‌کند",

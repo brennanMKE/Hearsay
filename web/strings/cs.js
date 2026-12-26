@@ -7,6 +7,7 @@ export default {
     prompt: "Klepněte a mluvte",
     speak: "Mluvit",
     clear: "Smazat",
+    invite: "Pozvat", // the button for an owner, to invite somebody
     choose: "Vyberte svůj jazyk",
     main: "Jazyk tlačítek a zpráv",
     other: "Druhá osoba si vybírá jazyk",

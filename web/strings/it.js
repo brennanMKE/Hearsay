@@ -7,6 +7,7 @@ export default {
     prompt: "Tocchi e parli",
     speak: "Parla",
     clear: "Cancella",
+    invite: "Invita", // the button for an owner, to invite somebody
     choose: "Scelga la sua lingua",
     main: "Lingua dei pulsanti e dei messaggi",
     other: "L’altra persona sceglie la propria lingua",

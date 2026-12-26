@@ -7,6 +7,7 @@ export default {
     prompt: "اضغط وتكلّم",
     speak: "تكلّم",
     clear: "مسح",
+    invite: "دعوة", // the button for an owner, to invite somebody
     choose: "اختر لغتك",
     main: "لغة الأزرار والرسائل",
     other: "يختار الشخص الآخر لغته",

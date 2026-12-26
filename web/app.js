@@ -13,6 +13,7 @@ import {createListening} from "./listening.js";
 import {createMainLanguage, firstMain} from "./main.js";
 import {createMarks} from "./marks.js";
 import {createNotice} from "./notice.js";
+import {createInvite} from "./invite.js";
 import {accountsPage, translatedBy} from "./offers.js";
 import {firstPair, keepPair} from "./pair.js";
 import {problemsFor, waitsForAccount} from "./problems.js";
@@ -101,6 +102,7 @@ const notice = createNotice(document, conversation, {
   },
 });
 createMainLanguage(document, conversation, {onOpen: quiet});
+const invite = createInvite(document, conversation, accountsPage);
 
 // Something covers the stop buttons.
 function quiet() {
@@ -142,7 +144,8 @@ conversation.subscribe(chooser.draw);
 conversation.subscribe(() => keepPair(conversation.languages));
 conversation.subscribe(notice.draw);
 draw();
-chooser.start().then(notice.draw);
+conversation.subscribe(invite.draw);
+chooser.start().then(() => { notice.draw(); invite.draw(); });
 notice.draw();
 keepPair(conversation.languages);
 

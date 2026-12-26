@@ -7,6 +7,7 @@ export default {
     prompt: "टैप करें और बोलें",
     speak: "बोलें",
     clear: "मिटाएँ",
+    invite: "बुलाएँ", // the button for an owner, to invite somebody
     choose: "अपनी भाषा चुनें",
     main: "बटनों और संदेशों की भाषा",
     other: "दूसरा व्यक्ति अपनी भाषा चुन रहा है",

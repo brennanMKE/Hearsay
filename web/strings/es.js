@@ -6,6 +6,7 @@ export default {
     prompt: "Toque y hable",
     speak: "Hablar",
     clear: "Borrar",
+    invite: "Invitar", // the button for an owner, to invite somebody
     choose: "Elija su idioma",
     main: "Idioma de los botones y mensajes",
     other: "La otra persona elige su idioma",

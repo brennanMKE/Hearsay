@@ -2,7 +2,7 @@
 // tries again by itself, and signing in during a conversation.
 
 import assert from "node:assert/strict";
-import {say as text} from "../../../web/strings.js";
+import {languages, say as text} from "../../../web/strings.js";
 import {said} from "../said.mjs";
 import {silence} from "../standins.mjs";
 
@@ -439,6 +439,37 @@ export default {
       await say(page, "top", said.es.short, said.en.short);
       await page.locator(".about").click();
       assert.equal(await link.getAttribute("target"), "_blank");
+    }
+  },
+
+  async "problems: an owner has a button to invite, until there is a conversation"({open, say, shot}) {
+    for (const [phone, size] of Object.entries({small: {width: 320, height: 568}, usual: {width: 390, height: 844}, sideways: {width: 568, height: 320}})) {
+      for (const accounts of phone === "small" ? [undefined, "/accounts"] : ["/accounts"]) {
+        const page = await open({...size, prepare: (page) => page.route("**/api/languages", (route) => route.fulfill({
+          json: {languages: ["ar", "en", "es"].map((code) => ({code, voices: []})), voices_known: true, hosted: "none", accounts},
+        }))});
+        await page.waitForLoadState("networkidle");
+        const link = page.locator(".invite");
+        assert.equal(await link.isVisible(), Boolean(accounts), `${phone}, ${accounts}`);
+        if (!accounts) continue;
+        assert.equal(await link.getAttribute("href"), "/accounts");
+        for (const code of phone === "small" ? languages : ["en"]) {
+          if (phone === "small") {
+            await page.locator(".globe").click();
+            await page.waitForTimeout(450);
+            await page.locator(".main-language li button", {has: page.locator(`.own[lang=${code}]`)}).click();
+          }
+          assert.equal((await link.innerText()).trim(), text(code, "invite"));
+          const boxes = await page.locator(".seam > :is(a, button):visible").evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()));
+          for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+            assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${phone}, ${code}: buttons overlap`);
+          }
+        }
+        await shot(page, `invite-${phone}`);
+        if (phone !== "usual") continue;
+        await say(page, "top", said.es.short, said.en.short);
+        assert.equal(await link.isVisible(), false, "leaving would end the conversation");
+      }
     }
   },
 };

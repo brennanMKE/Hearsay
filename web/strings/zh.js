@@ -7,6 +7,7 @@ export default {
     prompt: "点一下再说话",
     speak: "说话",
     clear: "清除",
+    invite: "邀请", // the button for an owner, to invite somebody
     choose: "请选择您的语言",
     main: "按钮和提示的语言",
     other: "对方正在选择语言",
