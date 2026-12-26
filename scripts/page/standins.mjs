@@ -9,9 +9,9 @@ const json = (status, body) => ({status, type: "application/json", body: JSON.st
 /** An answer like that of a real speech server that fails, such as "busy". */
 export const failure = (status, code) => json(status, {error: {code, message: "stand-in"}});
 
-// A tenth of a second of silence, 24 kHz mono, 16 bits.
-function silence() {
-  const data = 4800, wav = Buffer.alloc(44 + data);
+/** Silence as a WAV file, 24 kHz mono, 16 bits. */
+export function silence(seconds = .1) {
+  const data = Math.round(seconds * 24000) * 2, wav = Buffer.alloc(44 + data);
   wav.write("RIFF", 0); wav.writeUInt32LE(36 + data, 4); wav.write("WAVEfmt ", 8);
   wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
   wav.writeUInt32LE(24000, 24); wav.writeUInt32LE(48000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);

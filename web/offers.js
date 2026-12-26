@@ -1,11 +1,25 @@
-// Asks the server which languages it has.
+// Asks the server which languages it has, and which of them it can speak.
 
 // The server answers within about a second. The rest is for a slow connection.
 const patience = 10_000;
+
+let voices; // by language; undefined until the voice servers have answered
 
 /** The codes of the languages on offer. Throws if there is no usable answer. */
 export async function offeredLanguages() {
   const answer = await fetch("api/languages", {signal: AbortSignal.timeout(patience)});
   if (!answer.ok) throw new Error("no languages");
-  return (await answer.json()).languages.map(({code}) => code);
+  const {languages, voices_known: known} = await answer.json();
+  if (known) voices = Object.fromEntries(languages.map(({code, voices}) => [code, voices]));
+  return languages.map(({code}) => code);
+}
+
+/**
+ * False if nothing can speak the language. If that is not known yet, it is true,
+ * because speaking may still work, and this asks again for the next time.
+ */
+export function mayHaveVoice(language) {
+  if (voices) return Boolean(voices[language]?.length);
+  offeredLanguages().catch(() => {});
+  return true;
 }

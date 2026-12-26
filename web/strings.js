@@ -13,6 +13,7 @@ const written = {
       choose: "Choose your language", other: "The other person chooses their language", loses: "This clears the conversation",
       back: "Back", retry: "Try again", failed: "The languages did not load",
       wait: "Wait…", speakNow: "Speak now", finish: "Finish",
+      translating: "Translating…", notTranslated: "Not translated", mayBeWrong: "This may be wrong", hearAgain: "Hear it again",
     },
   },
   es: {
@@ -22,6 +23,7 @@ const written = {
       choose: "Elija su idioma", other: "La otra persona elige su idioma", loses: "Se borrará la conversación",
       back: "Volver", retry: "Intentar de nuevo", failed: "No se pudieron cargar los idiomas",
       wait: "Espere…", speakNow: "Hable ahora", finish: "Terminar",
+      translating: "Traduciendo…", notTranslated: "No se tradujo", mayBeWrong: "Esto puede estar mal", hearAgain: "Escuchar de nuevo",
     },
   },
   ar: {
@@ -31,6 +33,7 @@ const written = {
       choose: "اختر لغتك", other: "يختار الشخص الآخر لغته", loses: "سيتم مسح المحادثة",
       back: "رجوع", retry: "حاول مرة أخرى", failed: "تعذّر تحميل اللغات",
       wait: "انتظر…", speakNow: "تكلّم الآن", finish: "إنهاء",
+      translating: "جارٍ الترجمة…", notTranslated: "لم تتم الترجمة", mayBeWrong: "قد يكون هذا خطأ", hearAgain: "استمع مرة أخرى",
     },
   },
 };

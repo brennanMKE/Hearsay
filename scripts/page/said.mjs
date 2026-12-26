@@ -10,6 +10,7 @@ export const said = {
   },
   en: {
     short: "Where is the pharmacy?",
+    more: "I need something for a cough.",
     answer: "It is across the street, next to the bank.",
     long: "Good afternoon. My sister has an appointment with the doctor on Thursday morning, but the nine o'clock bus no longer comes down our street and we would have to walk almost two kilometers with the little girl. Would it be possible to move the appointment to the afternoon, or perhaps to another day next week? We also need to know whether to bring the insurance papers and the prescriptions for the medicines she takes now, because we left some of them at my mother's house.",
     longWord: "Otorhinolaryngologist-recommended",
@@ -25,6 +26,8 @@ export const said = {
 export const translations = new Map([
   [said.es.short, said.en.short],
   [said.es.long, said.en.long],
+  [said.es.more, said.en.more],
+  [`${said.es.short} ${said.es.more}`, `${said.en.short} ${said.en.more}`],
   [said.ar.short, said.en.short],
   [said.en.answer, said.ar.answer],
 ]);

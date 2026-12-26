@@ -55,7 +55,7 @@ Steps 6 and 8 are left out, and the rest renumbered, if Safari has no `navigator
 
 These limits are proposals, not measurements.
 
-The page can do both: `keepMicrophoneOpen` in `web/app.js` is the choice. It is `false`, to close it, until this test is done. The page shows the stop square at the first sound that isn't zero, or after 1 second of zeros. It doesn't set the audio session yet.
+The page can do both: `keepMicrophoneOpen` in `web/app.js` is the choice. It is `false`, to close it, until this test is done. The page shows the stop square at the first sound that isn't zero, or after 1 second of zeros. It doesn't set the audio session yet. It plays everything on one audio element (`web/voice.js`), with a moment of silence at each tap on a talk button. A tap stops the voice before the microphone opens or closes, and with either choice the microphone is ignored while the voice plays and for 0.4 seconds after, which is `afterVoice` in `web/interpreting.js`.
 
 **If neither works,** or it asks for permission every time, don't choose from this table. Bring the result to Brennan.
 
