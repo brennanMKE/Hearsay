@@ -58,7 +58,7 @@ export const listening = createListening({
 });
 export const voice = createVoice();
 export const interpreting = createInterpreting({conversation, listening, voice, onChange: draw});
-const introduction = createIntroduction(document, conversation, interpreting);
+const guides = Object.fromEntries(sides.map((side) => [side, createIntroduction(document, side, conversation, interpreting)]));
 const marks = createMarks(document, {onReplay: (side) => interpreting.replay(side)});
 const trouble = createTrouble(document, {onRetry({what, side}) {
   if (what === "translation") return interpreting.retry(side);
@@ -93,7 +93,10 @@ const notice = createNotice(document, conversation, {
   accountsPage,
   // In the tap that accepts the notice. A phone that accepted it on an earlier
   // visit does not come by, so talk() unlocks sound too.
-  onAccept: () => voice.unlock(),
+  onAccept({asked}) {
+    voice.unlock();
+    if (!asked) guides.bottom.first();
+  },
   // The notice covers the stop buttons, so nothing may go on listening. If it
   // comes by itself, people have to agree again before any words are sent.
   onOpen: ({asked}) => {
@@ -116,7 +119,7 @@ function draw() {
   for (const side of sides) if (conversation.languages[side]) buttons.draw(side, main, states[side]);
   const busy = sides.some((side) => ["starting", "listening"].includes(states[side].state));
   // First, as it may stop the voice, and a message gives way to it.
-  introduction.draw(!busy && sides.every((side) => states[side].state !== "finishing"));
+  for (const side of sides) guides[side].draw(!busy && sides.every((side) => states[side].state !== "finishing"));
   const translations = Object.fromEntries(sides.map((side) => [side, interpreting.of(side)]));
   const prompts = Object.fromEntries(sides.map((side) => [side, promptFor(states[side])]));
   const {latest, turns} = conversation;
@@ -138,7 +141,7 @@ function draw() {
   for (const side of sides) {
     if (!conversation.languages[side]) continue;
     const hasWords = latest && !prompts[side] && (wordsFor(side, latest) || translations[side].state !== "idle" || (side !== latest.side && [...before, ...missedTurns[side].map(({turn}) => turn)].some(({translation}) => translation)));
-    const introducing = side === "top" && introduction.isOpen;
+    const introducing = guides[side].isOpen;
     trouble.draw(side, main, introducing ? null : problems[side], {alone: !hasWords, going: going || introducing, hasConversation: Boolean(latest) || states[side].canRetry});
     marks.draw(side, main, translations[side], {busy, covered: Boolean(prompts[side])});
   }

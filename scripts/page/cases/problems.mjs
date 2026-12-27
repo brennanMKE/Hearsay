@@ -396,7 +396,7 @@ export default {
       const page = await open({pair: {top: "ar", bottom: "en"}, width: 320, height: 568, ...more});
       await page.waitForLoadState("networkidle");
       if (turned) await page.locator(".turn").click();
-      const wave = page.locator(".wave"), list = page.locator(".introduction");
+      const wave = page.locator(".wave"), list = page.locator(".half[data-side=top] .introduction");
       for (const [what, state, wanted] of [["down", heard("down"), ["noListening", "moment"]], ["refused", heard("microphone_refused"), ["theyFix", "refused"]]]) {
         await put(page, state);
         if (largest) for (const side of ["top", "bottom"]) for (let i = 0; i < 2; i++) await half(page, side).locator(".size").click();

@@ -41,7 +41,10 @@ Hearsay calls all three from Go, so no token reaches the page. The microphone ne
 
 The replay button says a translation again, and every second time in a row the page plays it at 0.8 of the speed. A snail on the button shows that the next one is slower.
 
-Before a conversation, a wave button on the top half says the sentences of the notice in that person's language and shows them. Without a voice they are only shown. It never speaks by itself, and a tap to talk ends it.
+Before a conversation, each half has a button for a spoken guide in its own person's language (`web/introduce.js`). Both guides say how to talk: one or two sentences at a time, clearly, and in turns. They show the sentences too, and without a voice only that. A tap to talk ends them.
+
+- **The question mark on the bottom half** is for whoever uses the phone. That guide comes by itself once, right after the notice is accepted for the first time. On a phone that accepted it earlier, the button stands out until its first tap.
+- **The wave on the top half** is for the other person. It also says the sentences of the notice, and never speaks by itself.
 
 `cmd/hearsay` is the server. The page asks for each step on its own: `GET /api/languages`, and `POST /api/listen`, `/api/translate` and `/api/speak`. A translation comes with its `pieces`, and the page asks to speak them one at a time, ahead of the voice, so that there is no gap (`web/interpreting.js`). Failures are codes, and the page has the words for them (`web/problems.js`). It tries some of them again by itself first (`web/patience.js`). The page listens with a copy of Earshot's browser modules in `web/earshot/`, taken at a commit by `scripts/update-earshot.sh` and never edited. Issue 0014 lists the requests, answers and codes. `GET /healthz` answers `{"ok":true}` if the program itself works. It asks no other server, so a deployment can check it.
 

@@ -32,12 +32,13 @@ You need to speak it well, and to read English. It takes no programming.
 1. Open the page with the language on the bottom half, such as `/?languages=en-fr`. Choose it with the globe button too, for the buttons and messages. Read the notice, and then talk a little.
 2. Open the file of the language in [`web/strings/`](../web/strings) next to [`en.js`](../web/strings/en.js). Both have the same messages in the same order. The first lines say which form of address and which country were chosen.
 3. Do the same with `internal/signin/words_<code>.go` and `words_en.go`, if somebody will sign in in that language.
-4. Tap the wave button on the top half, with the language there, and listen to the voice.
+4. Tap the wave button on the top half, with the language there, and listen to the voice. Then have the language on the bottom half, and tap the question mark.
 
 Look at these first:
 
 - **The notice**, from `translates` to `computerVoice`. Does it say clearly that Hearsay saves nothing, that the words go or may go to a company that may keep them, that there are mistakes, and that nobody should rely on it in an emergency?
 - **The large words** `prompt`, `wait` and `speakNow`. Would your grandmother know what to do? Does `prompt` sound like one tap, and not like holding the button down?
+- **The guide**, from `howTap` to `howAgain`. It is spoken to people who have never used Hearsay. Does it sound natural and polite, and is it clear what to tap?
 - **`crossOut`, `crossedOut` and `undo`.** They mean drawing a line through a sentence that is wrong, not deleting it. `clear` empties the whole conversation.
 - **`allowInSafari` and `allowInChrome`.** Does a phone in your language use the same names?
 - **Address.** Is it polite to a stranger of any age, and right for a woman and a man?

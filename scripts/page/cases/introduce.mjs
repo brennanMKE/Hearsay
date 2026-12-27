@@ -1,4 +1,5 @@
-// The introduction for somebody who is handed the phone (0031).
+// The two spoken guides: for somebody who is handed the phone (0031), and for
+// whoever uses it (0049).
 
 import assert from "node:assert/strict";
 import {languages as written, say as text} from "../../../web/strings.js";
@@ -11,7 +12,8 @@ const small = {width: 320, height: 568};
 const phones = {small, usual: {width: 390, height: 844}, sideways: {width: 844, height: 390}, "small sideways": {width: 568, height: 320}};
 
 const wave = (page) => page.locator(".wave");
-const list = (page) => page.locator(".introduction");
+const list = (page, side = "top") => page.locator(`.half[data-side=${side}] .introduction`);
+const guide = (page) => page.locator(".guide");
 const talk = (page, side) => page.locator(`.half[data-side=${side}] .talk`);
 const words = (page) => page.locator(".half[data-side=top] .words");
 const asked = (servers) => servers.requests.filter(({name, path}) => name === "mouthpiece" && path !== "/v1/info").map(({json}) => json);
@@ -22,7 +24,10 @@ const until = async (done, what) => {
   }
   assert.fail(`waited too long for ${what}`);
 };
-const local = (language) => ["translates", "notSaved", "mistakes", "computerVoice"].map((message) => text(language, message));
+const talking = ["howTap", "howShort", "howClear", "howFinish", "howWait", "howAnswer"];
+const introduced = (...sent) => ["translates", "notSaved", ...sent, ...talking, "mistakes", "computerVoice"];
+const local = (language) => introduced().map((message) => text(language, message));
+const owners = (language) => [...talking, "howCheck", "howWave", "howAgain"].map((message) => text(language, message));
 const answered = (page) => page.waitForFunction(async () => (await import("/offers.js")).translatedBy() !== undefined);
 const calmly = (page) => page.waitForTimeout(450); // longer than a second tap by accident
 const sound = (seconds) => ({status: 200, type: "audio/wav", body: silence(seconds)});
@@ -49,8 +54,8 @@ const offers = (more, voices = ["female"]) => (page) => page.route("**/api/langu
 }));
 
 const cases = {
-  async "introduction: one tap says the notice in the top half's language, once"({open, servers, shot}) {
-    servers.mouthpiece = ({path}) => (path === "/v1/info" ? {status: 200, type: "application/json", body: JSON.stringify({language_voices: servers.voices, formats: ["wav"]})} : sound(.4));
+  async "introduction: one tap says the notice and how to talk in the top half's language, once"({open, servers, shot}) {
+    servers.mouthpiece = ({path}) => (path === "/v1/info" ? {status: 200, type: "application/json", body: JSON.stringify({language_voices: servers.voices, formats: ["wav"]})} : sound(.3));
     const page = await open({pair: {top: "ar", bottom: "en"}, before: watch});
     await answered(page);
     await page.waitForTimeout(300);
@@ -64,7 +69,7 @@ const cases = {
     assert.equal(await words(page).isVisible(), false);
     assert.equal(await wave(page).getAttribute("aria-label"), text("en", "finish"));
     await shot(page, "introduction-speaking");
-    await until(async () => await heard(page) === 4, "the last sentence");
+    await until(async () => await heard(page) === 10, "the last sentence");
     await until(async () => !await list(page).isVisible(), "the end");
     assert.deepEqual(asked(servers).map(({text, language}) => [text, language]), local("ar").map((text) => [text, "ar"]));
     assert.equal(await words(page).textContent(), prompt("ar"));
@@ -72,8 +77,8 @@ const cases = {
     // Again, from memory, also after a conversation.
     await page.evaluate(async () => (await import("/app.js")).conversation.empty());
     await wave(page).click();
-    await until(async () => await heard(page) === 8, "all of it again");
-    assert.equal(asked(servers).length, 4, "it asked for the sound again");
+    await until(async () => await heard(page) === 20, "all of it again");
+    assert.equal(asked(servers).length, 10, "it asked for the sound again");
     assert.equal(await page.evaluate(() => elements.size), 1, "it used more than one audio element");
   },
 
@@ -166,8 +171,8 @@ const cases = {
       await page.evaluate(async (top) => (await import("/app.js")).conversation.setLanguages({top, bottom: "en"}), language);
       texts.length = 0;
       await wave(page).click();
-      await until(() => texts.length === 5, "all five");
-      assert.deepEqual(texts, ["translates", "notSaved", "sentToAnthropic", "mistakes", "computerVoice"].map((message) => ({text: text(language, message), language})));
+      await until(() => texts.length === 11, "all of them");
+      assert.deepEqual(texts, introduced("sentToAnthropic").map((message) => ({text: text(language, message), language})));
     }
   },
 
@@ -186,11 +191,11 @@ const cases = {
 };
 
 for (const [name, viewport] of Object.entries(phones)) {
-  cases[`introduction: it fits a ${name} phone, both ways up, with the largest text`] = async ({open, shot}) => {
-    for (const top of ["ar", "es"]) {
+  for (const top of ["ar", "es"]) {
+    cases[`introduction: it fits a ${name} phone, both ways up, with the largest text, ${top}`] = async ({open, shot}) => {
       const page = await open({...viewport, pair: {top, bottom: "en"}, before: watch, prepare: offers({hosted: "anthropic"})});
       await answered(page);
-      await page.route("**/api/speak", (route) => route.fulfill({contentType: "audio/wav", body: silence(.5)}));
+      await page.route("**/api/speak", (route) => route.fulfill({contentType: "audio/wav", body: silence(.4)}));
       for (const larger of [false, true]) {
         if (larger) {
           await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
@@ -205,7 +210,7 @@ for (const [name, viewport] of Object.entries(phones)) {
         await shot(page, `${file}-before`);
         const from = await heard(page); // before the tap, or the first may already count
         await wave(page).click();
-        for (const i of [1, 2, 3, 4, 5]) {
+        for (let i = 1; i <= 11; i++) {
           let seen; // in the moment that it is spoken
           await until(async () => (seen = await inSight(page, i - 1, from + i)) !== undefined, `sentence ${i}`);
           assert.ok(seen, `sentence ${i} is spoken out of sight, ${file}`);
@@ -217,7 +222,117 @@ for (const [name, viewport] of Object.entries(phones)) {
         }
         await until(async () => !await list(page).isVisible(), "the end");
       }
+    };
+  }
+}
+
+Object.assign(cases, {
+  async "guide: it comes once, after the first notice, in the owner's language"({open, servers, shot}) {
+    servers.mouthpiece = ({path}) => (path === "/v1/info" ? {status: 200, type: "application/json", body: JSON.stringify({language_voices: servers.voices, formats: ["wav"]})} : sound(.3));
+    const page = await open({width: 320, height: 568, pair: {top: "ar", bottom: "es"}, before: watch, notice: true, locale: "es-MX"});
+    await page.locator(".accept").waitFor();
+    assert.deepEqual(asked(servers), [], "it speaks before the notice is accepted");
+    await calmly(page);
+    await page.locator(".accept").click();
+    await starts(page);
+    assert.deepEqual(await list(page, "bottom").locator("li").allTextContents(), owners("es"));
+    assert.equal(await page.locator(".half[data-side=bottom]").getAttribute("data-step"), "howTap");
+    await shot(page, "guide-first");
+    await until(async () => await heard(page) === 9, "the last sentence");
+    await until(async () => !await list(page, "bottom").isVisible(), "the end");
+    assert.deepEqual(asked(servers).map(({text, language}) => [text, language]), owners("es").map((text) => [text, "es"]));
+    assert.equal(await page.locator("[data-step]").count(), 0, "a button still stands out");
+
+    // Not by itself again, also if somebody opens the notice, but with a tap.
+    await page.locator(".about").click();
+    await calmly(page);
+    await page.locator(".accept").click();
+    await page.waitForTimeout(200);
+    assert.equal(await heard(page), 9);
+    await page.reload();
+    await answered(page);
+    assert.equal(await guide(page).getAttribute("data-new"), null);
+    await guide(page).click();
+    await starts(page);
+  },
+
+  async "guide: a phone from before it was there shows that it is new, and stays quiet"({open, servers, shot}) {
+    const page = await open({before: watch, prepare: offers()});
+    await answered(page);
+    servers.mouthpiece = () => sound(3);
+    await page.waitForTimeout(200);
+    assert.deepEqual([await heard(page), await guide(page).getAttribute("data-new")], [0, ""]);
+    await shot(page, "guide-new");
+    await page.getByRole("button", {name: text("en", "guide")}).click();
+    await starts(page);
+    assert.equal(await guide(page).getAttribute("data-new"), null);
+
+    // One guide at a time.
+    await wave(page).click();
+    await starts(page, 2);
+    assert.deepEqual([await list(page).isVisible(), await list(page, "bottom").isVisible()], [true, false]);
+    await calmly(page);
+    await guide(page).click();
+    await starts(page, 3);
+    assert.deepEqual([await list(page).isVisible(), await list(page, "bottom").isVisible()], [false, true]);
+    await talk(page, "bottom").click();
+    assert.deepEqual([await sounds(page), await list(page, "bottom").isVisible(), await guide(page).isVisible()], [false, false, false]);
+  },
+
+  async "guide: it is in the main language if neither person has that"({open}) {
+    const page = await open({before: watch, prepare: offers({}, [])});
+    await answered(page);
+    await page.evaluate(async () => (await import("/app.js")).conversation.setMain("ko"));
+    await guide(page).click();
+    assert.deepEqual(await list(page, "bottom").locator("li").allTextContents(), owners("ko"));
+    assert.equal(await list(page, "bottom").getAttribute("lang"), "ko");
+  },
+
+  async "guide: both can be read in every language, on a small phone"({open, shot}) {
+    for (const larger of [false, true]) {
+      const page = await open({...small, before: watch, prepare: offers({hosted: "anthropic"}, [])});
+      await answered(page);
+      if (larger) await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+      for (const [i, bottom] of written.entries()) {
+        const top = written[(i + 1) % written.length];
+        await page.evaluate(async ({top, bottom}) => {
+          const {conversation} = await import("/app.js");
+          conversation.setLanguages({top, bottom});
+          conversation.setMain(bottom);
+        }, {top, bottom});
+        await wave(page).click();
+        await guide(page).click();
+        for (const side of ["top", "bottom"]) {
+          assert.equal(await list(page, side).isVisible(), true);
+          const {wide, last} = await list(page, side).evaluate((e) => {
+            e.scrollTop = e.scrollHeight;
+            const at = e.lastElementChild.getBoundingClientRect(), box = e.getBoundingClientRect();
+            return {wide: e.scrollWidth > e.clientWidth || [...e.querySelectorAll("span")].some((s) => s.scrollWidth > s.clientWidth + 1), last: at.bottom <= box.bottom + 1};
+          });
+          assert.deepEqual({wide, last}, {wide: false, last: true}, `${side} ${top}-${bottom}, larger: ${larger}`);
+          await list(page, side).evaluate((e) => { e.scrollTop = 0; });
+        }
+        if (["de", "ar"].includes(bottom)) await shot(page, `guide-both-${bottom}${larger ? "-larger" : ""}`);
+      }
       await page.context().close();
+    }
+  },
+});
+
+for (const [name, viewport] of Object.entries(phones)) {
+  cases[`guide: each sentence is in sight while it is spoken, ${name} phone`] = async ({open, shot}) => {
+    const page = await open({...viewport, before: watch, prepare: offers()});
+    await answered(page);
+    await page.route("**/api/speak", (route) => route.fulfill({contentType: "audio/wav", body: silence(.4)}));
+    await checkLayout(page);
+    await guide(page).click();
+    for (let i = 1; i <= 9; i++) {
+      let seen;
+      await until(async () => (seen = await inSight(page, i - 1, i, "bottom")) !== undefined, `sentence ${i}`);
+      assert.ok(seen, `sentence ${i} is spoken out of sight`);
+      assert.equal(await page.locator(".wave").evaluate((e) => getComputedStyle(e).boxShadow !== "none"), i === 8, `the wave, sentence ${i}`);
+      if (i === 2) await checkLayout(page);
+      if (i === 1 || i === 8) await shot(page, `guide-${name.replace(" ", "-")}-${i}`);
     }
   };
 }
@@ -228,7 +343,7 @@ export default cases;
 async function checkWave(page) {
   const {box, others, width, height, cut} = await page.evaluate(() => {
     const box = (e) => e.getBoundingClientRect().toJSON();
-    const list = document.querySelector(".introduction");
+    const list = document.querySelector(".half[data-side=top] .introduction");
     return {
       box: box(document.querySelector(".wave")), width: innerWidth, height: innerHeight,
       others: ["talk", "name", "size", "speech"].map((name) => ({name, ...box(document.querySelector(`.half[data-side=top] .${name}`))})),
@@ -245,9 +360,9 @@ async function checkWave(page) {
  * Whether a sentence can be read, or at least its first line if it is too tall.
  * Undefined unless it is the one that is spoken now.
  */
-const inSight = (page, i, count) => page.evaluate(({i, count}) => {
+const inSight = (page, i, count, side = "top") => page.evaluate(({i, count, side}) => {
   if (globalThis.heard !== count) return undefined;
-  const list = document.querySelector(".introduction"), item = list.children[i];
+  const list = document.querySelector(`.half[data-side=${side}] .introduction`), item = list.children[i];
   const top = item.offsetTop - list.scrollTop;
   return top >= -1 && (top + item.offsetHeight <= list.clientHeight + 1 || top <= 1);
-}, {i, count});
+}, {i, count, side});

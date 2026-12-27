@@ -29,13 +29,16 @@ const cases = {
       const {interpreting} = await import("/app.js");
       return ["top", "bottom"].some((side) => interpreting.of(side).state === "speaking") === (state === "on");
     }, state), `the voice to be ${state}`);
-    const spoken = () => servers.requests.filter(({name, path}) => name === "mouthpiece" && path !== "/v1/info").map(({json}) => [json.language, json.text]);
+    let guided = 0; // sentences of the guide
+    const spoken = () => servers.requests.filter(({name, path}) => name === "mouthpiece" && path !== "/v1/info").map(({json}) => [json.language, json.text]).slice(guided);
     const usual = servers.mouthpiece;
     servers.mouthpiece = (request) => (request.path === "/v1/info" ? usual.call(servers, request) : {status: 200, type: "audio/wav", body: silence(3)});
 
     await page.locator(".accept").waitFor();
     await page.waitForTimeout(450); // longer than a second tap by accident
     await page.locator(".accept").click();
+    await half("bottom").locator(".introduction").waitFor(); // on the first visit
+    await until(() => spoken().length, "the guide");
     for (const [side, language] of [["top", "ar"], ["bottom", "en"]]) {
       assert.deepEqual([await half(side).locator(".words").getAttribute("lang"), await half(side).locator(".words").getAttribute("dir")], [language, direction(language)]);
     }
@@ -47,6 +50,11 @@ const cases = {
     servers.hears = {text: said.ar.short, language: "ar"};
     await button("top", "speak").click();
     await until(async () => await words("top") === said.ar.short, "the question");
+    // Somebody talks, so the guide is over, and nothing more of it is asked for.
+    assert.equal(await half("bottom").locator(".introduction").isVisible(), false);
+    const told = spoken();
+    assert.deepEqual(told, ["howTap", "howShort", "howClear", "howFinish", "howWait", "howAnswer"].slice(0, told.length).map((message) => ["en", text("en", message)]));
+    guided = told.length;
     await button("top", "finish").click();
     await button("bottom", "retry").waitFor();
     assert.equal(await half("bottom").locator(".problem").getAttribute("data-message"), "notTranslated");

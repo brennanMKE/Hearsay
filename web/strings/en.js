@@ -45,6 +45,17 @@ export default {
     maybeSent: "Your words may be sent to a company to be translated. It may keep them.",
     mistakes: "Hearsay makes mistakes. Check numbers, and do not rely on it in an emergency.",
     computerVoice: "The voice is a computer, not a person.",
+    // How to talk with Hearsay. It is spoken, so keep it short; see introduce.js.
+    guide: "How to use Hearsay",
+    howTap: "To talk, tap the microphone on your side.",
+    howShort: "Say only one or two sentences at a time.",
+    howClear: "Speak clearly and not too fast, close to the phone.",
+    howFinish: "When you are done, tap the square.",
+    howWait: "Then wait. The phone says it in the other language.",
+    howAnswer: "Now the other person answers in the same way. Take turns, one at a time.",
+    howCheck: "Read your words on the screen. If they are wrong, cross them out and say it again.",
+    howWave: "Is this new to the other person? Tap the waving hand. It explains this in their language.",
+    howAgain: "To hear this again, tap the question mark.",
     // What went wrong; see problems.js.
     notTranslated: "This was not translated. These are the original words.",
     nothingHeard: "I didn’t hear you. Tap and speak.",

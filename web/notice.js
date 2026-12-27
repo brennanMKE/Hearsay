@@ -44,7 +44,7 @@ export const noticeMessages = (by = "unknown") => ["translates", "notSaved", ...
  * @param {object} options
  * @param {() => string | undefined} options.translatedBy see offers.js
  * @param {() => string | undefined} options.accountsPage see offers.js
- * @param {() => void} options.onAccept runs directly inside the tap or key press
+ * @param {(why: {asked: boolean}) => void} options.onAccept runs directly inside the tap or key press
  *   on the button, every time, so it may start sound on an iPhone
  * @param {(why: {asked: boolean}) => void} options.onOpen the notice now covers
  *   the page. asked: somebody opened it, and it did not come by itself
@@ -164,7 +164,7 @@ export function createNotice(page, conversation, {translatedBy, accountsPage = (
   accept.addEventListener("click", (event) => {
     // A keyboard's click has no detail.
     if (event.detail > 0 && performance.now() - openedAt < doubleTap) return;
-    onAccept();
+    onAccept({asked});
     if (accepted !== "hosted") remember(accepted = accepts(by));
     dialog.close();
     // Closing gives the focus back, and after a tap a ring would only puzzle.
