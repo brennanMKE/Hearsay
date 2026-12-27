@@ -21,6 +21,7 @@ import {createTalkButtons, promptFor} from "./talk.js";
 import {createTextSize} from "./textsize.js";
 import {createTrouble} from "./trouble.js";
 import {createTurning} from "./turn.js";
+import {createUpdate} from "./update.js";
 import {createView} from "./view.js";
 import {createVoice} from "./voice.js";
 
@@ -161,8 +162,13 @@ chooser.start().then(() => { notice.draw(); invite.draw(); });
 notice.draw();
 keepPair(conversation.languages);
 
+// A new version waits while there is anything that loading the page would end.
+const update = createUpdate(document, {isFree: () => !conversation.latest
+  && sides.every((side) => listening.of(side).state === "idle" && !guides[side].isOpen)
+  && !document.querySelector("dialog[open], .choice:not([hidden])")});
+
 for (const use of ["pointerdown", "keydown", "input", "scroll"]) {
-  document.addEventListener(use, idle.used, {capture: true, passive: true});
+  for (const used of [idle.used, update.used]) document.addEventListener(use, used, {capture: true, passive: true});
 }
 // Timers may have stood still in the meantime.
 document.addEventListener("visibilitychange", idle.check);

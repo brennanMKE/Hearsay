@@ -2,6 +2,8 @@ package server
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"io/fs"
 	"net/http"
 	"path"
@@ -28,6 +30,30 @@ var fileTypes = map[string]string{
 	".m4a":         "audio/mp4",
 }
 
+// noVersion is in index.html where the version belongs.
+const noVersion = `<meta name="version" content="">`
+
+// versionOf is the same for the same page. It comes from the files that are
+// given out and not from the release, so that a change to the server alone does
+// not make every phone load the page again.
+func versionOf(files fs.FS) (string, error) {
+	hash := sha256.New()
+	err := fs.WalkDir(files, ".", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || fileTypes[path.Ext(name)] == "" {
+			return err
+		}
+		data, err := fs.ReadFile(files, name)
+		if err != nil {
+			return err
+		}
+		sum := sha256.Sum256(data)
+		hash.Write([]byte(name + "\x00"))
+		hash.Write(sum[:])
+		return nil
+	})
+	return hex.EncodeToString(hash.Sum(nil)[:8]), err
+}
+
 // file gives out one file. A folder is its index.html, and is never listed.
 func (s *server) file(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -52,6 +78,9 @@ func (s *server) file(w http.ResponseWriter, r *http.Request) {
 	if err != nil || kind == "" || strings.HasPrefix(path.Base(name), ".") {
 		failure(notFound).write(w)
 		return
+	}
+	if name == "index.html" {
+		data = bytes.Replace(data, []byte(noVersion), []byte(`<meta name="version" content="`+s.version+`">`), 1)
 	}
 	w.Header().Set("Content-Type", kind)
 	w.Header().Set("Cache-Control", "no-cache") // a new version shows at once

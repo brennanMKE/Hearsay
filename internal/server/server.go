@@ -72,6 +72,8 @@ type server struct {
 	limits *limits // on all requests
 	daily  *limits // on translations
 	spoken voices
+	// version is of the page: versionOf.
+	version string
 }
 
 // New returns the handler for the page and its endpoints.
@@ -82,6 +84,12 @@ func New(c Config) (http.Handler, error) {
 			return nil, errors.New("a host must look like hearsay.example.com or hearsay.example.com:8443")
 		}
 		s.hosts[plainHost(host)] = true
+	}
+	if c.Files != nil {
+		var err error
+		if s.version, err = versionOf(c.Files); err != nil {
+			return nil, err
+		}
 	}
 	// These are all behind the gate, whatever is added here.
 	steps := http.NewServeMux()
@@ -95,6 +103,9 @@ func New(c Config) (http.Handler, error) {
 	// For whoever runs Hearsay: this program works. It asks no other server, and
 	// answers when all slots are taken.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { ok(map[string]bool{"ok": true}).write(w) })
+	// For a page that has been open for long: whether there is a newer one. It is
+	// not behind the gate, as it says nothing that the files don't.
+	mux.HandleFunc("GET /version", func(w http.ResponseWriter, _ *http.Request) { ok(map[string]string{"version": s.version}).write(w) })
 	mux.Handle("/api/", s.gate(steps))
 	if s.Runner != nil {
 		mux.Handle(runner.Prefix, s.Runner) // it has a key of its own
