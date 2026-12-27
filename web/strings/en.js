@@ -54,7 +54,7 @@ export default {
     howWait: "Then wait. The phone says it in the other language.",
     howAnswer: "Now the other person answers in the same way. Take turns, one at a time.",
     howCheck: "Read your words on the screen. If they are wrong, cross them out and say it again.",
-    howWave: "Is this new to the other person? Tap the waving hand. It explains this in their language.",
+    howOther: "Is this new to the other person? Tap the other question mark. It explains this in their language.",
     howAgain: "To hear this again, tap the question mark.",
     // What went wrong; see problems.js.
     notTranslated: "This was not translated. These are the original words.",

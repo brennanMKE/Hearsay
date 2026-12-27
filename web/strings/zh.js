@@ -49,7 +49,7 @@ export default {
     howWait: "然后请等一等。手机会用另一种语言说出来。",
     howAnswer: "现在对方用同样的方法回答。请轮流说话，一次一个人。",
     howCheck: "请看屏幕上您说的话。如果不对，请划掉，再说一遍。",
-    howWave: "对方是第一次用吗？请点一下挥动的手。它会用对方的语言说明。",
+    howOther: "对方是第一次用吗？请点一下另一个问号。它会用对方的语言说明。",
     howAgain: "想再听一遍，请点一下问号。",
     // What went wrong; see problems.js.
     notTranslated: "这句话没有翻译出来。这里显示的是原话。",

@@ -14,7 +14,7 @@ The first time, each person taps their language. A link can choose both, the top
 
 Before the first conversation, a notice says in both languages that the phone translates, that Hearsay saves nothing, that it makes mistakes, and that the voice is a computer. If a translator in the settings is not on this computer or a private network, the notice also says that the words are sent to a company. The information symbol opens it again.
 
-Before a conversation, two buttons explain aloud how to use Hearsay: say one or two sentences at a time, speak clearly, and take turns. The question mark on the bottom half is for whoever uses the phone, in their language. That guide also comes by itself once, after the first notice. The wave on the top half is for the other person, in theirs, and says the sentences of the notice too.
+Before a conversation, two buttons explain aloud how to use Hearsay: say one or two sentences at a time, speak clearly, and take turns. Each half has a question mark, and explains it in the language of its person. The guide on the owner's half also comes by itself once, after the first notice. The other one says the sentences of the notice too.
 
 The page is written in 14 languages, but nobody who speaks them has read the text yet. See [Languages](docs/languages.md) for what was checked, and how to check one.
 

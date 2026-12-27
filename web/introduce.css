@@ -1,10 +1,10 @@
 /* The two guides of introduce.js. The colors are in style.css. */
 
-/* The wave has the place of what belongs to a sentence, while there is none. */
-.bar .marks, .wave, .guide { grid-area: 1 / 3; }
-.wave, .guide { z-index: 1; display: grid; place-items: center; justify-self: end; width: 56px; height: 56px; padding: 0; border: 2px solid; border-radius: 50%; background: none; color: inherit; }
-.wave svg, .guide svg { width: 36px; height: 36px; }
-.wave[data-speaking], .guide[data-speaking] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 35%, transparent); }
+/* The question mark has the place of what belongs to a sentence, while there is none. */
+.bar .marks, .guide { grid-area: 1 / 3; }
+.guide { z-index: 1; display: grid; place-items: center; justify-self: end; width: 56px; height: 56px; padding: 0; border: 2px solid; border-radius: 50%; background: none; color: inherit; }
+.guide svg { width: 36px; height: 36px; }
+.guide[data-speaking] { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 35%, transparent); }
 
 /* Nobody has heard it on this phone. */
 .guide[data-new] { border-color: var(--ink); background: var(--ink); color: var(--back); }
@@ -12,7 +12,7 @@
   .guide[data-new] { animation: call 1.4s ease-in-out infinite; } /* style.css */
 }
 /* The button that the voice is talking about. */
-.half[data-step=howTap] .talk, .half[data-step=howFinish] .talk, main:has(.half[data-step=howWave]) .wave { box-shadow: 0 0 0 4px var(--back), 0 0 0 8px var(--ink); }
+.half[data-step=howTap] .talk, .half[data-step=howFinish] .talk, main:has(.half[data-step=howOther]) .half:not([data-step]) .guide { box-shadow: 0 0 0 4px var(--back), 0 0 0 8px var(--ink); }
 
 /* Over the invitation to talk. */
 .speech[data-introducing] { overflow: hidden; -webkit-mask-image: none; mask-image: none; }

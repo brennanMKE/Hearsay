@@ -41,10 +41,10 @@ Hearsay calls all three from Go, so no token reaches the page. The microphone ne
 
 The replay button says a translation again, and every second time in a row the page plays it at 0.8 of the speed. A snail on the button shows that the next one is slower.
 
-Before a conversation, each half has a button for a spoken guide in its own person's language (`web/introduce.js`). Both guides say how to talk: one or two sentences at a time, clearly, and in turns. They show the sentences too, and without a voice only that. A tap to talk ends them.
+Before a conversation, each half has a button for a spoken guide in its own person's language (`web/introduce.js`). The button is the same question mark on both. Both guides say what Hearsay does and how to talk: one or two sentences at a time, clearly, and in turns. They show the sentences too, and without a voice only that. A tap to talk ends them.
 
-- **The question mark on the bottom half** is for whoever uses the phone. That guide comes by itself once, right after the notice is accepted for the first time. On a phone that accepted it earlier, the button stands out until its first tap.
-- **The wave on the top half** is for the other person. It also says the sentences of the notice, and never speaks by itself.
+- **The owner's half** is the one with the main language, or the bottom one if neither has it. Its guide comes by itself once, right after the notice is accepted for the first time. On a phone that accepted it earlier, the button stands out until its first tap.
+- **The guide of the other half** is for somebody who is handed the phone. It also says the sentences of the notice, and never speaks by itself.
 
 `cmd/hearsay` is the server. The page asks for each step on its own: `GET /api/languages`, and `POST /api/listen`, `/api/translate` and `/api/speak`. A translation comes with its `pieces`, and the page asks to speak them one at a time, ahead of the voice, so that there is no gap (`web/interpreting.js`). Failures are codes, and the page has the words for them (`web/problems.js`). It tries some of them again by itself first (`web/patience.js`). The page listens with a copy of Earshot's browser modules in `web/earshot/`, taken at a commit by `scripts/update-earshot.sh` and never edited. Issue 0014 lists the requests, answers and codes. `GET /healthz` answers `{"ok":true}` if the program itself works. It asks no other server, so a deployment can check it. `GET /version` says which page the server has, as a hash of its files. An open page asks for it when somebody comes back and every five minutes, and loads itself again if it is old, but never while there is a conversation, a recording, a guide or an open list (`web/update.js`).
 

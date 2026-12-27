@@ -100,6 +100,9 @@ export function createMainLanguage(page, conversation, {onOpen}) {
   }
 }
 
+/** The half of the phone's owner: the one with the main language, or the bottom. */
+export const ownerSide = ({languages: pair, main}) => sides.find((side) => pair[side] === main) ?? "bottom";
+
 /**
  * The language of what is written for the person of a half. If the main language
  * is on neither, the bottom one has it, or its reader would miss the notice.

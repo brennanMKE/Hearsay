@@ -49,7 +49,7 @@ export default {
     howWait: "Dann warten Sie. Das Telefon sagt es in der anderen Sprache.",
     howAnswer: "Jetzt antwortet die andere Person genauso. Sprechen Sie abwechselnd, immer nur eine Person.",
     howCheck: "Lesen Sie Ihre Worte auf dem Bildschirm. Wenn sie falsch sind, streichen Sie sie durch und sagen Sie es noch einmal.",
-    howWave: "Ist das für die andere Person neu? Tippen Sie auf die winkende Hand. Sie erklärt es in deren Sprache.",
+    howOther: "Ist das für die andere Person neu? Tippen Sie auf das andere Fragezeichen. Es erklärt das in deren Sprache.",
     howAgain: "Um das noch einmal zu hören, tippen Sie auf das Fragezeichen.",
     // What went wrong; see problems.js.
     notTranslated: "Das wurde nicht übersetzt. Hier stehen die ursprünglichen Worte.",

@@ -49,7 +49,7 @@ export default {
     howWait: "Pak počkejte. Telefon to řekne v druhém jazyce.",
     howAnswer: "Teď stejným způsobem odpoví druhá osoba. Střídejte se a mluvte po jednom.",
     howCheck: "Přečtěte si svá slova na obrazovce. Pokud jsou špatně, škrtněte je a řekněte to znovu.",
-    howWave: "Je to pro druhou osobu nové? Klepněte na mávající ruku. Vysvětlí to v jejím jazyce.",
+    howOther: "Je to pro druhou osobu nové? Klepněte na druhý otazník. Vysvětlí to v jejím jazyce.",
     howAgain: "Když to chcete slyšet znovu, klepněte na otazník.",
     // What went wrong; see problems.js.
     notTranslated: "Tohle se nepřeložilo. Toto jsou původní slova.",

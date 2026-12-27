@@ -53,7 +53,7 @@ const cases = {
     // Somebody talks, so the guide is over, and nothing more of it is asked for.
     assert.equal(await half("bottom").locator(".introduction").isVisible(), false);
     const told = spoken();
-    assert.deepEqual(told, ["howTap", "howShort", "howClear", "howFinish", "howWait", "howAnswer"].slice(0, told.length).map((message) => ["en", text("en", message)]));
+    assert.deepEqual(told, ["translates", "howTap", "howShort", "howClear", "howFinish", "howWait", "howAnswer", "howCheck", "howOther", "howAgain"].slice(0, told.length).map((message) => ["en", text("en", message)]));
     guided = told.length;
     await button("top", "finish").click();
     await button("bottom", "retry").waitFor();

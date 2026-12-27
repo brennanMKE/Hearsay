@@ -32,7 +32,7 @@ You need to speak it well, and to read English. It takes no programming.
 1. Open the page with the language on the bottom half, such as `/?languages=en-fr`. Choose it with the globe button too, for the buttons and messages. Read the notice, and then talk a little.
 2. Open the file of the language in [`web/strings/`](../web/strings) next to [`en.js`](../web/strings/en.js). Both have the same messages in the same order. The first lines say which form of address and which country were chosen.
 3. Do the same with `internal/signin/words_<code>.go` and `words_en.go`, if somebody will sign in in that language.
-4. Tap the wave button on the top half, with the language there, and listen to the voice. Then have the language on the bottom half, and tap the question mark.
+4. Tap the question mark on the half with the language, and listen to the voice: once with it as the main language, and once with another main language.
 
 Look at these first:
 

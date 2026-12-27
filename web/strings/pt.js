@@ -48,7 +48,7 @@ export default {
     howWait: "Depois espere. O telefone diz isso no outro idioma.",
     howAnswer: "Agora a outra pessoa responde da mesma forma. Falem um de cada vez.",
     howCheck: "Leia as suas palavras na tela. Se estiverem erradas, risque-as e diga de novo.",
-    howWave: "Isto é novo para a outra pessoa? Toque na mão que acena. Ela explica tudo no idioma dessa pessoa.",
+    howOther: "Isto é novo para a outra pessoa? Toque no outro ponto de interrogação. Ele explica tudo no idioma dessa pessoa.",
     howAgain: "Para ouvir isto de novo, toque no ponto de interrogação.",
     // What went wrong; see problems.js.
     notTranslated: "Isto não foi traduzido. Estas são as palavras originais.",

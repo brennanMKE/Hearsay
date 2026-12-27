@@ -49,7 +49,7 @@ export default {
     howWait: "Poi aspetti. Il telefono lo dice nell’altra lingua.",
     howAnswer: "Ora l’altra persona risponde allo stesso modo. Parlate a turno, uno alla volta.",
     howCheck: "Legga le Sue parole sullo schermo. Se sono sbagliate, le barri e lo dica di nuovo.",
-    howWave: "È una novità per l’altra persona? Tocchi la mano che saluta. Spiega tutto nella sua lingua.",
+    howOther: "È una novità per l’altra persona? Tocchi l’altro punto interrogativo. Spiega tutto nella sua lingua.",
     howAgain: "Per riascoltare, tocchi il punto interrogativo.",
     // What went wrong; see problems.js.
     notTranslated: "Questa frase non è stata tradotta. Queste sono le parole originali.",

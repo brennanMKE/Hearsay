@@ -48,7 +48,7 @@ export default {
     howWait: "Luego espere. El teléfono lo dice en el otro idioma.",
     howAnswer: "Ahora la otra persona responde de la misma manera. Hablen por turnos, uno a la vez.",
     howCheck: "Lea sus palabras en la pantalla. Si no son correctas, táchelas y dígalo otra vez.",
-    howWave: "¿Es nuevo para la otra persona? Toque la mano que saluda. Se lo explica en su idioma.",
+    howOther: "¿Es nuevo para la otra persona? Toque el otro signo de interrogación. Se lo explica en su idioma.",
     howAgain: "Para escuchar esto otra vez, toque el signo de interrogación.",
     notTranslated: "Esto no se tradujo. Estas son las palabras originales.",
     nothingHeard: "No le oí. Toque y hable.",

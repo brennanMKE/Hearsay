@@ -10,7 +10,7 @@ import {createIdle} from "./idle.js";
 import {createIntroduction} from "./introduce.js";
 import {createInterpreting} from "./interpreting.js";
 import {createListening} from "./listening.js";
-import {createMainLanguage, firstMain} from "./main.js";
+import {createMainLanguage, firstMain, ownerSide} from "./main.js";
 import {createMarks} from "./marks.js";
 import {createNotice} from "./notice.js";
 import {createInvite} from "./invite.js";
@@ -96,7 +96,7 @@ const notice = createNotice(document, conversation, {
   // visit does not come by, so talk() unlocks sound too.
   onAccept({asked}) {
     voice.unlock();
-    if (!asked) guides.bottom.first();
+    if (!asked) guides[ownerSide(conversation)].first();
   },
   // The notice covers the stop buttons, so nothing may go on listening. If it
   // comes by itself, people have to agree again before any words are sent.
