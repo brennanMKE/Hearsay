@@ -75,7 +75,7 @@ Nobody has access until somebody uses a setup link. Start the service once, and 
 sudo /path/to/hearsay setup-link -env /etc/hearsay/hearsay.env
 ```
 
-Open it within an hour, sign in, and press **Become the owner**. Everybody with access invites people at `<BASE_URL>/accounts`, and sees only their own invites there. An owner sees everybody, and removes people.
+Open it within an hour, sign in, and press **Become the owner**. Everybody with access invites people at `<BASE_URL>/accounts`, and sees only their own invites there. A new invite is a link to copy and send, and a QR code for somebody who is standing there. An owner sees everybody, and removes people.
 
 | Link | Made by | What it does |
 |---|---|---|

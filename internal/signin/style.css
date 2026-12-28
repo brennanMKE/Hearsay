@@ -38,6 +38,12 @@ input:focus-visible, summary:focus-visible, a:focus-visible, .small:focus-visibl
 .hint { font-size: 1rem; }
 .problem, .new { padding: 16px; border: 2px solid var(--button); border-radius: 14px; }
 .new { display: grid; gap: .75rem; }
+/* Dark on light in dark mode too: many cameras can't read it the other way. */
+.new .scan { width: min(100%, 17rem); height: auto; border-radius: 14px; background: #fff; fill: #000; stroke: none; shape-rendering: crispEdges; }
+.copy { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.copy[hidden], .copy .check, .copied .sheets { display: none; }
+.copied .check { display: inline; }
+.copy svg { flex: none; width: 1.75rem; height: 1.75rem; }
 .new a { color: var(--button); font-size: 1.125rem; overflow-wrap: anywhere; }
 ul { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 li { padding: 12px 16px; border: 1px solid; border-radius: 14px; overflow-wrap: anywhere; }

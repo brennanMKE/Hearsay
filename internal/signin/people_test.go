@@ -247,6 +247,36 @@ func TestFirstAccountAndInvites(t *testing.T) {
 	b.wantAPI(200, "")
 }
 
+// The drawing itself was read with real decoders; see issue 0052.
+func TestANewInviteCanBeScannedAndCopied(t *testing.T) {
+	logs := catchLogs(t)
+	p := newProvider(t)
+	h := ready(t, p, people(t, owner), nil)
+	b := h.as(p, owner)
+	if body := b.wantPage("/accounts", 200); strings.Contains(body, "<script") || strings.Contains(body, `class="scan"`) {
+		t.Error("there is something to scan or copy without a new invite")
+	}
+	status, header, body := b.post("/accounts/invite", url.Values{"label": {"x"}})
+	if status != 201 {
+		t.Fatalf("got %d", status)
+	}
+	for _, part := range []string{`<svg class="scan" viewBox="0 0 `, `<path d="M4 4h7v1h-7z`, `data-copied="Copied" hidden>`, `src="/auth/copy.js"`} {
+		if !strings.Contains(body, part) {
+			t.Errorf("the page lacks %s", part)
+		}
+	}
+	if policy := header.Get("Content-Security-Policy"); !strings.Contains(policy, "; script-src 'self'") || strings.Contains(policy, "unsafe") {
+		t.Errorf("the policy is %s", policy)
+	}
+	if status, header, _ := h.browser(p).get("/auth/copy.js"); status != 200 || header.Get("Content-Type") != "text/javascript; charset=utf-8" {
+		t.Errorf("the script got %d %v", status, header)
+	}
+	code := regexp.MustCompile(`/join/([A-Z2-7]{26})`).FindStringSubmatch(body)
+	if code == nil || strings.Contains(logs.String(), code[1]) {
+		t.Error("there is no code, or it was logged")
+	}
+}
+
 func TestWhoMayOpenThePageToInvite(t *testing.T) {
 	catchLogs(t)
 	p := newProvider(t)

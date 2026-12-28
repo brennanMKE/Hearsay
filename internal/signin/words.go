@@ -37,6 +37,7 @@ type listWords struct {
 	Title, You, Owner               string
 	Invite, InviteFor, InviteHint   string
 	MakeInvite, SendInvite, HowSend string
+	Scan, Copy, Copied              string // for a new invite
 	Open, Until, Cancel             string
 	Remove, RemoveNow, Back         string
 }

@@ -52,6 +52,7 @@ const (
 	logoutPath      = "/auth/logout"
 	backchannelPath = "/auth/backchannel"
 	stylePath       = "/auth/style.css"
+	copyPath        = "/auth/copy.js"
 	linkPath        = "/auth/link"
 	setupPath       = "/setup/"
 	joinPath        = "/join/"
@@ -110,6 +111,7 @@ func New(c *Config, log *slog.Logger) (*Guard, error) {
 	g.mux.HandleFunc("GET "+signedInPath, g.signedIn)
 	g.mux.HandleFunc("GET "+signOutPath, g.signOut)
 	g.mux.HandleFunc("GET "+stylePath, style)
+	g.mux.HandleFunc("GET "+copyPath, copyScript)
 	g.mux.HandleFunc("GET "+loginPath, g.login)
 	g.mux.HandleFunc("GET "+callbackPath, g.with((*rp.Client).CallbackHandler))
 	// The server refuses a POST from another website, so nobody can be signed

@@ -5,6 +5,7 @@ go 1.27
 require (
 	github.com/Kolonnade/Portiko v0.0.0-20261226215127-fa58558b59bc
 	github.com/jackc/pgx/v5 v5.11.0
+	rsc.io/qr v0.2.0
 )
 
 require (

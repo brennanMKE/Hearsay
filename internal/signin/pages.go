@@ -9,8 +9,8 @@ import (
 	"strings"
 )
 
-// policy is for the pages here. They have no script. Those with a form say where
-// it may lead, after redirects too.
+// policy is for the pages here. They have no script, except the one that copies
+// an invite. Those with a form say where it may lead, after redirects too.
 const policy = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 func policyWithForm(to string) string {
@@ -23,6 +23,8 @@ var (
 	pages      = template.Must(template.ParseFS(pageSource, "*.html"))
 	//go:embed style.css
 	styleSource []byte
+	//go:embed copy.js
+	copySource []byte
 )
 
 // kind is one page.
@@ -105,6 +107,11 @@ func write(w http.ResponseWriter, status int, allow, name string, v any) {
 func style(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	_, _ = w.Write(styleSource)
+}
+
+func copyScript(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	_, _ = w.Write(copySource)
 }
 
 func (g *Guard) welcome(w http.ResponseWriter, r *http.Request) {

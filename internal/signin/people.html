@@ -8,8 +8,13 @@
   {{- end}}
   {{- if .Link}}
   <div class="new">
+    {{- with .Scan}}
+    <p id="scan">{{$.Words.Scan}}</p>
+    <svg class="scan" viewBox="0 0 {{.Size}} {{.Size}}" role="img" aria-labelledby="scan"><path d="{{.Path}}"/></svg>
+    {{- end}}
     <p>{{.Words.SendInvite}} <strong><bdi>{{.For}}</bdi></strong></p>
     <a href="{{.Link}}" dir="ltr">{{.Link}}</a>
+    <button class="button copy" type="button" data-copied="{{.Words.Copied}}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sheets" d="M9 9h11v12H9zM15 9V3H4v12h5"/><path class="check" d="M4 13l5 5L20 6"/></svg><span aria-live="polite">{{.Words.Copy}}</span></button>
     <p class="hint">{{.Words.HowSend}}</p>
   </div>
   {{- end}}
@@ -49,5 +54,8 @@
   </form>
   <a class="other" href="/">{{.Words.Back}}</a>
 </main>
+{{- if .Link}}
+<script type="module" src="/auth/copy.js"></script>
+{{- end}}
 </body>
 </html>

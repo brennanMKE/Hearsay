@@ -35,7 +35,8 @@ type peopleView struct {
 	Language, Direction, Title string
 	Words                      listWords
 	Problem                    string
-	Link, For                  string // a new invite, which is shown only once
+	Link, For                  string    // a new invite, which is shown only once
+	Scan                       *scanView // the same link
 	Accounts                   []accountView
 	Invites                    []inviteView
 }
@@ -78,7 +79,7 @@ func (g *Guard) showPeople(w http.ResponseWriter, r *http.Request, p person, sta
 		}
 		v.Invites = append(v.Invites, inviteView{i.ID, i.Label, i.Expires.Format(day)})
 	}
-	write(w, status, policyWithForm("'self'"), "people.html", v)
+	write(w, status, policyWithForm("'self'")+"; script-src 'self'", "people.html", v)
 }
 
 func (g *Guard) invite(w http.ResponseWriter, r *http.Request, p person) {
@@ -92,7 +93,12 @@ func (g *Guard) invite(w http.ResponseWriter, r *http.Request, p person) {
 	case err != nil:
 		g.changed(w, r, p, err)
 	default:
-		g.showPeople(w, r, p, http.StatusCreated, peopleView{Link: g.config.joinAddress(code), For: label})
+		link := g.config.joinAddress(code)
+		drawn, err := scan(link)
+		if err != nil { // the link can still be sent
+			g.log.Error("an invite can't be drawn as a QR code: its address is too long")
+		}
+		g.showPeople(w, r, p, http.StatusCreated, peopleView{Link: link, For: label, Scan: drawn})
 	}
 }
 
